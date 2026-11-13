@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2026-11-13T10:50:00.000Z",
+  "hands": [
+    {
+      "style": "illustrated",
+      "label": "H3 · Tay vẽ minh họa 2.5D (cắt gọn nửa cẳng tay)",
+      "file": "hand-illustrated.png",
+      "width": 1024,
+      "height": 1024,
+      "nibX": 180,
+      "nibY": 180,
+      "defaultScale": 0.543
+    }
+  ]
+}

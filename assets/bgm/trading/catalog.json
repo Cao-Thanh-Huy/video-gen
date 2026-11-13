@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-11-13T10:07:50.572Z",
+  "tracks": [
+    {
+      "code": "B1",
+      "id": "b1-gymnopedie-stoic",
+      "file": "b1-gymnopedie-stoic.mp3",
+      "assetRef": "@assets/bgm/trading/b1-gymnopedie-stoic.mp3",
+      "title": "B1 · Erik Satie – Gymnopédie No. 1",
+      "artist": "Erik Satie (arr. Kevin MacLeod)",
+      "mood": "Piano cổ điển khắc kỷ · Stoic & Quản lý cảm xúc",
+      "fitFor": "Video Ngày (Tâm lý Trading / Stoic Mindset)"
+    },
+    {
+      "code": "B2",
+      "id": "b2-late-night-lofi",
+      "file": "b2-late-night-lofi.mp3",
+      "assetRef": "@assets/bgm/trading/b2-late-night-lofi.mp3",
+      "title": "B2 · Late Night Radio (Lo-fi Rhodes)",
+      "artist": "Kevin MacLeod",
+      "mood": "Lo-fi đêm khuya êm dịu · Thư giãn sau phiên Mỹ",
+      "fitFor": "Video Ngày (Nhật ký lệnh MT5 tối muộn)"
+    },
+    {
+      "code": "B3",
+      "id": "b3-cipher-algo-bot",
+      "file": "b3-cipher-algo-bot.mp3",
+      "assetRef": "@assets/bgm/trading/b3-cipher-algo-bot.mp3",
+      "title": "B3 · Cipher (Algo Tech Beat)",
+      "artist": "Kevin MacLeod",
+      "mood": "Nhịp điện tử công nghệ · Sắc bén kiểu hệ thống",
+      "fitFor": "Video Ngày (Phân tích logic Bot MT5 / EA)"
+    },
+    {
+      "code": "B4",
+      "id": "b4-chill-wave-synth",
+      "file": "b4-chill-wave-synth.mp3",
+      "assetRef": "@assets/bgm/trading/b4-chill-wave-synth.mp3",
+      "title": "B4 · Chill Wave (Synthwave Tài Chính)",
+      "artist": "Kevin MacLeod",
+      "mood": "Synth hiện đại mượt mà · Nhịp đi tới cuốn hút",
+      "fitFor": "Video Ngày (Nhận định xu hướng & Breakout)"
+    },
+    {
+      "code": "B5",
+      "id": "b5-clean-soul-mindset",
+      "file": "b5-clean-soul-mindset.mp3",
+      "assetRef": "@assets/bgm/trading/b5-clean-soul-mindset.mp3",
+      "title": "B5 · Clean Soul (Tư Duy Phân Bổ Vốn)",
+      "artist": "Kevin MacLeod",
+      "mood": "Piano & Groove đĩnh đạc · Tự tin bền vững",
+      "fitFor": "Video Ngày (Triết lý chia vốn % Risk & R:R)"
+    },
+    {
+      "code": "B6",
+      "id": "b6-cool-vibes-jazz",
+      "file": "b6-cool-vibes-jazz.mp3",
+      "assetRef": "@assets/bgm/trading/b6-cool-vibes-jazz.mp3",
+      "title": "B6 · Cool Vibes (Smooth Jazz)",
+      "artist": "Kevin MacLeod",
+      "mood": "Jazz Vibraphone điềm tĩnh · Phong thái Trader lão luyện",
+      "fitFor": "Video Ngày (Giữ kỷ luật khi thị trường nhiễu)"
+    },
+    {
+      "code": "B7",
+      "id": "b7-inspired-weekly-recap",
+      "file": "b7-inspired-weekly-recap.mp3",
+      "assetRef": "@assets/bgm/trading/b7-inspired-weekly-recap.mp3",
+      "title": "B7 · Inspired (Tổng Kết Tuần Bừng Sáng)",
+      "artist": "Kevin MacLeod",
+      "mood": "Sáng sủa, tích cực, mở rộng · Tổng kết hành trình",
+      "fitFor": "Video Tổng Kết Tuần (Cuối tuần T2–T6)"
+    },
+    {
+      "code": "B8",
+      "id": "b8-vivaldi-winter-drama",
+      "file": "b8-vivaldi-winter-drama.mp3",
+      "assetRef": "@assets/bgm/trading/b8-vivaldi-winter-drama.mp3",
+      "title": "B8 · Vivaldi – Winter (Dàn Dây Kịch Tính)",
+      "artist": "John Harrison / Wichita State Univ. (CC BY-SA)",
+      "mood": "Cổ điển dồn dập nổi tiếng trên Shorts Tài Chính",
+      "fitFor": "Video Bão Giá / Tổng Kết Tuần kịch tính"
+    }
+  ]
+}

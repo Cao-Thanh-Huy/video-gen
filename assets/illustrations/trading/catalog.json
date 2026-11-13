@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-11-13T10:55:00.000Z",
+  "style": "I1 · Bút dạ Web5Ngay (#1E1C1A trên nền trắng #FFFFFF + chấm màu cam/đỏ)",
+  "items": [
+    {
+      "id": "bot-mt5-desk",
+      "file": "bot-mt5-desk.png",
+      "assetRef": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "title": "Bot MT5 ngồi bàn giao dịch đa mã",
+      "fitFor": "Mở đầu video / Giới thiệu hệ thống Bot MT5 hoặc tổng quan phiên"
+    },
+    {
+      "id": "sl-scissors-cut",
+      "file": "sl-scissors-cut.png",
+      "assetRef": "@assets/illustrations/trading/sl-scissors-cut.png",
+      "title": "Robot cầm kéo cắt lỗ dứt khoát (-1R)",
+      "fitFor": "Lệnh cắt lỗ đúng kỷ luật, không gồng lỗ"
+    },
+    {
+      "id": "tp-breakout-chest",
+      "file": "tp-breakout-chest.png",
+      "assetRef": "@assets/illustrations/trading/tp-breakout-chest.png",
+      "title": "Breakout nhiều tầng chốt lời ban đêm",
+      "fitFor": "Lệnh chốt lời (+TP / +R), khớp lệnh chờ ban đêm"
+    },
+    {
+      "id": "wick-sweep-lens",
+      "file": "wick-sweep-lens.png",
+      "assetRef": "@assets/illustrations/trading/wick-sweep-lens.png",
+      "title": "Kính lúp soi râu nến quét SL trượt giá",
+      "fitFor": "Phân tích quét râu nến, trượt giá thực tế (slippage / spread)"
+    },
+    {
+      "id": "maxdd-risk-shield",
+      "file": "maxdd-risk-shield.png",
+      "assetRef": "@assets/illustrations/trading/maxdd-risk-shield.png",
+      "title": "Khiên bảo vệ vốn & Cán cân phân bổ rủi ro MaxDD",
+      "fitFor": "Triết lý phân bổ vốn (% risk/lệnh), phanh giảm khối lượng MaxDD"
+    },
+    {
+      "id": "vps-single-chart",
+      "file": "vps-single-chart.png",
+      "assetRef": "@assets/illustrations/trading/vps-single-chart.png",
+      "title": "Buông bàn phím — Khóa 1 Chart VPS để kỷ luật tự chạy",
+      "fitFor": "Bài học tâm lý, kỷ luật vận hành, tổng kết ngày hoặc tuần"
+    }
+  ]
+}

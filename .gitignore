@@ -1,0 +1,19 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.tmp
+*.lock
+**/.raw/
+
+# File âm thanh tổng hợp, bộ nhớ đệm & video xuất ra của từng tập
+projects/*/.cache/
+projects/*/output/
+projects/*/audio/*.wav
+projects/*/audio/*.mp3
+projects/*/audio/*.m4a
+projects/*/audio/tts-meta.json
+projects/*/audio/words.json
+projects/*/audio/speech-levels.json

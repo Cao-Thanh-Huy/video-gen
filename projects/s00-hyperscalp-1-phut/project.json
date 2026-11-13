@@ -1,0 +1,2621 @@
+{
+  "version": 1,
+  "mode": "whiteboard",
+  "title": "Nhật Ký Bot MT5 Thực Chiến (S00 EdgeCore v5.2 · 1 Tuần Live)",
+  "style": "whiteboard",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "handConfig": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "script": "Chạy bót tự động trên em ti năm có thật sự ngồi mát ăn bát vàng như lời đồn?\nThực tế, bót hai mươi tám chân của mình chỉ thắng khoảng bốn mươi chín phần trăm, mỗi ngày vào một hai lệnh trên Bít coi, Ê Tê Hát, Vàng và Đô Yên.\nNhư tối hai mươi chín tháng mười vừa qua, bót mở lệnh mua Bít coi khung một giờ nhưng giá bất ngờ quay đầu.\nLệnh chạm *cắt lỗ* cứng mất sáu đô đúng một Rờ rủi ro, đóng dứt khoát không một giây gồng lỗ.\nNgay đêm đó, cú sập lại kích hoạt đủ ba tầng lệnh chờ bán phá vỡ trên đồng Ê Tê Hát.\nCả ba chạm *chốt lời* thu về tám đô sáu, kéo tài khoản xanh lại mà chẳng cần thức đêm canh bảng điện.\nĐáng nhớ nhất là lệnh mua Đô Yên ngày mùng ba tháng mười một, khi độ trượt giá thực tế dạy mình bài học nhớ đời.\nRâu nến quét qua điểm dừng lỗ đúng *không phẩy ba píp*, cắt mất tám đô ba ngay trước khi giá rút chân bay vút.\nKết tuần chỉ âm nhẹ gần sáu đô, vốn vẫn an toàn nhờ *phanh sụt vốn* tự động giảm khối lượng khi tài khoản lùi bước.\nSai lầm duy nhất lại là tay mình sốt ruột tắt bật phần mềm hai mươi lăm lần và bật nhầm hai biểu đồ chồng nhau.\nGiờ mình khóa cứng bót chạy một biểu đồ duy nhất trên máy chủ ảo, buông bàn phím để kỷ luật tự vận hành!",
+    "path": "audio/narration.wav",
+    "wordsPath": "audio/words.json",
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 3.15
+  },
+  "bgm": {
+    "path": "@assets/bgm/trading/b1-gymnopedie-stoic.mp3",
+    "gain": 0.5,
+    "ducking": true
+  },
+  "captionConfig": {
+    "mode": "none",
+    "font": "sansBold",
+    "size": 42
+  },
+  "captions": [
+    {
+      "start": 0.15,
+      "end": 2.33,
+      "text": "Chạy bót tự động trên em ti năm có thật sự",
+      "words": [
+        {
+          "word": "Chạy",
+          "start": 0.15,
+          "end": 0.33
+        },
+        {
+          "word": "bót",
+          "start": 0.33,
+          "end": 0.54
+        },
+        {
+          "word": "tự",
+          "start": 0.54,
+          "end": 0.77
+        },
+        {
+          "word": "động",
+          "start": 0.77,
+          "end": 0.93
+        },
+        {
+          "word": "trên",
+          "start": 0.93,
+          "end": 1.17
+        },
+        {
+          "word": "em",
+          "start": 1.17,
+          "end": 1.35
+        },
+        {
+          "word": "ti",
+          "start": 1.35,
+          "end": 1.57
+        },
+        {
+          "word": "năm",
+          "start": 1.57,
+          "end": 1.77
+        },
+        {
+          "word": "có",
+          "start": 1.77,
+          "end": 1.96
+        },
+        {
+          "word": "thật",
+          "start": 1.96,
+          "end": 2.17
+        },
+        {
+          "word": "sự",
+          "start": 2.17,
+          "end": 2.33
+        }
+      ]
+    },
+    {
+      "start": 2.33,
+      "end": 3.993,
+      "text": "ngồi mát ăn bát vàng như lời đồn?",
+      "words": [
+        {
+          "word": "ngồi",
+          "start": 2.33,
+          "end": 2.57
+        },
+        {
+          "word": "mát",
+          "start": 2.57,
+          "end": 2.77
+        },
+        {
+          "word": "ăn",
+          "start": 2.77,
+          "end": 2.98
+        },
+        {
+          "word": "bát",
+          "start": 2.98,
+          "end": 3.18
+        },
+        {
+          "word": "vàng",
+          "start": 3.18,
+          "end": 3.38
+        },
+        {
+          "word": "như",
+          "start": 3.38,
+          "end": 3.54
+        },
+        {
+          "word": "lời",
+          "start": 3.54,
+          "end": 3.76
+        },
+        {
+          "word": "đồn?",
+          "start": 3.76,
+          "end": 3.993
+        }
+      ]
+    },
+    {
+      "start": 4.473,
+      "end": 5.403,
+      "text": "Thực tế,",
+      "words": [
+        {
+          "word": "Thực",
+          "start": 4.473,
+          "end": 4.913
+        },
+        {
+          "word": "tế,",
+          "start": 4.913,
+          "end": 5.403
+        }
+      ]
+    },
+    {
+      "start": 5.403,
+      "end": 7.373,
+      "text": "bót hai mươi tám chân của mình chỉ thắng khoảng bốn",
+      "words": [
+        {
+          "word": "bót",
+          "start": 5.403,
+          "end": 5.573
+        },
+        {
+          "word": "hai",
+          "start": 5.573,
+          "end": 5.783
+        },
+        {
+          "word": "mươi",
+          "start": 5.783,
+          "end": 5.953
+        },
+        {
+          "word": "tám",
+          "start": 5.953,
+          "end": 6.103
+        },
+        {
+          "word": "chân",
+          "start": 6.103,
+          "end": 6.323
+        },
+        {
+          "word": "của",
+          "start": 6.323,
+          "end": 6.503
+        },
+        {
+          "word": "mình",
+          "start": 6.503,
+          "end": 6.693
+        },
+        {
+          "word": "chỉ",
+          "start": 6.693,
+          "end": 6.873
+        },
+        {
+          "word": "thắng",
+          "start": 6.873,
+          "end": 7.013
+        },
+        {
+          "word": "khoảng",
+          "start": 7.013,
+          "end": 7.193
+        },
+        {
+          "word": "bốn",
+          "start": 7.193,
+          "end": 7.373
+        }
+      ]
+    },
+    {
+      "start": 7.373,
+      "end": 8.148,
+      "text": "mươi chín phần trăm,",
+      "words": [
+        {
+          "word": "mươi",
+          "start": 7.373,
+          "end": 7.573
+        },
+        {
+          "word": "chín",
+          "start": 7.573,
+          "end": 7.743
+        },
+        {
+          "word": "phần",
+          "start": 7.743,
+          "end": 7.953
+        },
+        {
+          "word": "trăm,",
+          "start": 7.953,
+          "end": 8.148
+        }
+      ]
+    },
+    {
+      "start": 8.148,
+      "end": 10.258,
+      "text": "mỗi ngày vào một hai lệnh trên Bít coi,",
+      "words": [
+        {
+          "word": "mỗi",
+          "start": 8.148,
+          "end": 8.363
+        },
+        {
+          "word": "ngày",
+          "start": 8.363,
+          "end": 8.623
+        },
+        {
+          "word": "vào",
+          "start": 8.623,
+          "end": 8.813
+        },
+        {
+          "word": "một",
+          "start": 8.813,
+          "end": 9.043
+        },
+        {
+          "word": "hai",
+          "start": 9.043,
+          "end": 9.283
+        },
+        {
+          "word": "lệnh",
+          "start": 9.283,
+          "end": 9.503
+        },
+        {
+          "word": "trên",
+          "start": 9.503,
+          "end": 9.763
+        },
+        {
+          "word": "Bít",
+          "start": 9.763,
+          "end": 10.003
+        },
+        {
+          "word": "coi,",
+          "start": 10.003,
+          "end": 10.258
+        }
+      ]
+    },
+    {
+      "start": 10.258,
+      "end": 10.673,
+      "text": "Ê Tê Hát,",
+      "words": [
+        {
+          "word": "Ê",
+          "start": 10.258,
+          "end": 10.393
+        },
+        {
+          "word": "Tê",
+          "start": 10.393,
+          "end": 10.543
+        },
+        {
+          "word": "Hát,",
+          "start": 10.543,
+          "end": 10.673
+        }
+      ]
+    },
+    {
+      "start": 10.673,
+      "end": 11.641,
+      "text": "Vàng và Đô Yên.",
+      "words": [
+        {
+          "word": "Vàng",
+          "start": 10.673,
+          "end": 10.883
+        },
+        {
+          "word": "và",
+          "start": 10.883,
+          "end": 11.113
+        },
+        {
+          "word": "Đô",
+          "start": 11.113,
+          "end": 11.353
+        },
+        {
+          "word": "Yên.",
+          "start": 11.353,
+          "end": 11.641
+        }
+      ]
+    },
+    {
+      "start": 12.021,
+      "end": 13.796,
+      "text": "Như tối hai mươi chín tháng mười vừa qua,",
+      "words": [
+        {
+          "word": "Như",
+          "start": 12.021,
+          "end": 12.221
+        },
+        {
+          "word": "tối",
+          "start": 12.221,
+          "end": 12.421
+        },
+        {
+          "word": "hai",
+          "start": 12.421,
+          "end": 12.581
+        },
+        {
+          "word": "mươi",
+          "start": 12.581,
+          "end": 12.811
+        },
+        {
+          "word": "chín",
+          "start": 12.811,
+          "end": 12.971
+        },
+        {
+          "word": "tháng",
+          "start": 12.971,
+          "end": 13.201
+        },
+        {
+          "word": "mười",
+          "start": 13.201,
+          "end": 13.351
+        },
+        {
+          "word": "vừa",
+          "start": 13.351,
+          "end": 13.591
+        },
+        {
+          "word": "qua,",
+          "start": 13.591,
+          "end": 13.796
+        }
+      ]
+    },
+    {
+      "start": 13.796,
+      "end": 16.091,
+      "text": "bót mở lệnh mua Bít coi khung một giờ nhưng giá",
+      "words": [
+        {
+          "word": "bót",
+          "start": 13.796,
+          "end": 13.981
+        },
+        {
+          "word": "mở",
+          "start": 13.981,
+          "end": 14.191
+        },
+        {
+          "word": "lệnh",
+          "start": 14.191,
+          "end": 14.441
+        },
+        {
+          "word": "mua",
+          "start": 14.441,
+          "end": 14.601
+        },
+        {
+          "word": "Bít",
+          "start": 14.601,
+          "end": 14.851
+        },
+        {
+          "word": "coi",
+          "start": 14.851,
+          "end": 15.061
+        },
+        {
+          "word": "khung",
+          "start": 15.061,
+          "end": 15.261
+        },
+        {
+          "word": "một",
+          "start": 15.261,
+          "end": 15.431
+        },
+        {
+          "word": "giờ",
+          "start": 15.431,
+          "end": 15.681
+        },
+        {
+          "word": "nhưng",
+          "start": 15.681,
+          "end": 15.891
+        },
+        {
+          "word": "giá",
+          "start": 15.891,
+          "end": 16.091
+        }
+      ]
+    },
+    {
+      "start": 16.091,
+      "end": 16.941,
+      "text": "bất ngờ quay đầu.",
+      "words": [
+        {
+          "word": "bất",
+          "start": 16.091,
+          "end": 16.271
+        },
+        {
+          "word": "ngờ",
+          "start": 16.271,
+          "end": 16.491
+        },
+        {
+          "word": "quay",
+          "start": 16.491,
+          "end": 16.711
+        },
+        {
+          "word": "đầu.",
+          "start": 16.711,
+          "end": 16.941
+        }
+      ]
+    },
+    {
+      "start": 17.321,
+      "end": 19.56,
+      "text": "Lệnh chạm cắt lỗ cứng mất sáu đô đúng một Rờ",
+      "words": [
+        {
+          "word": "Lệnh",
+          "start": 17.321,
+          "end": 17.511
+        },
+        {
+          "word": "chạm",
+          "start": 17.511,
+          "end": 17.711
+        },
+        {
+          "word": "cắt",
+          "start": 17.711,
+          "end": 17.961,
+          "emphasis": true
+        },
+        {
+          "word": "lỗ",
+          "start": 17.961,
+          "end": 18.18,
+          "emphasis": true
+        },
+        {
+          "word": "cứng",
+          "start": 18.18,
+          "end": 18.38
+        },
+        {
+          "word": "mất",
+          "start": 18.38,
+          "end": 18.601
+        },
+        {
+          "word": "sáu",
+          "start": 18.601,
+          "end": 18.801
+        },
+        {
+          "word": "đô",
+          "start": 18.801,
+          "end": 18.961
+        },
+        {
+          "word": "đúng",
+          "start": 18.961,
+          "end": 19.161
+        },
+        {
+          "word": "một",
+          "start": 19.161,
+          "end": 19.36
+        },
+        {
+          "word": "Rờ",
+          "start": 19.36,
+          "end": 19.56
+        }
+      ]
+    },
+    {
+      "start": 19.56,
+      "end": 20.02,
+      "text": "rủi ro,",
+      "words": [
+        {
+          "word": "rủi",
+          "start": 19.56,
+          "end": 19.801
+        },
+        {
+          "word": "ro,",
+          "start": 19.801,
+          "end": 20.02
+        }
+      ]
+    },
+    {
+      "start": 20.02,
+      "end": 21.88,
+      "text": "đóng dứt khoát không một giây gồng lỗ.",
+      "words": [
+        {
+          "word": "đóng",
+          "start": 20.02,
+          "end": 20.231
+        },
+        {
+          "word": "dứt",
+          "start": 20.231,
+          "end": 20.49
+        },
+        {
+          "word": "khoát",
+          "start": 20.49,
+          "end": 20.72
+        },
+        {
+          "word": "không",
+          "start": 20.72,
+          "end": 20.911
+        },
+        {
+          "word": "một",
+          "start": 20.911,
+          "end": 21.18
+        },
+        {
+          "word": "giây",
+          "start": 21.18,
+          "end": 21.36
+        },
+        {
+          "word": "gồng",
+          "start": 21.36,
+          "end": 21.601
+        },
+        {
+          "word": "lỗ.",
+          "start": 21.601,
+          "end": 21.88
+        }
+      ]
+    },
+    {
+      "start": 22.26,
+      "end": 23.06,
+      "text": "Ngay đêm đó,",
+      "words": [
+        {
+          "word": "Ngay",
+          "start": 22.26,
+          "end": 22.49
+        },
+        {
+          "word": "đêm",
+          "start": 22.49,
+          "end": 22.78
+        },
+        {
+          "word": "đó,",
+          "start": 22.78,
+          "end": 23.06
+        }
+      ]
+    },
+    {
+      "start": 23.06,
+      "end": 25.22,
+      "text": "cú sập lại kích hoạt đủ ba tầng lệnh chờ bán",
+      "words": [
+        {
+          "word": "cú",
+          "start": 23.06,
+          "end": 23.23
+        },
+        {
+          "word": "sập",
+          "start": 23.23,
+          "end": 23.43
+        },
+        {
+          "word": "lại",
+          "start": 23.43,
+          "end": 23.66
+        },
+        {
+          "word": "kích",
+          "start": 23.66,
+          "end": 23.84
+        },
+        {
+          "word": "hoạt",
+          "start": 23.84,
+          "end": 24.05
+        },
+        {
+          "word": "đủ",
+          "start": 24.05,
+          "end": 24.25
+        },
+        {
+          "word": "ba",
+          "start": 24.25,
+          "end": 24.44
+        },
+        {
+          "word": "tầng",
+          "start": 24.44,
+          "end": 24.61
+        },
+        {
+          "word": "lệnh",
+          "start": 24.61,
+          "end": 24.79
+        },
+        {
+          "word": "chờ",
+          "start": 24.79,
+          "end": 25
+        },
+        {
+          "word": "bán",
+          "start": 25,
+          "end": 25.22
+        }
+      ]
+    },
+    {
+      "start": 25.22,
+      "end": 26.596,
+      "text": "phá vỡ trên đồng Ê Tê Hát.",
+      "words": [
+        {
+          "word": "phá",
+          "start": 25.22,
+          "end": 25.37
+        },
+        {
+          "word": "vỡ",
+          "start": 25.37,
+          "end": 25.57
+        },
+        {
+          "word": "trên",
+          "start": 25.57,
+          "end": 25.76
+        },
+        {
+          "word": "đồng",
+          "start": 25.76,
+          "end": 25.98
+        },
+        {
+          "word": "Ê",
+          "start": 25.98,
+          "end": 26.15
+        },
+        {
+          "word": "Tê",
+          "start": 26.15,
+          "end": 26.39
+        },
+        {
+          "word": "Hát.",
+          "start": 26.39,
+          "end": 26.596
+        }
+      ]
+    },
+    {
+      "start": 26.976,
+      "end": 29.276,
+      "text": "Cả ba chạm chốt lời thu về tám đô sáu,",
+      "words": [
+        {
+          "word": "Cả",
+          "start": 26.976,
+          "end": 27.176
+        },
+        {
+          "word": "ba",
+          "start": 27.176,
+          "end": 27.406
+        },
+        {
+          "word": "chạm",
+          "start": 27.406,
+          "end": 27.616
+        },
+        {
+          "word": "chốt",
+          "start": 27.616,
+          "end": 27.906,
+          "emphasis": true
+        },
+        {
+          "word": "lời",
+          "start": 27.906,
+          "end": 28.156,
+          "emphasis": true
+        },
+        {
+          "word": "thu",
+          "start": 28.156,
+          "end": 28.376
+        },
+        {
+          "word": "về",
+          "start": 28.376,
+          "end": 28.576
+        },
+        {
+          "word": "tám",
+          "start": 28.576,
+          "end": 28.786
+        },
+        {
+          "word": "đô",
+          "start": 28.786,
+          "end": 29.036
+        },
+        {
+          "word": "sáu,",
+          "start": 29.036,
+          "end": 29.276
+        }
+      ]
+    },
+    {
+      "start": 29.276,
+      "end": 31.606,
+      "text": "kéo tài khoản xanh lại mà chẳng cần thức đêm canh",
+      "words": [
+        {
+          "word": "kéo",
+          "start": 29.276,
+          "end": 29.466
+        },
+        {
+          "word": "tài",
+          "start": 29.466,
+          "end": 29.686
+        },
+        {
+          "word": "khoản",
+          "start": 29.686,
+          "end": 29.906
+        },
+        {
+          "word": "xanh",
+          "start": 29.906,
+          "end": 30.116
+        },
+        {
+          "word": "lại",
+          "start": 30.116,
+          "end": 30.336
+        },
+        {
+          "word": "mà",
+          "start": 30.336,
+          "end": 30.526
+        },
+        {
+          "word": "chẳng",
+          "start": 30.526,
+          "end": 30.736
+        },
+        {
+          "word": "cần",
+          "start": 30.736,
+          "end": 30.936
+        },
+        {
+          "word": "thức",
+          "start": 30.936,
+          "end": 31.146
+        },
+        {
+          "word": "đêm",
+          "start": 31.146,
+          "end": 31.356
+        },
+        {
+          "word": "canh",
+          "start": 31.356,
+          "end": 31.606
+        }
+      ]
+    },
+    {
+      "start": 31.606,
+      "end": 32.043,
+      "text": "bảng điện.",
+      "words": [
+        {
+          "word": "bảng",
+          "start": 31.606,
+          "end": 31.776
+        },
+        {
+          "word": "điện.",
+          "start": 31.776,
+          "end": 32.043
+        }
+      ]
+    },
+    {
+      "start": 32.423,
+      "end": 34.433,
+      "text": "Đáng nhớ nhất là lệnh mua Đô Yên ngày mùng ba",
+      "words": [
+        {
+          "word": "Đáng",
+          "start": 32.423,
+          "end": 32.603
+        },
+        {
+          "word": "nhớ",
+          "start": 32.603,
+          "end": 32.783
+        },
+        {
+          "word": "nhất",
+          "start": 32.783,
+          "end": 32.973
+        },
+        {
+          "word": "là",
+          "start": 32.973,
+          "end": 33.183
+        },
+        {
+          "word": "lệnh",
+          "start": 33.183,
+          "end": 33.333
+        },
+        {
+          "word": "mua",
+          "start": 33.333,
+          "end": 33.513
+        },
+        {
+          "word": "Đô",
+          "start": 33.513,
+          "end": 33.733
+        },
+        {
+          "word": "Yên",
+          "start": 33.733,
+          "end": 33.883
+        },
+        {
+          "word": "ngày",
+          "start": 33.883,
+          "end": 34.073
+        },
+        {
+          "word": "mùng",
+          "start": 34.073,
+          "end": 34.243
+        },
+        {
+          "word": "ba",
+          "start": 34.243,
+          "end": 34.433
+        }
+      ]
+    },
+    {
+      "start": 34.433,
+      "end": 35.038,
+      "text": "tháng mười một,",
+      "words": [
+        {
+          "word": "tháng",
+          "start": 34.433,
+          "end": 34.633
+        },
+        {
+          "word": "mười",
+          "start": 34.633,
+          "end": 34.843
+        },
+        {
+          "word": "một,",
+          "start": 34.843,
+          "end": 35.038
+        }
+      ]
+    },
+    {
+      "start": 35.038,
+      "end": 37.453,
+      "text": "khi độ trượt giá thực tế dạy mình bài học nhớ",
+      "words": [
+        {
+          "word": "khi",
+          "start": 35.038,
+          "end": 35.233
+        },
+        {
+          "word": "độ",
+          "start": 35.233,
+          "end": 35.473
+        },
+        {
+          "word": "trượt",
+          "start": 35.473,
+          "end": 35.673
+        },
+        {
+          "word": "giá",
+          "start": 35.673,
+          "end": 35.923
+        },
+        {
+          "word": "thực",
+          "start": 35.923,
+          "end": 36.113
+        },
+        {
+          "word": "tế",
+          "start": 36.113,
+          "end": 36.373
+        },
+        {
+          "word": "dạy",
+          "start": 36.373,
+          "end": 36.583
+        },
+        {
+          "word": "mình",
+          "start": 36.583,
+          "end": 36.793
+        },
+        {
+          "word": "bài",
+          "start": 36.793,
+          "end": 37.023
+        },
+        {
+          "word": "học",
+          "start": 37.023,
+          "end": 37.203
+        },
+        {
+          "word": "nhớ",
+          "start": 37.203,
+          "end": 37.453
+        }
+      ]
+    },
+    {
+      "start": 37.453,
+      "end": 37.702,
+      "text": "đời.",
+      "words": [
+        {
+          "word": "đời.",
+          "start": 37.453,
+          "end": 37.702
+        }
+      ]
+    },
+    {
+      "start": 38.082,
+      "end": 40.442,
+      "text": "Râu nến quét qua điểm dừng lỗ đúng không phẩy ba",
+      "words": [
+        {
+          "word": "Râu",
+          "start": 38.082,
+          "end": 38.292
+        },
+        {
+          "word": "nến",
+          "start": 38.292,
+          "end": 38.492
+        },
+        {
+          "word": "quét",
+          "start": 38.492,
+          "end": 38.712
+        },
+        {
+          "word": "qua",
+          "start": 38.712,
+          "end": 38.882
+        },
+        {
+          "word": "điểm",
+          "start": 38.882,
+          "end": 39.082
+        },
+        {
+          "word": "dừng",
+          "start": 39.082,
+          "end": 39.332
+        },
+        {
+          "word": "lỗ",
+          "start": 39.332,
+          "end": 39.492
+        },
+        {
+          "word": "đúng",
+          "start": 39.492,
+          "end": 39.732
+        },
+        {
+          "word": "không",
+          "start": 39.732,
+          "end": 39.932,
+          "emphasis": true
+        },
+        {
+          "word": "phẩy",
+          "start": 39.932,
+          "end": 40.202,
+          "emphasis": true
+        },
+        {
+          "word": "ba",
+          "start": 40.202,
+          "end": 40.442,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "start": 40.442,
+      "end": 40.687,
+      "text": "píp,",
+      "words": [
+        {
+          "word": "píp,",
+          "start": 40.442,
+          "end": 40.687,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "start": 40.687,
+      "end": 43.162,
+      "text": "cắt mất tám đô ba ngay trước khi giá rút chân",
+      "words": [
+        {
+          "word": "cắt",
+          "start": 40.687,
+          "end": 40.892
+        },
+        {
+          "word": "mất",
+          "start": 40.892,
+          "end": 41.112
+        },
+        {
+          "word": "tám",
+          "start": 41.112,
+          "end": 41.342
+        },
+        {
+          "word": "đô",
+          "start": 41.342,
+          "end": 41.582
+        },
+        {
+          "word": "ba",
+          "start": 41.582,
+          "end": 41.782
+        },
+        {
+          "word": "ngay",
+          "start": 41.782,
+          "end": 42.012
+        },
+        {
+          "word": "trước",
+          "start": 42.012,
+          "end": 42.242
+        },
+        {
+          "word": "khi",
+          "start": 42.242,
+          "end": 42.452
+        },
+        {
+          "word": "giá",
+          "start": 42.452,
+          "end": 42.722
+        },
+        {
+          "word": "rút",
+          "start": 42.722,
+          "end": 42.942
+        },
+        {
+          "word": "chân",
+          "start": 42.942,
+          "end": 43.162
+        }
+      ]
+    },
+    {
+      "start": 43.162,
+      "end": 43.632,
+      "text": "bay vút.",
+      "words": [
+        {
+          "word": "bay",
+          "start": 43.162,
+          "end": 43.352
+        },
+        {
+          "word": "vút.",
+          "start": 43.352,
+          "end": 43.632
+        }
+      ]
+    },
+    {
+      "start": 44.012,
+      "end": 45.662,
+      "text": "Kết tuần chỉ âm nhẹ gần sáu đô,",
+      "words": [
+        {
+          "word": "Kết",
+          "start": 44.012,
+          "end": 44.232
+        },
+        {
+          "word": "tuần",
+          "start": 44.232,
+          "end": 44.412
+        },
+        {
+          "word": "chỉ",
+          "start": 44.412,
+          "end": 44.612
+        },
+        {
+          "word": "âm",
+          "start": 44.612,
+          "end": 44.842
+        },
+        {
+          "word": "nhẹ",
+          "start": 44.842,
+          "end": 45.022
+        },
+        {
+          "word": "gần",
+          "start": 45.022,
+          "end": 45.242
+        },
+        {
+          "word": "sáu",
+          "start": 45.242,
+          "end": 45.442
+        },
+        {
+          "word": "đô,",
+          "start": 45.442,
+          "end": 45.662
+        }
+      ]
+    },
+    {
+      "start": 45.662,
+      "end": 47.982,
+      "text": "vốn vẫn an toàn nhờ phanh sụt vốn tự động giảm",
+      "words": [
+        {
+          "word": "vốn",
+          "start": 45.662,
+          "end": 45.842
+        },
+        {
+          "word": "vẫn",
+          "start": 45.842,
+          "end": 46.052
+        },
+        {
+          "word": "an",
+          "start": 46.052,
+          "end": 46.292
+        },
+        {
+          "word": "toàn",
+          "start": 46.292,
+          "end": 46.492
+        },
+        {
+          "word": "nhờ",
+          "start": 46.492,
+          "end": 46.652
+        },
+        {
+          "word": "phanh",
+          "start": 46.652,
+          "end": 46.912,
+          "emphasis": true
+        },
+        {
+          "word": "sụt",
+          "start": 46.912,
+          "end": 47.162,
+          "emphasis": true
+        },
+        {
+          "word": "vốn",
+          "start": 47.162,
+          "end": 47.392,
+          "emphasis": true
+        },
+        {
+          "word": "tự",
+          "start": 47.392,
+          "end": 47.592
+        },
+        {
+          "word": "động",
+          "start": 47.592,
+          "end": 47.792
+        },
+        {
+          "word": "giảm",
+          "start": 47.792,
+          "end": 47.982
+        }
+      ]
+    },
+    {
+      "start": 47.982,
+      "end": 49.433,
+      "text": "khối lượng khi tài khoản lùi bước.",
+      "words": [
+        {
+          "word": "khối",
+          "start": 47.982,
+          "end": 48.162
+        },
+        {
+          "word": "lượng",
+          "start": 48.162,
+          "end": 48.372
+        },
+        {
+          "word": "khi",
+          "start": 48.372,
+          "end": 48.592
+        },
+        {
+          "word": "tài",
+          "start": 48.592,
+          "end": 48.772
+        },
+        {
+          "word": "khoản",
+          "start": 48.772,
+          "end": 49.012
+        },
+        {
+          "word": "lùi",
+          "start": 49.012,
+          "end": 49.182
+        },
+        {
+          "word": "bước.",
+          "start": 49.182,
+          "end": 49.433
+        }
+      ]
+    },
+    {
+      "start": 49.813,
+      "end": 52.013,
+      "text": "Sai lầm duy nhất lại là tay mình sốt ruột tắt",
+      "words": [
+        {
+          "word": "Sai",
+          "start": 49.813,
+          "end": 50.023
+        },
+        {
+          "word": "lầm",
+          "start": 50.023,
+          "end": 50.233
+        },
+        {
+          "word": "duy",
+          "start": 50.233,
+          "end": 50.393
+        },
+        {
+          "word": "nhất",
+          "start": 50.393,
+          "end": 50.643
+        },
+        {
+          "word": "lại",
+          "start": 50.643,
+          "end": 50.823
+        },
+        {
+          "word": "là",
+          "start": 50.823,
+          "end": 51.003
+        },
+        {
+          "word": "tay",
+          "start": 51.003,
+          "end": 51.243
+        },
+        {
+          "word": "mình",
+          "start": 51.243,
+          "end": 51.443
+        },
+        {
+          "word": "sốt",
+          "start": 51.443,
+          "end": 51.643
+        },
+        {
+          "word": "ruột",
+          "start": 51.643,
+          "end": 51.853
+        },
+        {
+          "word": "tắt",
+          "start": 51.853,
+          "end": 52.013
+        }
+      ]
+    },
+    {
+      "start": 52.013,
+      "end": 54.243,
+      "text": "bật phần mềm hai mươi lăm lần và bật nhầm hai",
+      "words": [
+        {
+          "word": "bật",
+          "start": 52.013,
+          "end": 52.213
+        },
+        {
+          "word": "phần",
+          "start": 52.213,
+          "end": 52.413
+        },
+        {
+          "word": "mềm",
+          "start": 52.413,
+          "end": 52.613
+        },
+        {
+          "word": "hai",
+          "start": 52.613,
+          "end": 52.853
+        },
+        {
+          "word": "mươi",
+          "start": 52.853,
+          "end": 53.043
+        },
+        {
+          "word": "lăm",
+          "start": 53.043,
+          "end": 53.263
+        },
+        {
+          "word": "lần",
+          "start": 53.263,
+          "end": 53.453
+        },
+        {
+          "word": "và",
+          "start": 53.453,
+          "end": 53.623
+        },
+        {
+          "word": "bật",
+          "start": 53.623,
+          "end": 53.823
+        },
+        {
+          "word": "nhầm",
+          "start": 53.823,
+          "end": 54.063
+        },
+        {
+          "word": "hai",
+          "start": 54.063,
+          "end": 54.243
+        }
+      ]
+    },
+    {
+      "start": 54.243,
+      "end": 55.089,
+      "text": "biểu đồ chồng nhau.",
+      "words": [
+        {
+          "word": "biểu",
+          "start": 54.243,
+          "end": 54.443
+        },
+        {
+          "word": "đồ",
+          "start": 54.443,
+          "end": 54.673
+        },
+        {
+          "word": "chồng",
+          "start": 54.673,
+          "end": 54.853
+        },
+        {
+          "word": "nhau.",
+          "start": 54.853,
+          "end": 55.089
+        }
+      ]
+    },
+    {
+      "start": 55.469,
+      "end": 57.649,
+      "text": "Giờ mình khóa cứng bót chạy một biểu đồ duy nhất",
+      "words": [
+        {
+          "word": "Giờ",
+          "start": 55.469,
+          "end": 55.689
+        },
+        {
+          "word": "mình",
+          "start": 55.689,
+          "end": 55.849
+        },
+        {
+          "word": "khóa",
+          "start": 55.849,
+          "end": 56.079
+        },
+        {
+          "word": "cứng",
+          "start": 56.079,
+          "end": 56.269
+        },
+        {
+          "word": "bót",
+          "start": 56.269,
+          "end": 56.469
+        },
+        {
+          "word": "chạy",
+          "start": 56.469,
+          "end": 56.649
+        },
+        {
+          "word": "một",
+          "start": 56.649,
+          "end": 56.829
+        },
+        {
+          "word": "biểu",
+          "start": 56.829,
+          "end": 57.039
+        },
+        {
+          "word": "đồ",
+          "start": 57.039,
+          "end": 57.249
+        },
+        {
+          "word": "duy",
+          "start": 57.249,
+          "end": 57.449
+        },
+        {
+          "word": "nhất",
+          "start": 57.449,
+          "end": 57.649
+        }
+      ]
+    },
+    {
+      "start": 57.649,
+      "end": 58.444,
+      "text": "trên máy chủ ảo,",
+      "words": [
+        {
+          "word": "trên",
+          "start": 57.649,
+          "end": 57.819
+        },
+        {
+          "word": "máy",
+          "start": 57.819,
+          "end": 58.029
+        },
+        {
+          "word": "chủ",
+          "start": 58.029,
+          "end": 58.229
+        },
+        {
+          "word": "ảo,",
+          "start": 58.229,
+          "end": 58.444
+        }
+      ]
+    },
+    {
+      "start": 58.444,
+      "end": 60.317,
+      "text": "buông bàn phím để kỷ luật tự vận hành!",
+      "words": [
+        {
+          "word": "buông",
+          "start": 58.444,
+          "end": 58.629
+        },
+        {
+          "word": "bàn",
+          "start": 58.629,
+          "end": 58.839
+        },
+        {
+          "word": "phím",
+          "start": 58.839,
+          "end": 59.039
+        },
+        {
+          "word": "để",
+          "start": 59.039,
+          "end": 59.279
+        },
+        {
+          "word": "kỷ",
+          "start": 59.279,
+          "end": 59.449
+        },
+        {
+          "word": "luật",
+          "start": 59.449,
+          "end": 59.689
+        },
+        {
+          "word": "tự",
+          "start": 59.689,
+          "end": 59.849
+        },
+        {
+          "word": "vận",
+          "start": 59.849,
+          "end": 60.099
+        },
+        {
+          "word": "hành!",
+          "start": 60.099,
+          "end": 60.317
+        }
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "time": 0.08,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 11.84,
+      "kind": "swoosh",
+      "gain": 0.14
+    },
+    {
+      "time": 12.2,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 17.66,
+      "kind": "sl-shield",
+      "gain": 0.58
+    },
+    {
+      "time": 22.08,
+      "kind": "swoosh",
+      "gain": 0.14
+    },
+    {
+      "time": 22.44,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 27.57,
+      "kind": "tp-chime",
+      "gain": 0.62
+    },
+    {
+      "time": 32.24,
+      "kind": "swoosh",
+      "gain": 0.14
+    },
+    {
+      "time": 32.6,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 40.15,
+      "kind": "sl-trombone",
+      "gain": 0.5
+    },
+    {
+      "time": 43.83,
+      "kind": "swoosh",
+      "gain": 0.14
+    },
+    {
+      "time": 44.19,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 49.63,
+      "kind": "swoosh",
+      "gain": 0.14
+    },
+    {
+      "time": 49.99,
+      "kind": "marker",
+      "gain": 0.11
+    },
+    {
+      "time": 59.97,
+      "kind": "swoosh",
+      "gain": 0.13
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-01-he-thong-28-chan",
+      "name": "Hệ thống S00 EdgeCore 28 chân & Kỳ vọng Winrate ~49%",
+      "start": 0,
+      "end": 11.9,
+      "transition": "cut",
+      "boardZone": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+      },
+      "connectorFromPrev": false,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 6.19,
+            "x": 18,
+            "y": -6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 11.19,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "S00 EDGECORE · BOT MT5 (28 CHÂN)",
+          "font": "hand",
+          "size": 40,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 656,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 0.9,
+          "keys": [
+            {
+              "t": 0.9,
+              "progress": 0
+            },
+            {
+              "t": 1.3,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/bot-mt5-desk.png",
+          "x": 70,
+          "y": 135,
+          "w": 500,
+          "h": 375,
+          "from": 0.7,
+          "drawDuration": 2.6,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "stat_card",
+          "label": "THỐNG KÊ THỰC TẾ",
+          "value": "WINRATE ~49%",
+          "subtext": "1–2 lệnh/ngày · Lãi nhờ gồng sóng",
+          "x": 615,
+          "y": 165,
+          "w": 560,
+          "h": 172,
+          "accentColor": "#DC2626",
+          "from": 3.4,
+          "keys": [
+            {
+              "t": 3.4,
+              "alpha": 0,
+              "scale": 0.9
+            },
+            {
+              "t": 3.85,
+              "alpha": 1,
+              "scale": 1,
+              "easing": "bounce"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "6 Mã: BTC · ETH · VÀNG",
+          "font": "hand",
+          "size": 31,
+          "color": "#1E1C1A",
+          "x": 615,
+          "y": 370,
+          "w": 600,
+          "align": "left",
+          "from": 4.4,
+          "handWrite": true,
+          "writeDuration": 0.9
+        },
+        {
+          "type": "text",
+          "text": "USDJPY · S&P500 · NASDAQ",
+          "font": "hand",
+          "size": 31,
+          "color": "#57534E",
+          "x": 615,
+          "y": 424,
+          "w": 600,
+          "align": "left",
+          "from": 5.35,
+          "handWrite": true,
+          "writeDuration": 0.9
+        }
+      ]
+    },
+    {
+      "id": "shot-02-btc-sl",
+      "name": "29/10 Lệnh 1 BTCUSD Buy H1 Cắt Lỗ -6.06$",
+      "start": 11.9,
+      "end": 22.14,
+      "transition": "cut",
+      "boardZone": {
+        "x": 1580,
+        "y": 0,
+        "zoom": 1
+      },
+      "connectorFromPrev": true,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 5.32,
+            "x": -20,
+            "y": 6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 9.63,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "29/10 · LỆNH 1: BTCUSD BUY H1",
+          "font": "hand",
+          "size": 42,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0.35,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 595,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 1.1,
+          "keys": [
+            {
+              "t": 1.1,
+              "progress": 0
+            },
+            {
+              "t": 1.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/sl-scissors-cut.png",
+          "x": 70,
+          "y": 135,
+          "w": 500,
+          "h": 375,
+          "from": 0.7,
+          "drawDuration": 2.6,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "text",
+          "text": "Buy @ 81,231 -> SL 80,626",
+          "font": "hand",
+          "size": 30,
+          "color": "#57534E",
+          "x": 705,
+          "y": 165,
+          "w": 525,
+          "align": "left",
+          "from": 2,
+          "handWrite": true,
+          "writeDuration": 0.9
+        },
+        {
+          "type": "arrow",
+          "x": 590,
+          "y": 267,
+          "w": 102,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 5.21,
+          "keys": [
+            {
+              "t": 5.21,
+              "progress": 0
+            },
+            {
+              "t": 5.66,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "-6.06$ · CẮT LỖ (-1R)",
+          "font": "hand",
+          "size": 40,
+          "color": "#DC2626",
+          "x": 705,
+          "y": 239,
+          "w": 525,
+          "align": "left",
+          "from": 5.56,
+          "handWrite": true,
+          "writeDuration": 0.85
+        },
+        {
+          "type": "circle_highlight",
+          "x": 689,
+          "y": 223,
+          "w": 540,
+          "h": 88,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 6.109999999999999,
+          "keys": [
+            {
+              "t": 6.109999999999999,
+              "progress": 0
+            },
+            {
+              "t": 6.609999999999999,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "SL cứng 1.25 ATR · Không gồng lỗ",
+          "font": "hand",
+          "size": 31,
+          "color": "#57534E",
+          "x": 705,
+          "y": 347,
+          "w": 525,
+          "align": "left",
+          "from": 6.71,
+          "handWrite": true,
+          "writeDuration": 0.9
+        }
+      ]
+    },
+    {
+      "id": "shot-03-eth-wbo-tp",
+      "name": "Đêm 29/10 ETHUSD Breakout 3 Tầng Chốt Lời +8.60$",
+      "start": 22.14,
+      "end": 32.3,
+      "transition": "cut",
+      "boardZone": {
+        "x": 3160,
+        "y": 0,
+        "zoom": 1
+      },
+      "connectorFromPrev": true,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 5.28,
+            "x": 18,
+            "y": -6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 9.55,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "ĐÊM 29/10 · ETHUSD BREAKOUT 3 TẦNG",
+          "font": "hand",
+          "size": 40,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0.35,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 697,
+          "color": "#15803D",
+          "lineWidth": 6,
+          "from": 1.1,
+          "keys": [
+            {
+              "t": 1.1,
+              "progress": 0
+            },
+            {
+              "t": 1.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/tp-breakout-chest.png",
+          "x": 685,
+          "y": 130,
+          "w": 510,
+          "h": 382,
+          "from": 0.7,
+          "drawDuration": 2.5,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "text",
+          "text": "Khớp 3 tầng Sell Stop (S1·S2·S3)",
+          "font": "hand",
+          "size": 30,
+          "color": "#57534E",
+          "x": 75,
+          "y": 165,
+          "w": 565,
+          "align": "left",
+          "from": 2,
+          "handWrite": true,
+          "writeDuration": 0.9
+        },
+        {
+          "type": "text",
+          "text": "+8.60$ · CHỐT LỜI",
+          "font": "hand",
+          "size": 45,
+          "color": "#15803D",
+          "x": 75,
+          "y": 239,
+          "w": 565,
+          "align": "left",
+          "from": 5.23,
+          "handWrite": true,
+          "writeDuration": 0.85
+        },
+        {
+          "type": "circle_highlight",
+          "x": 59,
+          "y": 223,
+          "w": 580,
+          "h": 88,
+          "color": "#15803D",
+          "lineWidth": 6,
+          "from": 5.78,
+          "keys": [
+            {
+              "t": 5.78,
+              "progress": 0
+            },
+            {
+              "t": 6.28,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Bù sạch lệnh BTC ngay trong đêm!",
+          "font": "hand",
+          "size": 31,
+          "color": "#57534E",
+          "x": 75,
+          "y": 347,
+          "w": 565,
+          "align": "left",
+          "from": 6.38,
+          "handWrite": true,
+          "writeDuration": 0.9
+        }
+      ]
+    },
+    {
+      "id": "shot-04-usdjpy-wick",
+      "name": "03/11 USDJPY Quét Râu 0.3 Pip (-8.29$)",
+      "start": 32.3,
+      "end": 43.89,
+      "transition": "cut",
+      "boardZone": {
+        "x": 3160,
+        "y": 980,
+        "zoom": 1
+      },
+      "connectorFromPrev": true,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 6.03,
+            "x": -20,
+            "y": 6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 10.89,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "03/11 · USDJPY & CÚ QUÉT RÂU 0.3 PIP",
+          "font": "hand",
+          "size": 40,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0.35,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 738,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 1.1,
+          "keys": [
+            {
+              "t": 1.1,
+              "progress": 0
+            },
+            {
+              "t": 1.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/wick-sweep-lens.png",
+          "x": 70,
+          "y": 135,
+          "w": 500,
+          "h": 375,
+          "from": 0.7,
+          "drawDuration": 2.6,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "text",
+          "text": "Live SL 157.969 | Đáy nến 157.966",
+          "font": "hand",
+          "size": 30,
+          "color": "#57534E",
+          "x": 615,
+          "y": 165,
+          "w": 600,
+          "align": "left",
+          "from": 2,
+          "handWrite": true,
+          "writeDuration": 0.9
+        },
+        {
+          "type": "text",
+          "text": "CHÊNH 0.3 PIP -> -8.29$",
+          "font": "hand",
+          "size": 40,
+          "color": "#DC2626",
+          "x": 615,
+          "y": 239,
+          "w": 600,
+          "align": "left",
+          "from": 7.65,
+          "handWrite": true,
+          "writeDuration": 0.85
+        },
+        {
+          "type": "circle_highlight",
+          "x": 599,
+          "y": 223,
+          "w": 605,
+          "h": 88,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 8.200000000000001,
+          "keys": [
+            {
+              "t": 8.200000000000001,
+              "progress": 0
+            },
+            {
+              "t": 8.700000000000001,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "alert",
+          "tailDir": "left",
+          "text": "Trượt giá 0.5 pip là ma sát thật của Live — không phải lỗi chiến lược!",
+          "x": 615,
+          "y": 347,
+          "w": 565,
+          "size": 27,
+          "from": 8.7,
+          "keys": [
+            {
+              "t": 8.7,
+              "alpha": 0,
+              "scale": 0.9
+            },
+            {
+              "t": 9.1,
+              "alpha": 1,
+              "scale": 1,
+              "easing": "bounce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shot-05-phanh-maxdd",
+      "name": "Tổng Kết Tuần -5.99$ & Phanh Vốn MaxDD",
+      "start": 43.89,
+      "end": 49.69,
+      "transition": "cut",
+      "boardZone": {
+        "x": 1580,
+        "y": 980,
+        "zoom": 1
+      },
+      "connectorFromPrev": true,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 3.02,
+            "x": 18,
+            "y": -6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 5.45,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "TỔNG KẾT TUẦN & PHANH VỐN MAXDD",
+          "font": "hand",
+          "size": 40,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0.35,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 636,
+          "color": "#DC2626",
+          "lineWidth": 6,
+          "from": 1.1,
+          "keys": [
+            {
+              "t": 1.1,
+              "progress": 0
+            },
+            {
+              "t": 1.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/maxdd-risk-shield.png",
+          "x": 685,
+          "y": 130,
+          "w": 510,
+          "h": 382,
+          "from": 0.7,
+          "drawDuration": 2.5,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "stat_card",
+          "label": "KẾT TUẦN LIVE (28/10–03/11)",
+          "value": "-5.99$ (AN TOÀN)",
+          "subtext": "Phanh MaxDD tự giảm Lot khi sụt vốn",
+          "x": 75,
+          "y": 165,
+          "w": 560,
+          "h": 172,
+          "accentColor": "#DC2626",
+          "from": 1.85,
+          "keys": [
+            {
+              "t": 1.85,
+              "alpha": 0,
+              "scale": 0.9
+            },
+            {
+              "t": 2.3000000000000003,
+              "alpha": 1,
+              "scale": 1,
+              "easing": "bounce"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Giữ vốn sống sót -> Chờ sóng lớn",
+          "font": "hand",
+          "size": 31,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 370,
+          "w": 565,
+          "align": "left",
+          "from": 4.4,
+          "handWrite": true,
+          "writeDuration": 0.9
+        }
+      ]
+    },
+    {
+      "id": "shot-06-vps-single-chart-zoomout",
+      "name": "Bài Học Vận Hành v5.2.1 · Khóa 1 Chart VPS & Zoom-Out Toàn Cảnh",
+      "start": 49.69,
+      "end": 63.467,
+      "transition": "cut",
+      "boardZone": {
+        "x": 0,
+        "y": 980,
+        "zoom": 1
+      },
+      "connectorFromPrev": true,
+      "camera": {
+        "keys": [
+          {
+            "t": 0,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 5.14,
+            "x": 18,
+            "y": -6,
+            "zoom": 1.04,
+            "easing": "smooth"
+          },
+          {
+            "t": 10.28,
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "easing": "smooth"
+          },
+          {
+            "t": 11.98,
+            "x": 1580,
+            "y": -570,
+            "zoom": 0.265,
+            "easing": "smooth"
+          },
+          {
+            "t": 13.78,
+            "x": 1580,
+            "y": -570,
+            "zoom": 0.265,
+            "easing": "smooth"
+          }
+        ]
+      },
+      "layers": [
+        {
+          "type": "text",
+          "text": "BÀI HỌC VẬN HÀNH · BẢN VÁ EA v5.2.1",
+          "font": "hand",
+          "size": 40,
+          "color": "#1E1C1A",
+          "x": 75,
+          "y": 44,
+          "w": 1040,
+          "align": "left",
+          "from": 0.35,
+          "handWrite": true,
+          "writeDuration": 0.95
+        },
+        {
+          "type": "underline",
+          "x": 75,
+          "y": 98,
+          "w": 718,
+          "color": "#15803D",
+          "lineWidth": 6,
+          "from": 1.1,
+          "keys": [
+            {
+              "t": 1.1,
+              "progress": 0
+            },
+            {
+              "t": 1.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "sketch_image",
+          "path": "@assets/illustrations/trading/vps-single-chart.png",
+          "x": 70,
+          "y": 135,
+          "w": 500,
+          "h": 375,
+          "from": 0.7,
+          "drawDuration": 2.6,
+          "colorReveal": "brush"
+        },
+        {
+          "type": "text",
+          "text": "SAI LẦM: Tắt bật 25 lần · Chạy 2 Chart",
+          "font": "hand",
+          "size": 30,
+          "color": "#DC2626",
+          "x": 615,
+          "y": 165,
+          "w": 600,
+          "align": "left",
+          "from": 2,
+          "handWrite": true,
+          "writeDuration": 0.9
+        },
+        {
+          "type": "text",
+          "text": "KHÓA 1 CHART TRÊN VPS",
+          "font": "hand",
+          "size": 40,
+          "color": "#15803D",
+          "x": 615,
+          "y": 239,
+          "w": 600,
+          "align": "left",
+          "from": 3.5,
+          "handWrite": true,
+          "writeDuration": 0.85
+        },
+        {
+          "type": "underline",
+          "x": 615,
+          "y": 297,
+          "w": 540,
+          "color": "#15803D",
+          "lineWidth": 7,
+          "from": 4.05,
+          "keys": [
+            {
+              "t": 4.05,
+              "progress": 0
+            },
+            {
+              "t": 4.5,
+              "progress": 1,
+              "easing": "out"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Buông bàn phím -> Để kỷ luật vận hành!",
+          "font": "hand",
+          "size": 31,
+          "color": "#57534E",
+          "x": 615,
+          "y": 337,
+          "w": 600,
+          "align": "left",
+          "from": 4.65,
+          "handWrite": true,
+          "writeDuration": 0.9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "updatedAt": "2026-11-13T10:07:57.064Z",
+  "effects": [
+    {
+      "code": "TP1",
+      "kind": "tp-kaching",
+      "category": "tp",
+      "file": "tp1-cash-register-kaching.mp3",
+      "assetRef": "@assets/sfx/trading/tp1-cash-register-kaching.mp3",
+      "title": "TP1 · Ka-Ching Máy Tính Tiền (Thu Âm Thật)",
+      "desc": "Tiếng ngăn kéo & chuông máy tính tiền cổ điển sắc nét, cực bắt tai khi ăn TP."
+    },
+    {
+      "code": "TP2",
+      "kind": "tp-chime",
+      "category": "tp",
+      "file": "tp2-fintech-crystal-chime.mp3",
+      "assetRef": "@assets/sfx/trading/tp2-fintech-crystal-chime.mp3",
+      "title": "TP2 · Fintech Crystal Ting (Tiền Về Tài Khoản)",
+      "desc": "Âm chuông pha lê B5->F#6 tinh tế kiểu app ngân hàng / Apple Pay, rất chuyên nghiệp."
+    },
+    {
+      "code": "TP3",
+      "kind": "tp-fanfare",
+      "category": "tp",
+      "file": "tp3-victory-brass-fanfare.mp3",
+      "assetRef": "@assets/sfx/trading/tp3-victory-brass-fanfare.mp3",
+      "title": "TP3 · Kèn Chiến Thắng Fanfare (Chốt Tuần / +3R)",
+      "desc": "Câu kèn đồng thu âm thật ngắn 2.1s, lý tưởng cho lệnh đại thắng hoặc Video Tổng Kết Tuần."
+    },
+    {
+      "code": "TP4",
+      "kind": "tp-bot",
+      "category": "tp",
+      "file": "tp4-mt5-target-coin.mp3",
+      "assetRef": "@assets/sfx/trading/tp4-mt5-target-coin.mp3",
+      "title": "TP4 · Bot MT5 Target + Đồng Xu Vàng",
+      "desc": "Nhịp bíp đôi khớp lệnh Terminal kết hợp chuỗi hợp âm chuông vàng bay lên."
+    },
+    {
+      "code": "SL1",
+      "kind": "sl-shield",
+      "category": "sl",
+      "file": "sl1-stoic-shield-stop.mp3",
+      "assetRef": "@assets/sfx/trading/sl1-stoic-shield-stop.mp3",
+      "title": "SL1 · Khiên Chắn Kỷ Luật (Cắt Lỗ Đúng Plan)",
+      "desc": "Tiếng khóa chốt trầm gọn bình thản — hợp triết lý bảo vệ vốn \"-1R vẫn an toàn\"."
+    },
+    {
+      "code": "SL2",
+      "kind": "sl-strings",
+      "category": "sl",
+      "file": "sl2-sad-strings-trio.mp3",
+      "assetRef": "@assets/sfx/trading/sl2-sad-strings-trio.mp3",
+      "title": "SL2 · Đàn Dây & Piano Trầm Lắng (Bài Học Tâm Lý)",
+      "desc": "Trích đoạn nhạc cụ thu âm thật 2.4s nhẹ nhàng trầm lắng khi phân tích chuỗi lệnh thua."
+    },
+    {
+      "code": "SL3",
+      "kind": "sl-trombone",
+      "category": "sl",
+      "file": "sl3-wah-wah-trombone.mp3",
+      "assetRef": "@assets/sfx/trading/sl3-wah-wah-trombone.mp3",
+      "title": "SL3 · Kèn Trượt Wah-Wah (Quét Râu Hài Nhẹ)",
+      "desc": "Hiệu ứng kèn đồng trượt 4 nốt quen thuộc trên YouTube khi giá quét SL rồi mới chạy."
+    },
+    {
+      "code": "SL4",
+      "kind": "sl-alert",
+      "category": "sl",
+      "file": "sl4-mt5-stoploss-alert.mp3",
+      "assetRef": "@assets/sfx/trading/sl4-mt5-stoploss-alert.mp3",
+      "title": "SL4 · Terminal Ngắt Lệnh An Toàn (MT5 Stop Alert)",
+      "desc": "Hai nhịp âm trầm dứt khoát mô phỏng bot MT5 tự động đóng lệnh bảo toàn tài khoản."
+    }
+  ]
+}

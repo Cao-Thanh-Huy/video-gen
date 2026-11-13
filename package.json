@@ -1,0 +1,31 @@
+{
+  "name": "mt5-whiteboard-studio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Studio sản xuất video Bảng Trắng Web5Ngay Tiếng Việt cho kênh Hành Trình Bot MT5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "doctor": "node src/cli.mjs doctor",
+    "init": "node src/cli.mjs init",
+    "build": "node src/cli.mjs build",
+    "compile": "node src/cli.mjs compile",
+    "tts": "node src/cli.mjs tts",
+    "preview": "node src/cli.mjs preview",
+    "render": "node src/cli.mjs render",
+    "clean": "node src/cli.mjs clean",
+    "align": "node src/cli.mjs align",
+    "image": "node src/cli.mjs image",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "@napi-rs/canvas": "^0.1.68",
+    "msedge-tts": "^2.0.4",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.2"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Nhật Ký Bot MT5 Thực Chiến (S00 EdgeCore v5.2 · 1 Tuần Live)",
+  "template": "weekly",
+  "ratio": "16:9",
+  "fps": 30,
+  "zoomOutAtEnd": true,
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 3.15
+  },
+  "bgm": {
+    "preset": "B1",
+    "gain": 0.5,
+    "ducking": true
+  },
+  "captions": {
+    "mode": "none"
+  },
+  "zones": [
+    {
+      "id": "shot-01-he-thong-28-chan",
+      "name": "Hệ thống S00 EdgeCore 28 chân & Kỳ vọng Winrate ~49%",
+      "heading": "S00 EDGECORE · BOT MT5 (28 CHÂN)",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "imageSide": "left",
+      "narration": [
+        "Chạy bót tự động trên em ti năm có thật sự ngồi mát ăn bát vàng như lời đồn?",
+        "Thực tế, bót hai mươi tám chân của mình chỉ thắng khoảng bốn mươi chín phần trăm, mỗi ngày vào một hai lệnh trên Bít coi, Ê Tê Hát, Vàng và Đô Yên."
+      ],
+      "card": {
+        "label": "THỐNG KÊ THỰC TẾ",
+        "value": "WINRATE ~49%",
+        "subtext": "1–2 lệnh/ngày · Lãi nhờ gồng sóng",
+        "accent": "red"
+      },
+      "notes": [
+        "6 Mã: BTC · ETH · VÀNG",
+        "USDJPY · S&P500 · NASDAQ"
+      ]
+    },
+    {
+      "id": "shot-02-btc-sl",
+      "name": "29/10 Lệnh 1 BTCUSD Buy H1 Cắt Lỗ -6.06$",
+      "heading": "29/10 · LỆNH 1: BTCUSD BUY H1",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/sl-scissors-cut.png",
+      "imageSide": "left",
+      "arrowToBadge": true,
+      "narration": [
+        "Như tối hai mươi chín tháng mười vừa qua, bót mở lệnh mua Bít coi khung một giờ nhưng giá bất ngờ quay đầu.",
+        "Lệnh chạm *cắt lỗ* cứng mất sáu đô đúng một Rờ rủi ro, đóng dứt khoát không một giây gồng lỗ."
+      ],
+      "subhead": "Buy @ 81,231 -> SL 80,626",
+      "badge": {
+        "text": "-6.06$ · CẮT LỖ (-1R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "notes": [
+        "SL cứng 1.25 ATR · Không gồng lỗ"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "shot-03-eth-wbo-tp",
+      "name": "Đêm 29/10 ETHUSD Breakout 3 Tầng Chốt Lời +8.60$",
+      "heading": "ĐÊM 29/10 · ETHUSD BREAKOUT 3 TẦNG",
+      "accent": "green",
+      "image": "@assets/illustrations/trading/tp-breakout-chest.png",
+      "imageSide": "right",
+      "narration": [
+        "Ngay đêm đó, cú sập lại kích hoạt đủ ba tầng lệnh chờ bán phá vỡ trên đồng Ê Tê Hát.",
+        "Cả ba chạm *chốt lời* thu về tám đô sáu, kéo tài khoản xanh lại mà chẳng cần thức đêm canh bảng điện."
+      ],
+      "subhead": "Khớp 3 tầng Sell Stop (S1·S2·S3)",
+      "badge": {
+        "text": "+8.60$ · CHỐT LỜI",
+        "color": "green",
+        "style": "circle"
+      },
+      "notes": [
+        "Bù sạch lệnh BTC ngay trong đêm!"
+      ],
+      "sfx": {
+        "kind": "tp-chime",
+        "matchPhrase": "chốt lời",
+        "gain": 0.62
+      }
+    },
+    {
+      "id": "shot-04-usdjpy-wick",
+      "name": "03/11 USDJPY Quét Râu 0.3 Pip (-8.29$)",
+      "heading": "03/11 · USDJPY & CÚ QUÉT RÂU 0.3 PIP",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/wick-sweep-lens.png",
+      "imageSide": "left",
+      "narration": [
+        "Đáng nhớ nhất là lệnh mua Đô Yên ngày mùng ba tháng mười một, khi độ trượt giá thực tế dạy mình bài học nhớ đời.",
+        "Râu nến quét qua điểm dừng lỗ đúng *không phẩy ba píp*, cắt mất tám đô ba ngay trước khi giá rút chân bay vút."
+      ],
+      "subhead": "Live SL 157.969 | Đáy nến 157.966",
+      "badge": {
+        "text": "CHÊNH 0.3 PIP -> -8.29$",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Trượt giá 0.5 pip là ma sát thật của Live — không phải lỗi chiến lược!",
+        "kind": "alert"
+      },
+      "sfx": {
+        "kind": "sl-trombone",
+        "matchPhrase": "ba píp",
+        "gain": 0.5
+      }
+    },
+    {
+      "id": "shot-05-phanh-maxdd",
+      "name": "Tổng Kết Tuần -5.99$ & Phanh Vốn MaxDD",
+      "heading": "TỔNG KẾT TUẦN & PHANH VỐN MAXDD",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/maxdd-risk-shield.png",
+      "imageSide": "right",
+      "narration": [
+        "Kết tuần chỉ âm nhẹ gần sáu đô, vốn vẫn an toàn nhờ *phanh sụt vốn* tự động giảm khối lượng khi tài khoản lùi bước."
+      ],
+      "card": {
+        "label": "KẾT TUẦN LIVE (28/10–03/11)",
+        "value": "-5.99$ (AN TOÀN)",
+        "subtext": "Phanh MaxDD tự giảm Lot khi sụt vốn",
+        "accent": "red"
+      },
+      "notes": [
+        "Giữ vốn sống sót -> Chờ sóng lớn"
+      ]
+    },
+    {
+      "id": "shot-06-vps-single-chart-zoomout",
+      "name": "Bài Học Vận Hành v5.2.1 · Khóa 1 Chart VPS & Zoom-Out Toàn Cảnh",
+      "heading": "BÀI HỌC VẬN HÀNH · BẢN VÁ EA v5.2.1",
+      "accent": "green",
+      "image": "@assets/illustrations/trading/vps-single-chart.png",
+      "imageSide": "left",
+      "narration": [
+        "Sai lầm duy nhất lại là tay mình sốt ruột tắt bật phần mềm hai mươi lăm lần và bật nhầm hai biểu đồ chồng nhau.",
+        "Giờ mình khóa cứng bót chạy một biểu đồ duy nhất trên máy chủ ảo, buông bàn phím để kỷ luật tự vận hành!"
+      ],
+      "subhead": {
+        "text": "SAI LẦM: Tắt bật 25 lần · Chạy 2 Chart",
+        "color": "red"
+      },
+      "badge": {
+        "text": "KHÓA 1 CHART TRÊN VPS",
+        "color": "green",
+        "style": "underline"
+      },
+      "notes": [
+        "Buông bàn phím -> Để kỷ luật vận hành!"
+      ]
+    }
+  ]
+}
