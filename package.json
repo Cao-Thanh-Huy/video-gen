@@ -15,17 +15,14 @@
     "tts": "node src/cli.mjs tts",
     "preview": "node src/cli.mjs preview",
     "render": "node src/cli.mjs render",
+    "resources": "node src/cli.mjs resources",
     "clean": "node src/cli.mjs clean",
-    "align": "node src/cli.mjs align",
-    "image": "node src/cli.mjs image",
+    "mt5:sync": "node src/cli.mjs mt5-sync",
+    "mt5:prepare": "node src/cli.mjs mt5-prepare",
+    "mt5:mark": "node src/cli.mjs mt5-mark",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@ffmpeg-installer/ffmpeg": "^1.1.0",
-    "@ffprobe-installer/ffprobe": "^2.1.2",
-    "@napi-rs/canvas": "^0.1.68",
-    "msedge-tts": "^2.0.4",
-    "sharp": "^0.33.5",
-    "zod": "^3.24.2"
+    "@napi-rs/canvas": "^0.1.68"
   }
 }

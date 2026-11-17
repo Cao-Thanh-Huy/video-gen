@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { z } from 'zod';
 import { ASSETS_DIR, isSubPath, probeMedia } from './config.mjs';
+import { parseResourceConfig } from './resources.mjs';
+export { parseResourceConfig };
 
 export const BGM_PRESET_MAP = Object.freeze({
   B1: '@assets/bgm/trading/b1-gymnopedie-stoic.mp3',
@@ -14,391 +15,389 @@ export const BGM_PRESET_MAP = Object.freeze({
   B8: '@assets/bgm/trading/b8-vivaldi-winter-drama.mp3'
 });
 
-export const STYLE_PRESETS = Object.freeze({
-  'whiteboard': {
-    label: 'Bảng Trắng Vẽ Tay (Web5Ngay / VideoScribe)',
-    background: '#FAF8F3',
-    ink: '#1E1C1A',
-    accent: '#D9381E',
-    secondary: '#1D6F42',
-    grid: false,
-    paperTexture: true,
-    retroTv: 0,
-    captionMode: 'none'
-  },
-  'warm-paper': {
-    label: 'Giấy Ấm Kể Chuyện & Giải Thích (Mặc định)',
-    background: '#F4F0E6',
-    ink: '#1E1C1A',
-    accent: '#D7372C',
-    secondary: '#2563EB',
-    grid: false,
-    paperTexture: true,
-    retroTv: 0,
-    captionMode: 'karaoke-pop'
-  },
-  'minimal-grid': {
-    label: 'Bảng Trắng Tối Giản (B1 Hand-drawn Grid)',
-    background: '#FDFDFC',
-    ink: '#20231F',
-    accent: '#E11D48',
-    secondary: '#0284C7',
-    grid: true,
-    paperTexture: false,
-    retroTv: 0,
-    captionMode: 'clean-stroke'
-  },
-  'chalkboard-dark': {
-    label: 'Nền Tối Tương Phản Cao (Tâm Lý Học / Bí Ẩn)',
-    background: '#111317',
-    ink: '#F4F5F6',
-    accent: '#F59E0B',
-    secondary: '#38BDF8',
-    grid: true,
-    paperTexture: false,
-    retroTv: 0,
-    captionMode: 'karaoke-pop'
-  },
-  'retro-tv': {
-    label: 'Tivi CRT Cổ Điển Đêm Khuya (B3)',
-    background: '#121418',
-    ink: '#E5E7EB',
-    accent: '#EF4444',
-    secondary: '#A3E635',
-    grid: false,
-    paperTexture: false,
-    retroTv: 0.45,
-    captionMode: 'clean-stroke'
-  },
-  'amber-noir': {
-    label: 'Đêm Đô Thị Hổ Phách (Amber Noir)',
-    background: '#18120E',
-    ink: '#FDE68A',
-    accent: '#F97316',
-    secondary: '#FB923C',
-    grid: false,
-    paperTexture: false,
-    retroTv: 0.2,
-    captionMode: 'karaoke-pop'
+export const TRADING_SFX_MAP = Object.freeze({
+  'tp-kaching': 'sfx/trading/tp1-cash-register-kaching.mp3',
+  'tp-chime': 'sfx/trading/tp2-fintech-crystal-chime.mp3',
+  'tp-fanfare': 'sfx/trading/tp3-victory-brass-fanfare.mp3',
+  'tp-bot': 'sfx/trading/tp4-mt5-target-coin.mp3',
+  'sl-shield': 'sfx/trading/sl1-stoic-shield-stop.mp3',
+  'sl-strings': 'sfx/trading/sl2-sad-strings-trio.mp3',
+  'sl-trombone': 'sfx/trading/sl3-wah-wah-trombone.mp3',
+  'sl-alert': 'sfx/trading/sl4-mt5-stoploss-alert.mp3'
+});
+
+export const TRADING_ILLUSTRATIONS = Object.freeze([
+  'bot-mt5-desk.png',
+  'sl-scissors-cut.png',
+  'tp-breakout-chest.png',
+  'wick-sweep-lens.png',
+  'maxdd-risk-shield.png',
+  'vps-single-chart.png'
+]);
+
+export const SERIES_100_TEMPLATES = Object.freeze([
+  'trade-batch',
+  'hot-news',
+  'topic',
+  'weekly-100'
+]);
+
+export const WHITEBOARD_THEME = Object.freeze({
+  background: '#FAF8F3',
+  ink: '#1E1C1A',
+  accent: '#D9381E',
+  secondary: '#1D6F42',
+  paperTexture: true
+});
+
+const LAYER_TYPES = new Set([
+  'sketch_image',
+  'text',
+  'callout',
+  'underline',
+  'arrow',
+  'circle_highlight',
+  'stat_card',
+  'cta_card'
+]);
+
+const SFX_KINDS = new Set(['marker', 'swoosh', ...Object.keys(TRADING_SFX_MAP)]);
+
+function isPlainObject(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function reqStr(v, label) {
+  if (typeof v !== 'string' || !v.trim()) {
+    throw new Error(`${label} phải là chuỗi không rỗng`);
   }
-});
+  return v.trim();
+}
 
-const KeyframeSchema = z.object({
-  t: z.number().min(0),
-  x: z.number().optional(),
-  y: z.number().optional(),
-  w: z.number().positive().optional(),
-  h: z.number().positive().optional(),
-  scale: z.number().positive().optional(),
-  scaleX: z.number().optional(),
-  scaleY: z.number().optional(),
-  angle: z.number().optional(),
-  alpha: z.number().min(0).max(1).optional(),
-  progress: z.number().min(0).max(1).optional(),
-  easing: z.enum(['linear', 'smooth', 'out', 'in', 'bounce']).optional()
-});
+function optStr(v, fallback) {
+  return typeof v === 'string' && v.trim() ? v : fallback;
+}
 
-const BaseLayerFields = {
-  id: z.string().min(1).optional(),
-  from: z.number().min(0).optional(),
-  to: z.number().min(0).optional(),
-  x: z.number().default(0),
-  y: z.number().default(0),
-  alpha: z.number().min(0).max(1).default(1),
-  angle: z.number().default(0),
-  scale: z.number().positive().default(1),
-  scaleX: z.number().default(1),
-  scaleY: z.number().default(1),
-  pivotX: z.number().default(0),
-  pivotY: z.number().default(0),
-  keys: z.array(KeyframeSchema).optional()
-};
+function enumOf(v, allowed, fallback, label = 'Giá trị') {
+  if (v === undefined) return fallback;
+  if (!allowed.includes(v)) {
+    throw new Error(`${label} không hợp lệ: '${v}' (chấp nhận: ${allowed.join(', ')})`);
+  }
+  return v;
+}
 
-const ImageLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.literal('image'),
-  path: z.string().min(1),
-  w: z.number().positive().default(240),
-  h: z.number().positive().optional(),
-  blendMode: z.enum(['source-over', 'multiply', 'screen']).default('source-over'),
-  rounded: z.number().min(0).default(0),
-  shadow: z.boolean().default(false)
-});
+function clampNum(v, min, max, fallback, label = 'Giá trị') {
+  if (v === undefined) return fallback;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+    throw new Error(`${label} phải là số trong khoảng [${min}, ${max}]`);
+  }
+  return v;
+}
 
-const SketchImageLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.literal('sketch_image'),
-  path: z.string().min(1),
-  w: z.number().positive().default(460),
-  h: z.number().positive().optional(),
-  drawDuration: z.number().positive().default(2.8),
-  colorReveal: z.enum(['brush', 'fade', 'none']).default('brush'),
-  progress: z.number().min(0).max(1).optional()
-});
+function intInRange(v, min, max, fallback, label = 'Giá trị') {
+  if (v === undefined) return fallback;
+  if (!Number.isInteger(v) || v < min || v > max) {
+    throw new Error(`${label} phải là số nguyên trong khoảng [${min}, ${max}]`);
+  }
+  return v;
+}
 
-const TextLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.literal('text'),
-  text: z.string().min(1).max(500),
-  font: z.enum(['sansBold', 'sans', 'hand', 'display', 'rounded']).default('hand'),
-  size: z.number().positive().default(52),
-  w: z.number().positive().default(900),
-  color: z.string().optional(),
-  align: z.enum(['left', 'center', 'right']).default('left'),
-  boxColor: z.string().optional(),
-  boxPadding: z.number().min(0).default(16),
-  typewriter: z.boolean().default(false),
-  handWrite: z.boolean().default(false),
-  writeDuration: z.number().positive().default(1.2),
-  progress: z.number().min(0).max(1).default(1)
-});
+function posNum(v, fallback, label = 'Giá trị') {
+  if (v === undefined) return fallback;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) {
+    throw new Error(`${label} phải là số dương`);
+  }
+  return v;
+}
 
-const CalloutLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.literal('callout'),
-  text: z.string().min(1).max(300),
-  kind: z.enum(['speech', 'thought', 'alert']).default('speech'),
-  tailDir: z.enum(['bottom-left', 'bottom-right', 'left', 'right', 'none']).default('bottom-left'),
-  w: z.number().positive().default(340),
-  size: z.number().positive().default(30),
-  fill: z.string().default('#FFFFFF'),
-  color: z.string().default('#1E1C1A')
-});
+function num(v, fallback = 0) {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
 
-const DrawStrokeLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.enum(['line', 'arrow', 'underline', 'circle_highlight']),
-  points: z.array(z.tuple([z.number(), z.number()])).optional(),
-  w: z.number().positive().default(220),
-  h: z.number().positive().default(90),
-  color: z.string().optional(),
-  lineWidth: z.number().positive().default(6),
-  progress: z.number().min(0).max(1).default(1)
-});
+/**
+ * Chuẩn hóa & kiểm tra cấu trúc file episode.json bằng JS thuần
+ */
+export function parseEpisode(raw) {
+  if (!isPlainObject(raw)) {
+    throw new Error('Dữ liệu episode.json phải là JSON object');
+  }
+  if (!Array.isArray(raw.zones) || raw.zones.length === 0) {
+    throw new Error('episode.json phải có ít nhất 1 phần tử trong mảng zones');
+  }
 
-const StatCardLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.literal('stat_card'),
-  label: z.string().min(1),
-  value: z.string().min(1),
-  subtext: z.string().optional(),
-  w: z.number().positive().default(320),
-  h: z.number().positive().default(150),
-  accentColor: z.string().optional(),
-  progress: z.number().min(0).max(1).default(1)
-});
+  const voiceRaw = isPlainObject(raw.voice) ? raw.voice : {};
+  const handRaw = isPlainObject(raw.hand) ? raw.hand : {};
+  const bgmRaw = isPlainObject(raw.bgm) ? raw.bgm : {};
+  const bgmAllowed = [...Object.keys(BGM_PRESET_MAP), 'none'];
 
-const ShapeLayerSchema = z.object({
-  ...BaseLayerFields,
-  type: z.enum(['rect', 'ellipse', 'path']),
-  w: z.number().positive().default(160),
-  h: z.number().positive().default(100),
-  radius: z.number().min(0).default(12),
-  commands: z.array(z.array(z.union([z.string(), z.number()]))).optional(),
-  fill: z.string().default('none'),
-  stroke: z.string().default('#1E1C1A'),
-  lineWidth: z.number().min(0).default(4),
-  progress: z.number().min(0).max(1).default(1)
-});
+  const zones = raw.zones.map((z, idx) => {
+    if (!isPlainObject(z)) throw new Error(`zones[${idx}] phải là object`);
+    const heading = reqStr(z.heading, `zones[${idx}].heading`);
+    const image = reqStr(z.image, `zones[${idx}].image`);
 
-export const LayerSchema = z.lazy(() =>
-  z.union([
-    ImageLayerSchema,
-    SketchImageLayerSchema,
-    TextLayerSchema,
-    CalloutLayerSchema,
-    DrawStrokeLayerSchema,
-    StatCardLayerSchema,
-    ShapeLayerSchema,
-    z.object({
-      ...BaseLayerFields,
-      type: z.literal('group'),
-      children: z.array(LayerSchema).min(1)
-    })
-  ])
-);
+    let narration;
+    if (typeof z.narration === 'string' && z.narration.trim()) {
+      narration = z.narration;
+    } else if (Array.isArray(z.narration) && z.narration.length > 0 && z.narration.every(s => typeof s === 'string' && s.trim())) {
+      narration = z.narration;
+    } else {
+      throw new Error(`zones[${idx}].narration phải là chuỗi hoặc mảng chuỗi không rỗng`);
+    }
 
-const WordTimingSchema = z.object({
-  word: z.string().min(1),
-  start: z.number().min(0),
-  end: z.number().min(0),
-  emphasis: z.boolean().optional()
-});
+    const cta = z.cta && typeof z.cta === 'object'
+      ? {
+          buttonText: reqStr(z.cta.buttonText, `zones[${idx}].cta.buttonText`),
+          ...(z.cta.title !== undefined ? { title: optStr(z.cta.title, '') } : {}),
+          ...(z.cta.subtext !== undefined ? { subtext: optStr(z.cta.subtext, '') } : {}),
+          ...(z.cta.accent !== undefined ? { accent: enumOf(z.cta.accent, ['red', 'green', 'amber', 'ink'], 'green', `zones[${idx}].cta.accent`) } : {})
+        }
+      : undefined;
 
-const CaptionCueSchema = z.object({
-  start: z.number().min(0),
-  end: z.number().positive(),
-  text: z.string().min(1),
-  words: z.array(WordTimingSchema).optional()
-});
+    const out = {
+      ...(z.id ? { id: String(z.id) } : {}),
+      ...(z.name ? { name: String(z.name) } : {}),
+      ...(z.kicker !== undefined ? { kicker: optStr(z.kicker, '') } : {}),
+      heading,
+      accent: enumOf(z.accent, ['red', 'green', 'amber', 'ink'], 'red', `zones[${idx}].accent`),
+      narration,
+      image,
+      ...(z.imageSide !== undefined ? { imageSide: enumOf(z.imageSide, ['left', 'right'], undefined, `zones[${idx}].imageSide`) } : {}),
+      ...(z.arrowToBadge !== undefined ? { arrowToBadge: Boolean(z.arrowToBadge) } : {}),
+      ...(cta ? { cta } : {})
+    };
 
-const ShotSchema = z.object({
-  id: z.string().optional(),
-  name: z.string().optional(),
-  start: z.number().min(0),
-  end: z.number().positive(),
-  background: z.string().optional(),
-  transition: z.enum(['cut', 'fade', 'flash', 'slide-left']).default('cut'),
-  boardZone: z.object({
-    x: z.number().default(0),
-    y: z.number().default(0),
-    zoom: z.number().positive().default(1)
-  }).optional(),
-  connectorFromPrev: z.boolean().default(false),
-  camera: z.object({
-    keys: z.array(z.object({
-      t: z.number().min(0),
-      x: z.number().default(0),
-      y: z.number().default(0),
-      zoom: z.number().positive().default(1),
-      easing: z.enum(['linear', 'smooth', 'out']).default('smooth')
-    })).optional()
-  }).optional(),
-  layers: z.array(LayerSchema).min(1)
-});
+    if (z.subhead !== undefined) {
+      if (typeof z.subhead === 'string') {
+        out.subhead = reqStr(z.subhead, `zones[${idx}].subhead`);
+      } else if (isPlainObject(z.subhead)) {
+        out.subhead = {
+          text: reqStr(z.subhead.text, `zones[${idx}].subhead.text`),
+          color: enumOf(z.subhead.color, ['muted', 'red', 'green', 'ink'], 'muted', `zones[${idx}].subhead.color`)
+        };
+      } else {
+        throw new Error(`zones[${idx}].subhead không hợp lệ`);
+      }
+    }
 
-export const ProjectManifestSchema = z.object({
-  version: z.literal(1).default(1),
-  mode: z.enum(['whiteboard', 'standard']).default('whiteboard'),
-  title: z.string().default('Nhật Ký Bot MT5'),
-  style: z.enum(['whiteboard', 'warm-paper', 'minimal-grid', 'chalkboard-dark', 'retro-tv', 'amber-noir']).default('whiteboard'),
-  width: z.number().int().min(256).max(3840).default(1920),
-  height: z.number().int().min(256).max(3840).default(1080),
-  fps: z.number().int().min(15).max(60).default(30),
-  theme: z.object({
-    background: z.string().optional(),
-    ink: z.string().optional(),
-    accent: z.string().optional(),
-    secondary: z.string().optional(),
-    grid: z.boolean().optional(),
-    paperTexture: z.boolean().optional(),
-    retroTv: z.number().min(0).max(1).optional()
-  }).optional(),
-  voice: z.object({
-    script: z.string().optional(),
-    path: z.string().default('audio/narration.wav'),
-    wordsPath: z.string().default('audio/words.json'),
-    provider: z.enum(['vieneu', 'edge', 'gemini', 'external']).default('vieneu'),
-    voiceId: z.string().default('Hải Đăng'),
-    rate: z.string().default('-2%'),
-    pitch: z.string().default('-3Hz'),
-    refAudio: z.string().optional(),
-    refText: z.string().optional(),
-    lead: z.number().min(0).max(5).default(0.15),
-    tail: z.number().min(0).max(5).default(0.35)
-  }).default({}),
-  handConfig: z.object({
-    style: z.enum(['illustrated', 'none', 'legacy-vector']).default('illustrated'),
-    scale: z.number().positive().default(0.92),
-    parkOffscreen: z.boolean().default(true)
-  }).default({}),
-  captionConfig: z.object({
-    mode: z.enum(['none', 'paper-label', 'karaoke-pop', 'clean-stroke']).optional(),
-    font: z.enum(['sansBold', 'sans', 'hand', 'display', 'rounded']).default('sansBold'),
-    size: z.number().min(22).max(84).default(44),
-    maxLines: z.number().int().min(1).max(3).default(2),
-    bottomMargin: z.number().min(16).max(600).optional(),
-    highlightColor: z.string().optional()
-  }).default({}),
-  captions: z.array(CaptionCueSchema).default([]),
-  shots: z.array(ShotSchema).default([]),
-  sfx: z.array(z.object({
-    time: z.number().min(0),
-    kind: z.enum([
-      'pop', 'tap', 'paper', 'chime', 'jingle', 'whoosh', 'swoosh', 'thud', 'ding', 'scribble', 'marker', 'riser',
-      'tp-kaching', 'tp-chime', 'tp-fanfare', 'tp-bot',
-      'sl-shield', 'sl-strings', 'sl-trombone', 'sl-alert',
-      'file'
-    ]),
-    path: z.string().optional(),
-    gain: z.number().min(0).max(1).default(0.18)
-  })).default([]),
-  bgm: z.object({
-    procedural: z.enum(['warm-pad', 'acoustic-gentle', 'lofi-beat', 'none']).optional(),
-    path: z.string().optional(),
-    gain: z.number().min(0).max(1).default(0.50),
-    ducking: z.boolean().default(true)
-  }).optional()
-});
+    if (z.card !== undefined) {
+      if (!isPlainObject(z.card)) throw new Error(`zones[${idx}].card phải là object`);
+      out.card = {
+        label: reqStr(z.card.label, `zones[${idx}].card.label`),
+        value: reqStr(z.card.value, `zones[${idx}].card.value`),
+        ...(typeof z.card.subtext === 'string' ? { subtext: z.card.subtext } : {}),
+        ...(z.card.accent !== undefined ? { accent: enumOf(z.card.accent, ['red', 'green', 'amber'], undefined, `zones[${idx}].card.accent`) } : {})
+      };
+    }
 
-const EpisodeZoneSchema = z.object({
-  id: z.string().min(1).optional(),
-  name: z.string().min(1).optional(),
-  heading: z.string().min(1),
-  accent: z.enum(['red', 'green', 'amber', 'ink']).default('red'),
-  narration: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
-  image: z.string().min(1),
-  imageSide: z.enum(['left', 'right']).optional(),
-  arrowToBadge: z.boolean().optional(),
-  subhead: z.union([
-    z.string().min(1),
-    z.object({
-      text: z.string().min(1),
-      color: z.enum(['muted', 'red', 'green', 'ink']).default('muted')
-    })
-  ]).optional(),
-  card: z.object({
-    label: z.string().min(1),
-    value: z.string().min(1),
-    subtext: z.string().optional(),
-    accent: z.enum(['red', 'green', 'amber']).optional()
-  }).optional(),
-  badge: z.object({
-    text: z.string().min(1),
-    color: z.enum(['red', 'green', 'amber']).optional(),
-    style: z.enum(['circle', 'underline']).default('circle')
-  }).optional(),
-  callout: z.union([
-    z.string().min(1),
-    z.object({
-      text: z.string().min(1),
-      kind: z.enum(['alert', 'speech', 'thought']).default('alert')
-    })
-  ]).optional(),
-  notes: z.array(z.string().min(1)).optional(),
-  sfx: z.object({
-    kind: z.enum([
-      'tp-kaching', 'tp-chime', 'tp-fanfare', 'tp-bot',
-      'sl-shield', 'sl-strings', 'sl-trombone', 'sl-alert'
-    ]),
-    matchPhrase: z.string().optional(),
-    gain: z.number().min(0).max(1).optional()
-  }).optional()
-});
+    if (z.badge !== undefined) {
+      if (!isPlainObject(z.badge)) throw new Error(`zones[${idx}].badge phải là object`);
+      out.badge = {
+        text: reqStr(z.badge.text, `zones[${idx}].badge.text`),
+        ...(z.badge.color !== undefined ? { color: enumOf(z.badge.color, ['red', 'green', 'amber'], undefined, `zones[${idx}].badge.color`) } : {}),
+        style: enumOf(z.badge.style, ['circle', 'underline'], 'circle', `zones[${idx}].badge.style`)
+      };
+    }
 
-export const EpisodeSchema = z.object({
-  version: z.literal(1).default(1),
-  title: z.string().min(1).default('Nhật Ký Bot MT5'),
-  template: z.enum(['daily', 'weekly', 'custom']).default('daily'),
-  ratio: z.enum(['16:9', '9:16']).default('16:9'),
-  fps: z.number().int().min(15).max(60).default(30),
-  zoomOutAtEnd: z.boolean().default(true),
-  hand: z.object({
-    style: z.enum(['illustrated', 'none', 'legacy-vector']).default('illustrated'),
-    scale: z.number().positive().default(0.92),
-    parkOffscreen: z.boolean().default(true)
-  }).default({}),
-  voice: z.object({
-    provider: z.enum(['vieneu', 'edge', 'gemini', 'external']).default('vieneu'),
-    voiceId: z.string().default('Hải Đăng'),
-    rate: z.string().optional(),
-    pitch: z.string().optional(),
-    refAudio: z.string().optional(),
-    refText: z.string().optional(),
-    lead: z.number().min(0).max(5).default(0.15),
-    tail: z.number().min(0).max(5).optional()
-  }).default({}),
-  bgm: z.object({
-    preset: z.enum(['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'warm-pad', 'acoustic-gentle', 'lofi-beat', 'none']).optional(),
-    path: z.string().optional(),
-    gain: z.number().min(0).max(1).default(0.50),
-    ducking: z.boolean().default(true)
-  }).default({ preset: 'B1', gain: 0.50, ducking: true }),
-  captions: z.object({
-    mode: z.enum(['none', 'paper-label', 'karaoke-pop', 'clean-stroke']).default('none')
-  }).default({ mode: 'none' }),
-  zones: z.array(EpisodeZoneSchema).min(1)
-});
+    if (z.callout !== undefined) {
+      if (typeof z.callout === 'string') {
+        out.callout = reqStr(z.callout, `zones[${idx}].callout`);
+      } else if (isPlainObject(z.callout)) {
+        out.callout = {
+          text: reqStr(z.callout.text, `zones[${idx}].callout.text`),
+          kind: enumOf(z.callout.kind, ['alert', 'speech', 'thought', 'note'], 'alert', `zones[${idx}].callout.kind`),
+          ...(z.callout.accent !== undefined ? { accent: enumOf(z.callout.accent, ['red', 'green', 'amber', 'ink'], 'red', `zones[${idx}].callout.accent`) } : {})
+        };
+      } else {
+        throw new Error(`zones[${idx}].callout không hợp lệ`);
+      }
+    }
+
+    if (z.notes !== undefined) {
+      if (!Array.isArray(z.notes)) throw new Error(`zones[${idx}].notes phải là mảng`);
+      out.notes = z.notes.map((n, ni) => reqStr(n, `zones[${idx}].notes[${ni}]`));
+    }
+
+    if (z.sfx !== undefined) {
+      if (!isPlainObject(z.sfx)) throw new Error(`zones[${idx}].sfx phải là object`);
+      const sfxKind = z.sfx.kind;
+      if (!Object.hasOwn(TRADING_SFX_MAP, sfxKind)) {
+        throw new Error(`zones[${idx}].sfx.kind '${sfxKind}' không thuộc 8 preset Trading SFX`);
+      }
+      out.sfx = {
+        kind: sfxKind,
+        ...(typeof z.sfx.matchPhrase === 'string' ? { matchPhrase: z.sfx.matchPhrase } : {}),
+        ...(z.sfx.gain !== undefined ? { gain: clampNum(z.sfx.gain, 0, 1, 0.58, `zones[${idx}].sfx.gain`) } : {})
+      };
+    }
+
+    return out;
+  });
+
+  const template = enumOf(
+    raw.template,
+    ['daily', 'weekly', ...SERIES_100_TEMPLATES, 'custom'],
+    'daily',
+    'template'
+  );
+
+  let seriesMeta;
+  if (raw.seriesMeta !== undefined) {
+    if (!isPlainObject(raw.seriesMeta)) throw new Error('seriesMeta phải là object');
+    seriesMeta = {};
+    if (raw.seriesMeta.tradeNumbers !== undefined) {
+      if (!Array.isArray(raw.seriesMeta.tradeNumbers) || !raw.seriesMeta.tradeNumbers.every(n => Number.isInteger(n) && n > 0)) {
+        throw new Error('seriesMeta.tradeNumbers phải là mảng số nguyên dương');
+      }
+      seriesMeta.tradeNumbers = [...raw.seriesMeta.tradeNumbers];
+    }
+    if (typeof raw.seriesMeta.ledgerPath === 'string' && raw.seriesMeta.ledgerPath.trim()) {
+      seriesMeta.ledgerPath = raw.seriesMeta.ledgerPath.trim();
+    }
+    if (typeof raw.seriesMeta.progressLabel === 'string' && raw.seriesMeta.progressLabel.trim()) {
+      seriesMeta.progressLabel = raw.seriesMeta.progressLabel.trim();
+    }
+  }
+
+  const ratio = enumOf(raw.ratio, ['16:9', '9:16'], '16:9', 'ratio');
+  const zoomOutAtEnd = raw.zoomOutAtEnd ?? (!SERIES_100_TEMPLATES.includes(template) && ratio !== '9:16');
+  const defaultTail = zoomOutAtEnd ? 3.15 : 1.15;
+
+  return {
+    version: 1,
+    title: optStr(raw.title, 'Nhật Ký Bot MT5'),
+    template,
+    ratio,
+    fps: intInRange(raw.fps, 15, 60, 30, 'fps'),
+    zoomOutAtEnd,
+    hand: {
+      style: enumOf(handRaw.style, ['illustrated', 'none'], 'illustrated', 'hand.style'),
+      scale: posNum(handRaw.scale, 0.92, 'hand.scale'),
+      parkOffscreen: handRaw.parkOffscreen ?? true
+    },
+    voice: {
+      provider: 'vieneu',
+      voiceId: optStr(voiceRaw.voiceId, 'Hải Đăng'),
+      ...(voiceRaw.refAudio ? { refAudio: String(voiceRaw.refAudio) } : {}),
+      ...(voiceRaw.refText ? { refText: String(voiceRaw.refText) } : {}),
+      lead: clampNum(voiceRaw.lead, 0, 5, 0.15, 'voice.lead'),
+      tail: clampNum(voiceRaw.tail, 0, 5, defaultTail, 'voice.tail')
+    },
+    bgm: {
+      preset: bgmRaw.preset !== undefined
+        ? enumOf(bgmRaw.preset, bgmAllowed, 'B1', 'bgm.preset')
+        : (bgmRaw.path ? undefined : 'B1'),
+      ...(bgmRaw.path ? { path: String(bgmRaw.path) } : {}),
+      gain: clampNum(bgmRaw.gain, 0, 1, 0.50, 'bgm.gain'),
+      ducking: bgmRaw.ducking ?? true
+    },
+    ...(seriesMeta ? { seriesMeta } : {}),
+    ...(raw.resources !== undefined ? { resources: parseResourceConfig(raw.resources, 'episode.resources') } : {}),
+    zones
+  };
+}
+
+/**
+ * Chuẩn hóa & kiểm tra cấu trúc file project.json đã biên dịch
+ */
+export function parseProjectManifest(raw) {
+  if (!isPlainObject(raw)) {
+    throw new Error('project.json phải là JSON object');
+  }
+
+  const voiceRaw = isPlainObject(raw.voice) ? raw.voice : {};
+  const handRaw = isPlainObject(raw.handConfig) ? raw.handConfig : {};
+  const rawShots = Array.isArray(raw.shots) ? raw.shots : [];
+  const rawCaptions = Array.isArray(raw.captions) ? raw.captions : [];
+  const rawSfx = Array.isArray(raw.sfx) ? raw.sfx : [];
+
+  const shots = rawShots.map((shot, sIdx) => {
+    if (!isPlainObject(shot)) throw new Error(`shots[${sIdx}] phải là object`);
+    if (typeof shot.start !== 'number' || shot.start < 0) throw new Error(`shots[${sIdx}].start không hợp lệ`);
+    if (typeof shot.end !== 'number' || shot.end <= 0) throw new Error(`shots[${sIdx}].end không hợp lệ`);
+    if (!Array.isArray(shot.layers) || shot.layers.length === 0) {
+      throw new Error(`shots[${sIdx}].layers phải có ít nhất 1 layer`);
+    }
+
+    for (const [lIdx, layer] of shot.layers.entries()) {
+      if (!isPlainObject(layer) || !LAYER_TYPES.has(layer.type)) {
+        throw new Error(`shots[${sIdx}].layers[${lIdx}].type '${layer?.type}' không được hỗ trợ`);
+      }
+      if (layer.type === 'sketch_image') reqStr(layer.path, `shots[${sIdx}].layers[${lIdx}].path`);
+      if (layer.type === 'text' || layer.type === 'callout') reqStr(layer.text, `shots[${sIdx}].layers[${lIdx}].text`);
+      if (layer.type === 'stat_card') {
+        reqStr(layer.label, `shots[${sIdx}].layers[${lIdx}].label`);
+        reqStr(layer.value, `shots[${sIdx}].layers[${lIdx}].value`);
+      }
+      if (layer.type === 'cta_card') {
+        reqStr(layer.buttonText, `shots[${sIdx}].layers[${lIdx}].buttonText`);
+      }
+    }
+
+    return {
+      ...shot,
+      connectorFromPrev: Boolean(shot.connectorFromPrev)
+    };
+  });
+
+  const sfx = rawSfx.map((item, idx) => {
+    if (!isPlainObject(item) || !SFX_KINDS.has(item.kind)) {
+      throw new Error(`sfx[${idx}].kind '${item?.kind}' không hợp lệ`);
+    }
+    return {
+      time: clampNum(num(item.time, 0), 0, 86400, 0, `sfx[${idx}].time`),
+      kind: item.kind,
+      gain: clampNum(item.gain, 0, 1, 0.18, `sfx[${idx}].gain`)
+    };
+  });
+
+  const captions = rawCaptions.map((c, idx) => {
+    if (!isPlainObject(c)) throw new Error(`captions[${idx}] phải là object`);
+    return {
+      start: Math.max(0, num(c.start, 0)),
+      end: posNum(c.end, 0.1, `captions[${idx}].end`),
+      text: String(c.text || '')
+    };
+  });
+
+  let bgm;
+  if (isPlainObject(raw.bgm)) {
+    bgm = {
+      ...(raw.bgm.path ? { path: String(raw.bgm.path) } : {}),
+      gain: clampNum(raw.bgm.gain, 0, 1, 0.50, 'bgm.gain'),
+      ducking: raw.bgm.ducking ?? true
+    };
+  }
+
+  return {
+    version: 1,
+    title: optStr(raw.title, 'Nhật Ký Bot MT5'),
+    width: intInRange(raw.width, 256, 3840, 1920, 'width'),
+    height: intInRange(raw.height, 256, 3840, 1080, 'height'),
+    fps: intInRange(raw.fps, 15, 60, 30, 'fps'),
+    ...(isPlainObject(raw.theme) ? { theme: raw.theme } : {}),
+    voice: {
+      ...(voiceRaw.script ? { script: String(voiceRaw.script) } : {}),
+      path: optStr(voiceRaw.path, 'audio/narration.wav'),
+      wordsPath: optStr(voiceRaw.wordsPath, 'audio/words.json'),
+      provider: 'vieneu',
+      voiceId: optStr(voiceRaw.voiceId, 'Hải Đăng'),
+      ...(voiceRaw.refAudio ? { refAudio: String(voiceRaw.refAudio) } : {}),
+      ...(voiceRaw.refText ? { refText: String(voiceRaw.refText) } : {}),
+      lead: clampNum(voiceRaw.lead, 0, 5, 0.15, 'voice.lead'),
+      tail: clampNum(voiceRaw.tail, 0, 5, 0.35, 'voice.tail')
+    },
+    handConfig: {
+      style: enumOf(handRaw.style, ['illustrated', 'none'], 'illustrated', 'handConfig.style'),
+      scale: posNum(handRaw.scale, 0.92, 'handConfig.scale'),
+      parkOffscreen: handRaw.parkOffscreen ?? true
+    },
+    ...(bgm ? { bgm } : {}),
+    ...(raw.resources !== undefined ? { resources: parseResourceConfig(raw.resources, 'project.resources') } : {}),
+    captions,
+    sfx,
+    shots
+  };
+}
 
 /**
  * Giải quyết đường dẫn asset cục bộ hoặc @assets/...
@@ -430,21 +429,7 @@ export function getDesignPlane(width, height) {
 }
 
 export function resolveTheme(manifest) {
-  const base = STYLE_PRESETS[manifest.style] || STYLE_PRESETS['warm-paper'];
-  return {
-    ...base,
-    ...(manifest.theme || {}),
-    captionMode: manifest.captionConfig?.mode || base.captionMode
-  };
-}
-
-export function* walkLayerTree(layers) {
-  for (const layer of layers || []) {
-    yield layer;
-    if (layer.type === 'group' && Array.isArray(layer.children)) {
-      yield* walkLayerTree(layer.children);
-    }
-  }
+  return { ...WHITEBOARD_THEME, ...(manifest.theme || {}) };
 }
 
 /**
@@ -455,7 +440,7 @@ export function loadAndValidateProject(projectFile, { maxSeconds, requireAudio =
   if (!fs.existsSync(resolvedFile)) throw new Error(`Không tìm thấy project.json tại: ${resolvedFile}`);
   const baseDir = path.dirname(resolvedFile);
   const raw = JSON.parse(fs.readFileSync(resolvedFile, 'utf8'));
-  const parsed = ProjectManifestSchema.parse(raw);
+  const parsed = parseProjectManifest(raw);
 
   if (parsed.width % 2 !== 0 || parsed.height % 2 !== 0) {
     throw new Error(`Kích thước video (${parsed.width}x${parsed.height}) phải là số chẵn để mã hóa H.264`);
@@ -481,7 +466,6 @@ export function loadAndValidateProject(projectFile, { maxSeconds, requireAudio =
 
   const rangeEnd = maxSeconds ? Math.min(totalDuration, maxSeconds) : totalDuration;
 
-  // Kiểm tra tính liên tục của các shots
   const activeShots = maxSeconds
     ? parsed.shots.filter(s => s.start < rangeEnd)
     : parsed.shots;
@@ -503,8 +487,8 @@ export function loadAndValidateProject(projectFile, { maxSeconds, requireAudio =
     }
     cursor = shot.end;
 
-    for (const layer of walkLayerTree(shot.layers)) {
-      if (layer.type === 'image' || layer.type === 'sketch_image') {
+    for (const layer of shot.layers) {
+      if (layer.type === 'sketch_image') {
         referencedAssets.add(resolveAssetPath(baseDir, layer.path));
       }
     }

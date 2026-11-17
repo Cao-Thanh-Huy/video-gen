@@ -1,9 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
+import { createCanvas, loadImage, ImageData } from '@napi-rs/canvas';
 import { hashFile, saveJsonAtomic } from '../core/cache.mjs';
 
 const clamp = (v, min = 0, max = 255) => Math.max(min, Math.min(max, v));
+
+function writeRgbaPng(rgba, width, height, outPath) {
+  const outCanvas = createCanvas(width, height);
+  const octx = outCanvas.getContext('2d');
+  octx.putImageData(new ImageData(rgba, width, height), 0, 0);
+  fs.writeFileSync(outPath, outCanvas.toBuffer('image/png'));
+}
 
 /**
  * Chuyển đổi ảnh minh họa thành lớp mực đen + lớp màu tô + chuỗi tọa độ nét vẽ (Contour Waypoints)
@@ -16,7 +23,7 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
   const pxH = Math.max(160, Math.round(safeH * 1.5));
 
   const srcHash = hashFile(imgPath).slice(0, 16);
-  const key = `${srcHash}-${safeW}x${safeH}-v1`;
+  const key = `${srcHash}-${safeW}x${safeH}-v7`;
   const sketchDir = cacheRoot || path.join(path.dirname(imgPath), '.sketch-cache');
   fs.mkdirSync(sketchDir, { recursive: true });
 
@@ -29,19 +36,77 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
     return { inkPath, colorPath, meta };
   }
 
-  const { data } = await sharp(imgPath)
-    .resize(pxW, pxH, {
-      fit: 'contain',
-      background: { r: 255, g: 255, b: 255, alpha: 1 }
-    })
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  const srcImg = await loadImage(imgPath);
+  // Cắt viền trắng thừa nếu tranh minh họa chiếm < 84% chiều ngang/dọc ảnh gốc (giữ nguyên chart có viền sát mép)
+  let cropX = 0;
+  let cropY = 0;
+  let cropW = srcImg.width;
+  let cropH = srcImg.height;
+  const probeScale = Math.min(1, 320 / Math.max(srcImg.width, srcImg.height));
+  const probeW = Math.max(16, Math.round(srcImg.width * probeScale));
+  const probeH = Math.max(16, Math.round(srcImg.height * probeScale));
+  const probeCanvas = createCanvas(probeW, probeH);
+  const pctx = probeCanvas.getContext('2d');
+  pctx.fillStyle = '#FFFFFF';
+  pctx.fillRect(0, 0, probeW, probeH);
+  pctx.drawImage(srcImg, 0, 0, probeW, probeH);
+  const probeData = pctx.getImageData(0, 0, probeW, probeH).data;
+
+  let bMinX = probeW;
+  let bMinY = probeH;
+  let bMaxX = -1;
+  let bMaxY = -1;
+  for (let py = 0; py < probeH; py++) {
+    for (let px = 0; px < probeW; px++) {
+      const off = (py * probeW + px) * 4;
+      const r = probeData[off];
+      const g = probeData[off + 1];
+      const b = probeData[off + 2];
+      const minC = Math.min(r, g, b);
+      const maxC = Math.max(r, g, b);
+      if (minC <= 242 || maxC - minC >= 12) {
+        if (px < bMinX) bMinX = px;
+        if (px > bMaxX) bMaxX = px;
+        if (py < bMinY) bMinY = py;
+        if (py > bMaxY) bMaxY = py;
+      }
+    }
+  }
+  if (bMaxX > bMinX && bMaxY > bMinY) {
+    const bwFrac = (bMaxX - bMinX + 1) / probeW;
+    const bhFrac = (bMaxY - bMinY + 1) / probeH;
+    if (bwFrac < 0.84 || bhFrac < 0.84) {
+      const padFrac = 0.04;
+      const sx1 = Math.max(0, Math.floor((bMinX / probeW - padFrac) * srcImg.width));
+      const sy1 = Math.max(0, Math.floor((bMinY / probeH - padFrac) * srcImg.height));
+      const sx2 = Math.min(srcImg.width, Math.ceil(((bMaxX + 1) / probeW + padFrac) * srcImg.width));
+      const sy2 = Math.min(srcImg.height, Math.ceil(((bMaxY + 1) / probeH + padFrac) * srcImg.height));
+      if (sx2 - sx1 > 20 && sy2 - sy1 > 20) {
+        cropX = sx1;
+        cropY = sy1;
+        cropW = sx2 - sx1;
+        cropH = sy2 - sy1;
+      }
+    }
+  }
+
+  const srcCanvas = createCanvas(pxW, pxH);
+  const sctx = srcCanvas.getContext('2d');
+  sctx.imageSmoothingEnabled = true;
+  sctx.imageSmoothingQuality = 'high';
+  sctx.fillStyle = '#FFFFFF';
+  sctx.fillRect(0, 0, pxW, pxH);
+  const scale = Math.min(pxW / cropW, pxH / cropH);
+  const drawW = cropW * scale;
+  const drawH = cropH * scale;
+  sctx.drawImage(srcImg, cropX, cropY, cropW, cropH, (pxW - drawW) / 2, (pxH - drawH) / 2, drawW, drawH);
+  const { data } = sctx.getImageData(0, 0, pxW, pxH);
 
   const totalPx = pxW * pxH;
   const lum = new Float32Array(totalPx);
-  const colorRgba = Buffer.allocUnsafe(totalPx * 4);
-  const inkRgba = Buffer.allocUnsafe(totalPx * 4);
+  const chromaArr = new Uint8Array(totalPx);
+  const colorRgba = new Uint8ClampedArray(totalPx * 4);
+  const inkRgba = new Uint8ClampedArray(totalPx * 4);
 
   // 1. Tính độ sáng L và tách nền giấy trắng mượt khỏi lớp màu tô
   for (let i = 0; i < totalPx; i++) {
@@ -54,12 +119,13 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
     const minC = Math.min(r, g, b);
     const maxC = Math.max(r, g, b);
     const chroma = maxC - minC;
+    chromaArr[i] = chroma;
 
     let alpha = 255;
-    if (minC > 242 && chroma < 15) {
+    if (minC > 246 && chroma < 10) {
       alpha = 0;
-    } else if (minC > 222 && chroma < 22) {
-      alpha = clamp(Math.round(((242 - minC) / 20) * 255));
+    } else if (minC > 236 && chroma < 12) {
+      alpha = clamp(Math.round(((246 - minC) / 10) * 255));
     }
 
     colorRgba[off] = r;
@@ -91,8 +157,9 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
         G = Math.hypot(gx, gy);
       }
 
+      const ch = chromaArr[y * pxW + x];
       const edgeInk = L < 228 ? (G - 52) * 2.2 : 0;
-      const darkInk = (138 - L) * 2.8;
+      const darkInk = ch < 42 ? (138 - L) * 2.8 : 0;
       const inkA = clamp(Math.round(Math.max(darkInk, edgeInk, 0)));
 
       inkRgba[off] = 28;
@@ -102,12 +169,10 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
     }
   }
 
-  // 3. Gom ô 6x6 px có mực và nối đường nét liên tục (Nearest-Neighbor Contour Following)
+  // 3. Gom ô 6x6 px có mực và sắp xếp thuần từ trái sang phải + tính đường tâm mực dọc guideY
   const cell = 6;
   const gW = Math.ceil(pxW / cell);
   const gH = Math.ceil(pxH / cell);
-  const active = new Uint8Array(gW * gH);
-  const visited = new Uint8Array(gW * gH);
   const activeCells = [];
 
   for (let gy = 0; gy < gH; gy++) {
@@ -125,107 +190,47 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
         }
       }
       if (cnt > 0 && sumA / cnt >= 18) {
-        const gIdx = gy * gW + gx;
-        active[gIdx] = 1;
-        activeCells.push([gx, gy, gIdx]);
+        activeCells.push([gx, gy]);
       }
     }
   }
 
-  const waypoints = [];
-  if (activeCells.length > 0) {
-    let curX = activeCells[0][0];
-    let curY = activeCells[0][1];
-    visited[activeCells[0][2]] = 1;
-    let remaining = activeCells.length - 1;
+  activeCells.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
 
-    waypoints.push([
-      Number(((curX + 0.5) / gW).toFixed(4)),
-      Number(((curY + 0.5) / gH).toFixed(4))
-    ]);
-
-    while (remaining > 0) {
-      let nextX = -1;
-      let nextY = -1;
-      let nextIdx = -1;
-      let bestDist = Infinity;
-
-      // Tìm trong 8 ô lân cận trước để đi theo đường nét liên tục
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = curX + dx;
-          const ny = curY + dy;
-          if (nx < 0 || nx >= gW || ny < 0 || ny >= gH) continue;
-          const idx = ny * gW + nx;
-          if (active[idx] && !visited[idx]) {
-            const d2 = dx * dx + dy * dy;
-            if (d2 < bestDist) {
-              bestDist = d2;
-              nextX = nx;
-              nextY = ny;
-              nextIdx = idx;
-            }
-          }
-        }
-      }
-
-      // Nới rộng bán kính 8 ô nếu vừa vẽ xong một đoạn nét
-      if (nextIdx === -1) {
-        const minY = Math.max(0, curY - 8);
-        const maxY = Math.min(gH - 1, curY + 8);
-        const minX = Math.max(0, curX - 8);
-        const maxX = Math.min(gW - 1, curX + 8);
-        for (let ny = minY; ny <= maxY; ny++) {
-          for (let nx = minX; nx <= maxX; nx++) {
-            const idx = ny * gW + nx;
-            if (active[idx] && !visited[idx]) {
-              const d2 = (nx - curX) ** 2 + (ny - curY) ** 2;
-              if (d2 < bestDist) {
-                bestDist = d2;
-                nextX = nx;
-                nextY = ny;
-                nextIdx = idx;
-              }
-            }
-          }
-        }
-      }
-
-      // Nếu cụm nét cũ đã hoàn tất, nhảy sang cụm nét gần/cao nhất còn lại
-      if (nextIdx === -1) {
-        for (let k = 0; k < activeCells.length; k++) {
-          const [ax, ay, aIdx] = activeCells[k];
-          if (visited[aIdx]) continue;
-          const score = Math.abs(ay - curY) * 1.2 + Math.abs(ax - curX);
-          if (score < bestDist) {
-            bestDist = score;
-            nextX = ax;
-            nextY = ay;
-            nextIdx = aIdx;
-          }
-        }
-      }
-
-      if (nextIdx === -1) break;
-      visited[nextIdx] = 1;
-      curX = nextX;
-      curY = nextY;
-      remaining--;
-
-      waypoints.push([
-        Number(((curX + 0.5) / gW).toFixed(4)),
-        Number(((curY + 0.5) / gH).toFixed(4))
-      ]);
-    }
-  }
-
-  await Promise.all([
-    sharp(inkRgba, { raw: { width: pxW, height: pxH, channels: 4 } }).png().toFile(inkPath),
-    sharp(colorRgba, { raw: { width: pxW, height: pxH, channels: 4 } }).png().toFile(colorPath)
+  const waypoints = activeCells.map(([gx, gy]) => [
+    Number(((gx + 0.5) / gW).toFixed(4)),
+    Number(((gy + 0.5) / gH).toFixed(4))
   ]);
 
-  const meta = { pxW, pxH, cell, waypoints };
+  const buckets = 28;
+  const sumY = new Float64Array(buckets);
+  const sumW = new Float64Array(buckets);
+  for (const [nx, ny] of waypoints) {
+    const b = Math.min(buckets - 1, Math.max(0, Math.floor(nx * buckets)));
+    const w = (ny >= 0.16 && ny <= 0.88) ? 1.0 : 0.18;
+    sumY[b] += ny * w;
+    sumW[b] += w;
+  }
+  let rawY = Array.from({ length: buckets }, (_, b) => (sumW[b] > 0 ? sumY[b] / sumW[b] : -1));
+  for (let b = 0; b < buckets; b++) {
+    if (rawY[b] < 0) rawY[b] = b > 0 ? rawY[b - 1] : 0.5;
+  }
+  for (let b = buckets - 2; b >= 0; b--) {
+    if (sumW[b] === 0) rawY[b] = rawY[b + 1];
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    rawY = rawY.map((v, i) => {
+      const prev = rawY[Math.max(0, i - 1)];
+      const next = rawY[Math.min(buckets - 1, i + 1)];
+      return Math.max(0.22, Math.min(0.78, prev * 0.25 + v * 0.5 + next * 0.25));
+    });
+  }
+  const guideY = rawY.map(v => Number(v.toFixed(4)));
+
+  writeRgbaPng(inkRgba, pxW, pxH, inkPath);
+  writeRgbaPng(colorRgba, pxW, pxH, colorPath);
+
+  const meta = { pxW, pxH, cell, waypoints, guideY };
   saveJsonAtomic(metaPath, meta);
   return { inkPath, colorPath, meta };
 }

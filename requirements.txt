@@ -1,0 +1,6 @@
+# Giọng đọc Tiếng Việt Local CPU (ONNX FP32 48kHz — bắt buộc cho bước TTS)
+# Tự kéo theo: onnxruntime, soundfile, soxr, numpy, huggingface_hub, librosa, sea-g2p
+vieneu>=3.8.0
+
+# Tùy chọn — chỉ cần cài trên Windows Server đang mở MetaTrader 5 để đọc lệnh live:
+#   pip install MetaTrader5

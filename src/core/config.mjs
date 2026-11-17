@@ -1,32 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const require = createRequire(import.meta.url);
 export const STUDIO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const ASSETS_DIR = path.join(STUDIO_ROOT, 'assets');
 export const FONTS_DIR = path.join(ASSETS_DIR, 'fonts');
 export const PROJECTS_DIR = path.join(STUDIO_ROOT, 'projects');
+export const DATA_DIR = path.join(STUDIO_ROOT, 'data');
+export const DEFAULT_LEDGER_PATH = path.join(DATA_DIR, 'ledger-100.json');
 
 // Nạp biến môi trường từ .env nếu có
 const envPath = path.join(STUDIO_ROOT, '.env');
 if (fs.existsSync(envPath)) {
-  if (typeof process.loadEnvFile === 'function') {
-    try { process.loadEnvFile(envPath); } catch { /* ignore */ }
-  } else {
-    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) continue;
-      const idx = trimmed.indexOf('=');
-      if (idx > 0) {
-        const key = trimmed.slice(0, idx).trim();
-        const val = trimmed.slice(idx + 1).trim().replace(/^['"]|['"]$/g, '');
-        if (!(key in process.env)) process.env[key] = val;
-      }
-    }
-  }
+  try { process.loadEnvFile(envPath); } catch { /* ignore */ }
 }
 
 /**
@@ -45,69 +32,21 @@ export function isSubPath(parentDir, childPath) {
 }
 
 /**
- * Danh sách giọng đọc Tiếng Việt chuẩn (Microsoft Neural TTS)
- */
-export const VI_VOICE_PRESETS = Object.freeze({
-  'nam-tram': {
-    id: 'vi-VN-NamMinhNeural',
-    locale: 'vi-VN',
-    rate: '-2%',
-    pitch: '-3Hz',
-    gender: 'Nam',
-    desc: 'Giọng nam Podcast trầm ấm, điềm tĩnh, ngắt nhịp sâu (Khuyên dùng mặc định)'
-  },
-  'nam-minh': {
-    id: 'vi-VN-NamMinhNeural',
-    locale: 'vi-VN',
-    rate: '+0%',
-    pitch: '-2Hz',
-    gender: 'Nam',
-    desc: 'Giọng nam rõ chữ, nhịp vừa phải cho video giải thích kiến thức'
-  },
-  'hoai-my': {
-    id: 'vi-VN-HoaiMyNeural',
-    locale: 'vi-VN',
-    rate: '-2%',
-    pitch: '-1Hz',
-    gender: 'Nữ',
-    desc: 'Giọng nữ tự nhiên, dịu dàng cho kể chuyện, đời sống, chữa lành'
-  },
-  'andrew-vi': {
-    id: 'en-US-AndrewMultilingualNeural',
-    locale: 'vi-VN',
-    rate: '-2%',
-    pitch: '-2Hz',
-    gender: 'Nam (Multilingual)',
-    desc: 'Giọng nam đa ngôn ngữ dày ấm hiện đại, đọc cực mượt thuật ngữ tiếng Anh xen Tiếng Việt'
-  },
-  'ava-vi': {
-    id: 'en-US-AvaMultilingualNeural',
-    locale: 'vi-VN',
-    rate: '-2%',
-    pitch: '+0Hz',
-    gender: 'Nữ (Multilingual)',
-    desc: 'Giọng nữ đa ngôn ngữ trẻ trung, hiện đại'
-  }
-});
-
-/**
  * Bộ Font chữ Tiếng Việt đóng gói sẵn trong assets/fonts
  */
 export const FONT_CATALOG = Object.freeze({
-  sansBold: { family: 'StickmanSansBold', file: 'BeVietnamPro-Bold.ttf', fallback: 'NotoSans.ttf' },
-  sans: { family: 'StickmanSans', file: 'BeVietnamPro-SemiBold.ttf', fallback: 'NotoSans.ttf' },
-  hand: { family: 'StickmanHand', file: 'PlaypenSans.ttf', fallback: 'Caveat.ttf' },
-  display: { family: 'StickmanDisplay', file: 'Anton-Regular.ttf', fallback: 'Nunito.ttf' },
-  rounded: { family: 'StickmanRounded', file: 'Nunito.ttf', fallback: 'NotoSans.ttf' }
+  sansBold: { family: 'StickmanSansBold', file: 'BeVietnamPro-Bold.ttf' },
+  sans: { family: 'StickmanSans', file: 'BeVietnamPro-SemiBold.ttf' },
+  hand: { family: 'StickmanHand', file: 'PlaypenSans.ttf' }
 });
 
 export function resolveFontFile(role) {
   const entry = FONT_CATALOG[role] || FONT_CATALOG.sansBold;
-  const primary = path.join(FONTS_DIR, entry.file);
-  if (fs.existsSync(primary) && fs.statSync(primary).size > 4000) return { family: entry.family, path: primary };
-  const fallback = path.join(FONTS_DIR, entry.fallback);
-  if (fs.existsSync(fallback) && fs.statSync(fallback).size > 4000) return { family: entry.family, path: fallback };
-  throw new Error(`Thiếu file font cho '${role}' trong ${FONTS_DIR}`);
+  const fontPath = path.join(FONTS_DIR, entry.file);
+  if (fs.existsSync(fontPath) && fs.statSync(fontPath).size > 4000) {
+    return { family: entry.family, path: fontPath };
+  }
+  throw new Error(`Thiếu file font '${entry.file}' cho '${role}' trong ${FONTS_DIR}`);
 }
 
 let cachedBins = null;
@@ -115,34 +54,23 @@ let cachedBins = null;
 function findInWinGet(exeName) {
   if (process.platform !== 'win32') return null;
   const localAppData = process.env.LOCALAPPDATA;
-  const roots = [
-    localAppData ? path.join(localAppData, 'Microsoft', 'WinGet', 'Packages') : null,
+  const directRoots = [
     localAppData ? path.join(localAppData, 'Microsoft', 'WinGet', 'Links') : null,
     'C:\\ffmpeg\\bin',
     'C:\\Program Files\\ffmpeg\\bin'
   ].filter(Boolean);
 
-  for (const root of roots) {
-    if (!fs.existsSync(root)) continue;
-    const direct = path.join(root, exeName);
-    if (fs.existsSync(direct)) return direct;
+  for (const root of directRoots) {
+    const candidate = path.join(root, exeName);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+
+  const pkgRoot = localAppData ? path.join(localAppData, 'Microsoft', 'WinGet', 'Packages') : null;
+  if (pkgRoot && fs.existsSync(pkgRoot)) {
     try {
-      const entries = fs.readdirSync(root, { withFileTypes: true });
-      for (const e of entries) {
-        if (e.isDirectory() && /ffmpeg/i.test(e.name)) {
-          const pkgDir = path.join(root, e.name);
-          const stack = [pkgDir];
-          while (stack.length) {
-            const cur = stack.pop();
-            for (const item of fs.readdirSync(cur, { withFileTypes: true })) {
-              const full = path.join(cur, item.name);
-              if (item.isDirectory()) stack.push(full);
-              else if (item.name.toLowerCase() === exeName.toLowerCase()) return full;
-            }
-          }
-        }
-      }
-    } catch { /* ignore permission errors */ }
+      const hits = fs.globSync(`**/${exeName}`, { cwd: pkgRoot });
+      if (hits.length) return path.join(pkgRoot, hits[0]);
+    } catch { /* ignore */ }
   }
   return null;
 }
@@ -155,17 +83,7 @@ function resolveExecutable(envVar, baseName) {
   const check = spawnSync(baseName, ['-version'], { encoding: 'utf8', windowsHide: true });
   if (!check.error && check.status === 0) return baseName;
 
-  const wingetHit = findInWinGet(exe);
-  if (wingetHit) return wingetHit;
-
-  // Fallback tự động sang binary đóng gói sẵn trong node_modules
-  try {
-    const pkgName = baseName === 'ffmpeg' ? '@ffmpeg-installer/ffmpeg' : '@ffprobe-installer/ffprobe';
-    const mod = require(pkgName);
-    if (mod?.path && fs.existsSync(mod.path)) return mod.path;
-  } catch { /* ignore */ }
-
-  return baseName;
+  return findInWinGet(exe) || baseName;
 }
 
 export function getMediaBinaries() {
@@ -175,6 +93,38 @@ export function getMediaBinaries() {
     ffprobe: resolveExecutable('FFPROBE_PATH', 'ffprobe')
   };
   return cachedBins;
+}
+
+let cachedPython = null;
+
+/**
+ * Tự động tìm Python (ưu tiên PYTHON_PATH -> .venv/venv nội bộ -> python/python3 trong PATH)
+ */
+export function getPythonBinary() {
+  if (cachedPython) return cachedPython;
+  if (process.env.PYTHON_PATH && fs.existsSync(process.env.PYTHON_PATH)) {
+    cachedPython = path.resolve(process.env.PYTHON_PATH);
+    return cachedPython;
+  }
+  const venvDirs = ['.venv', 'venv'];
+  for (const dir of venvDirs) {
+    const candidate = process.platform === 'win32'
+      ? path.join(STUDIO_ROOT, dir, 'Scripts', 'python.exe')
+      : path.join(STUDIO_ROOT, dir, 'bin', 'python');
+    if (fs.existsSync(candidate)) {
+      cachedPython = candidate;
+      return cachedPython;
+    }
+  }
+  for (const cmd of ['python', 'python3']) {
+    const res = spawnSync(cmd, ['--version'], { encoding: 'utf8', windowsHide: true });
+    if (!res.error && res.status === 0) {
+      cachedPython = cmd;
+      return cachedPython;
+    }
+  }
+  cachedPython = 'python';
+  return cachedPython;
 }
 
 let cachedQsv = null;

@@ -5,23 +5,27 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { ASSETS_DIR, normalizeWinPath, isSubPath, resolveFontFile } from '../src/core/config.mjs';
-import { buildCaptionsFromWords, exportSrt } from '../src/engine/captions.mjs';
-import {
-  synthesizeProceduralSfxWav,
-  synthesizeWarmBgmWav,
-  synthesizeAcousticGentleBgmWav,
-  synthesizeLofiBeatBgmWav
-} from '../src/engine/audio-sfx.mjs';
+import { buildCaptionsFromWords, exportSrt, exportVtt } from '../src/engine/captions.mjs';
+import { synthesizeProceduralSfxWav } from '../src/engine/audio-sfx.mjs';
 import { prepareSketchAsset } from '../src/engine/sketch-tracer.mjs';
-import { TRADING_SVG_TEMPLATES, renderTradingIllustrations } from '../src/engine/trading-illustrations.mjs';
 import { createProjectPainter } from '../src/engine/canvas-renderer.mjs';
+import { renderProjectVideo } from '../src/engine/ffmpeg-encoder.mjs';
+import {
+  mergeResourceSettings,
+  parseCliResourceFlags,
+  resolveResourcePlan,
+  withStudioLock
+} from '../src/core/resources.mjs';
+import { generateContactSheet } from '../src/core/qa.mjs';
 import {
   BGM_PRESET_MAP,
+  TRADING_SFX_MAP,
+  TRADING_ILLUSTRATIONS,
   getDesignPlane,
   loadAndValidateProject,
-  ProjectManifestSchema
+  parseProjectManifest,
+  WHITEBOARD_THEME
 } from '../src/core/schema.mjs';
-import { TRADING_SFX_MAP } from '../src/engine/ffmpeg-encoder.mjs';
 import {
   compileEpisodeToManifest,
   createEpisodeTemplate,
@@ -39,15 +43,12 @@ test('Chuẩn hóa đường dẫn Windows không phân biệt hoa thường ổ
 });
 
 test('Đầy đủ bộ Font Tiếng Việt & kho tài nguyên chuẩn kênh MT5 (H3, 8 BGM, 8 SFX, 6 Tranh I1)', () => {
-  for (const role of ['sansBold', 'sans', 'hand', 'display', 'rounded']) {
+  for (const role of ['sansBold', 'sans', 'hand']) {
     const f = resolveFontFile(role);
     assert.ok(fs.existsSync(f.path), `Thiếu font cho ${role}`);
   }
 
   assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'hands', 'hand-illustrated.png')), 'Thiếu bàn tay H3');
-  const handManifest = JSON.parse(fs.readFileSync(path.join(ASSETS_DIR, 'hands', 'hands-manifest.json'), 'utf8'));
-  assert.equal(handManifest.hands.length, 1);
-  assert.equal(handManifest.hands[0].style, 'illustrated');
 
   assert.equal(Object.keys(BGM_PRESET_MAP).length, 8);
   for (const ref of Object.values(BGM_PRESET_MAP)) {
@@ -59,14 +60,13 @@ test('Đầy đủ bộ Font Tiếng Việt & kho tài nguyên chuẩn kênh MT5
     assert.ok(fs.existsSync(path.join(ASSETS_DIR, rel)), `Thiếu SFX ${rel}`);
   }
 
-  const illCatalog = JSON.parse(fs.readFileSync(path.join(ASSETS_DIR, 'illustrations', 'trading', 'catalog.json'), 'utf8'));
-  assert.equal(illCatalog.items.length, 6);
-  for (const item of illCatalog.items) {
-    assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'illustrations', 'trading', item.file)), `Thiếu tranh ${item.file}`);
+  assert.equal(TRADING_ILLUSTRATIONS.length, 6);
+  for (const file of TRADING_ILLUSTRATIONS) {
+    assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'illustrations', 'trading', file)), `Thiếu tranh ${file}`);
   }
 });
 
-test('Chia câu Phụ đề Tiếng Việt ngắt đúng dấu câu & nhận diện *từ khóa*', () => {
+test('Chia câu Phụ đề Tiếng Việt ngắt đúng dấu câu & xuất SRT/VTT sạch dấu *', () => {
   const words = [
     { word: 'Tại', start: 0.0, end: 0.2 },
     { word: 'sao', start: 0.2, end: 0.4 },
@@ -80,21 +80,21 @@ test('Chia câu Phụ đề Tiếng Việt ngắt đúng dấu câu & nhận di�
   const cues = buildCaptionsFromWords(words, { lead: 0.1, isPortrait: false });
   assert.equal(cues.length, 2);
   assert.equal(cues[0].text, 'Tại sao não bộ,');
-  assert.equal(cues[0].words[2].emphasis, true);
   assert.equal(cues[1].text, 'lại thích trì hoãn?');
 
   const srt = exportSrt(cues);
+  const vtt = exportVtt(cues);
   assert.ok(srt.includes('Tại sao não bộ,'));
+  assert.ok(vtt.startsWith('WEBVTT') && vtt.includes('lại thích trì hoãn?'));
 });
 
-test('Tổng hợp âm thanh Foley Procedural tạo file WAV hợp lệ', () => {
+test('Tổng hợp âm thanh Foley Procedural (marker & swoosh) tạo file WAV hợp lệ', () => {
   const tmpFile = path.join(os.tmpdir(), `test-sfx-${Date.now()}.wav`);
   try {
     synthesizeProceduralSfxWav(
       [
-        { time: 0.1, kind: 'pop', gain: 0.2 },
-        { time: 0.3, kind: 'whoosh', gain: 0.2 },
-        { time: 0.6, kind: 'scribble', gain: 0.15 }
+        { time: 0.08, kind: 'marker', gain: 0.14 },
+        { time: 0.45, kind: 'swoosh', gain: 0.18 }
       ],
       1.2,
       tmpFile
@@ -107,36 +107,23 @@ test('Tổng hợp âm thanh Foley Procedural tạo file WAV hợp lệ', () => 
   }
 });
 
-test('Bộ vẽ bảng trắng Web5Ngay: sinh tranh I1, tách nét mực & render với bàn tay H3', async () => {
+test('Bộ vẽ bảng trắng Web5Ngay: tách nét mực tranh I1, bàn tay H3 & Contact Sheet JPEG thuần Canvas', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-test-'));
   try {
-    assert.equal(TRADING_SVG_TEMPLATES.length, 4);
-    const rendered = await renderTradingIllustrations(tmpDir);
-    assert.equal(rendered.length, 4);
-    assert.ok(fs.existsSync(rendered[0]));
-
-    const asset = await prepareSketchAsset(rendered[0], 460, 345, path.join(tmpDir, 'cache'));
+    const sampleImg = path.join(ASSETS_DIR, 'illustrations', 'trading', 'sl-scissors-cut.png');
+    const asset = await prepareSketchAsset(sampleImg, 460, 345, path.join(tmpDir, 'cache'));
     assert.ok(fs.existsSync(asset.inkPath));
     assert.ok(fs.existsSync(asset.colorPath));
     assert.ok(asset.meta.waypoints.length >= 200, `Quá ít waypoints: ${asset.meta.waypoints.length}`);
 
-    const painter = await createProjectPainter({
-      mode: 'whiteboard',
+    const projectObj = {
       width: 1280,
       height: 720,
       fps: 30,
       baseDir: tmpDir,
       plane: getDesignPlane(1280, 720),
       handConfig: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
-      theme: {
-        background: '#FAF8F3',
-        ink: '#1E1C1A',
-        accent: '#D9381E',
-        grid: false,
-        paperTexture: false,
-        retroTv: 0
-      },
-      captionConfig: { mode: 'none', font: 'sansBold', size: 42 },
+      theme: { ...WHITEBOARD_THEME, paperTexture: false },
       captions: [],
       shots: [
         {
@@ -146,7 +133,7 @@ test('Bộ vẽ bảng trắng Web5Ngay: sinh tranh I1, tách nét mực & rende
           boardZone: { x: 0, y: 0, zoom: 1 },
           layers: [
             { type: 'text', text: 'BOT MT5 CẮT LỖ', x: 80, y: 60, size: 52, handWrite: true, writeDuration: 0.8 },
-            { type: 'sketch_image', path: path.basename(rendered[0]), x: 100, y: 150, w: 460, h: 345, from: 0.5, drawDuration: 2.0, colorReveal: 'brush' }
+            { type: 'sketch_image', path: '@assets/illustrations/trading/sl-scissors-cut.png', x: 100, y: 150, w: 460, h: 345, from: 0.5, drawDuration: 2.0, colorReveal: 'brush' }
           ]
         },
         {
@@ -156,11 +143,14 @@ test('Bộ vẽ bảng trắng Web5Ngay: sinh tranh I1, tách nét mực & rende
           boardZone: { x: 1580, y: 0, zoom: 1 },
           connectorFromPrev: true,
           layers: [
-            { type: 'sketch_image', path: path.basename(rendered[1]), x: 640, y: 150, w: 460, h: 345, drawDuration: 2.0, colorReveal: 'brush' }
+            { type: 'sketch_image', path: '@assets/illustrations/trading/tp-breakout-chest.png', x: 640, y: 150, w: 460, h: 345, drawDuration: 2.0, colorReveal: 'brush' }
           ]
         }
-      ]
-    });
+      ],
+      rangeEnd: 8
+    };
+
+    const painter = await createProjectPainter(projectObj);
 
     const frameMid = painter(1.4).toBuffer('image/png');
     const frameBrush = painter(2.3).toBuffer('image/png');
@@ -168,6 +158,13 @@ test('Bộ vẽ bảng trắng Web5Ngay: sinh tranh I1, tách nét mực & rende
     assert.ok(frameMid.length > 5000);
     assert.ok(frameBrush.length > 5000);
     assert.ok(framePan.length > 5000);
+
+    const sheetPath = path.join(tmpDir, 'contact-sheet.jpg');
+    generateContactSheet(projectObj, painter, sheetPath);
+    const jpg = fs.readFileSync(sheetPath);
+    assert.equal(jpg[0], 0xff);
+    assert.equal(jpg[1], 0xd8);
+    assert.ok(jpg.length > 5000);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -204,9 +201,7 @@ test('Episode Compiler: biên dịch mẫu daily (4 vùng) & weekly (6 vùng), k
   assert.equal(manifest.shots.length, 4);
   assert.equal(manifest.bgm.path, BGM_PRESET_MAP.B1);
   assert.equal(manifest.handConfig.style, 'illustrated');
-  assert.equal(manifest.captionConfig.mode, 'none');
 
-  // Lưới chữ S 2x2: [0,0] -> [1580,0] -> [1580,980] -> [0,980]
   assert.deepEqual(manifest.shots.map(s => [s.boardZone.x, s.boardZone.y]), [
     [0, 0],
     [1580, 0],
@@ -214,13 +209,11 @@ test('Episode Compiler: biên dịch mẫu daily (4 vùng) & weekly (6 vùng), k
     [0, 980]
   ]);
 
-  // Có camera zoom-out < 1 ở shot cuối & khớp SFX Trading theo matchPhrase
   const lastCam = manifest.shots.at(-1).camera.keys;
   assert.ok(lastCam.some(k => k.zoom < 0.6), 'Thiếu keyframe Zoom-Out cuối video');
   assert.ok(manifest.sfx.some(s => s.kind === 'sl-shield' && Math.abs(s.time - 6.3) < 0.3));
   assert.ok(manifest.sfx.some(s => s.kind === 'tp-chime' && Math.abs(s.time - 12.2) < 0.3));
 
-  // Kiểm chứng loadAndValidateProject không cần file WAV khi requireAudio: false
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ep-test-'));
   try {
     const pJson = path.join(tmpDir, 'project.json');
@@ -232,50 +225,150 @@ test('Episode Compiler: biên dịch mẫu daily (4 vùng) & weekly (6 vùng), k
   }
 });
 
-function readWavPeak(wavPath) {
-  const buf = fs.readFileSync(wavPath);
-  assert.equal(buf.subarray(0, 4).toString(), 'RIFF');
-  let peak = 0;
-  for (let i = 44; i + 1 < buf.length; i += 2) {
-    const v = Math.abs(buf.readInt16LE(i) / 32768);
-    if (v > peak) peak = v;
-  }
-  return peak;
-}
-
-test('Tổng hợp 3 màu nhạc nền BGM (Warm Piano, Acoustic Gentle, Lo-fi Beat) đạt chuẩn âm lượng', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bgm-test-'));
-  try {
-    const warmPath = path.join(tmpDir, 'warm.wav');
-    const acousticPath = path.join(tmpDir, 'acoustic.wav');
-    const lofiPath = path.join(tmpDir, 'lofi.wav');
-
-    synthesizeWarmBgmWav(2.6, warmPath);
-    synthesizeAcousticGentleBgmWav(2.6, acousticPath);
-    synthesizeLofiBeatBgmWav(2.6, lofiPath);
-
-    for (const p of [warmPath, acousticPath, lofiPath]) {
-      const st = fs.statSync(p);
-      assert.ok(st.size > 48000 * 2);
-      const peak = readWavPeak(p);
-      assert.ok(peak >= 0.75, `Âm lượng đỉnh quá nhỏ (${peak}) tại ${path.basename(p)}`);
-    }
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
-});
-
-test('Schema mặc định khóa chuẩn kênh MT5 & TRADING_SFX_MAP đủ 8 preset', () => {
+test('Schema thuần JS mặc định khóa chuẩn kênh MT5 & TRADING_SFX_MAP đủ 8 preset', () => {
   const keys = Object.keys(TRADING_SFX_MAP);
   assert.equal(keys.length, 8);
-  const parsed = ProjectManifestSchema.parse({
+  const parsed = parseProjectManifest({
     sfx: keys.map((kind, i) => ({ time: i * 0.5, kind, gain: 0.5 }))
   });
-  assert.equal(parsed.mode, 'whiteboard');
-  assert.equal(parsed.style, 'whiteboard');
   assert.equal(parsed.voice.provider, 'vieneu');
   assert.equal(parsed.voice.voiceId, 'Hải Đăng');
   assert.equal(parsed.handConfig.style, 'illustrated');
   assert.equal(parsed.handConfig.scale, 0.92);
   assert.equal(parsed.sfx.length, 8);
+});
+
+test('Bộ điều tiết tài nguyên CPU/RAM (resources.mjs) không còn sharpConcurrency & compile giữ resources', () => {
+  const plan = resolveResourcePlan(
+    { profile: 'eco', maxCpuPercent: 50 },
+    { logicalCores: 12, physicalCores: 6, totalRamMB: 16384, freeRamMB: 8192, cpuBusyPercent: 20 }
+  );
+  assert.equal(plan.profile, 'eco');
+  assert.equal(plan.workers, 1);
+  assert.equal(plan.priority, 'idle');
+  assert.equal(Object.hasOwn(plan, 'sharpConcurrency'), false);
+
+  const dailyEp = createEpisodeTemplate('res-check', { template: 'daily' });
+  dailyEp.resources = { profile: 'eco', maxCpuPercent: 50 };
+  const manifest = compileEpisodeToManifest(dailyEp);
+  assert.deepEqual(manifest.resources, { profile: 'eco', maxCpuPercent: 50 });
+});
+
+test('Resource Governor: eco/balanced/turbo, Dynamic auto theo tải máy & giới hạn CPU/RAM', async () => {
+  const highHeadroomTel = {
+    logicalCores: 12,
+    physicalCores: 6,
+    totalRamMB: 16384,
+    freeRamMB: 6800,
+    cpuBusyPercent: 10.0
+  };
+  const tightLoadTel = {
+    logicalCores: 12,
+    physicalCores: 6,
+    totalRamMB: 16384,
+    freeRamMB: 1650,
+    cpuBusyPercent: 78.0
+  };
+
+  const eco = resolveResourcePlan({ profile: 'eco' }, highHeadroomTel);
+  assert.equal(eco.ttsThreads, 2);
+  assert.equal(eco.lowRam, true);
+  assert.equal(eco.workers, 1);
+  assert.equal(eco.priority, 'idle');
+
+  const turbo = resolveResourcePlan({ profile: 'turbo' }, highHeadroomTel);
+  assert.equal(turbo.ttsThreads, 6);
+  assert.equal(turbo.lowRam, false);
+  assert.equal(turbo.workers, 4);
+  assert.equal(turbo.priority, 'normal');
+
+  const autoIdle = resolveResourcePlan({ profile: 'auto' }, highHeadroomTel);
+  const autoTight = resolveResourcePlan({ profile: 'auto' }, tightLoadTel);
+  assert.ok(autoIdle.workers > autoTight.workers, 'Auto phải tăng worker khi máy rảnh và thu hẹp khi máy bận');
+  assert.equal(autoTight.workers, 1);
+  assert.equal(autoTight.lowRam, true);
+  assert.equal(autoTight.priority, 'idle');
+  assert.equal(autoTight.ttsThreads, 2);
+
+  const capped = resolveResourcePlan({ profile: 'turbo', maxCpuPercent: 25, maxRamMB: 1400 }, highHeadroomTel);
+  assert.equal(capped.lowRam, true);
+  assert.ok(capped.ttsThreads <= 3);
+  assert.equal(capped.workers, 1);
+
+  const cliFlags = parseCliResourceFlags({ profile: 'balanced', 'max-cpu': '35%', 'max-ram': '1500mb', workers: '2' });
+  const merged = mergeResourceSettings(
+    { profile: 'auto', workers: 4 },
+    { profile: 'eco', maxCpuPercent: 50 },
+    { workers: null },
+    cliFlags
+  );
+  assert.equal(merged.profile, 'balanced');
+  assert.equal(merged.maxCpuPercent, 35);
+  assert.equal(merged.maxRamMB, 1500);
+  assert.equal(merged.workers, 2);
+
+  const lockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-test-'));
+  try {
+    const lockFile = path.join(lockDir, 'studio.lock');
+    fs.writeFileSync(lockFile, JSON.stringify({ pid: 9999999, label: 'dead' }), 'utf8');
+    const events = [];
+    await Promise.all([
+      withStudioLock('job-1', async () => {
+        events.push('start-1');
+        await new Promise(r => setTimeout(r, 120));
+        events.push('end-1');
+      }, { lockPath: lockFile, pollMs: 25 }),
+      withStudioLock('job-2', async () => {
+        events.push('start-2');
+        events.push('end-2');
+      }, { lockPath: lockFile, pollMs: 25 })
+    ]);
+    assert.deepEqual(events, ['start-1', 'end-1', 'start-2', 'end-2']);
+  } finally {
+    fs.rmSync(lockDir, { recursive: true, force: true });
+  }
+});
+
+test('Parallel Shot Workers: renderProjectVideo chạy 2 worker song song xuất MP4 hợp lệ', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'par-render-'));
+  try {
+    const ep = createEpisodeTemplate('parallel-test', { template: 'daily' });
+    ep.zones = ep.zones.slice(0, 2);
+    const manifest = compileEpisodeToManifest(ep);
+    manifest.width = 640;
+    manifest.height = 360;
+    manifest.fps = 15;
+    manifest.voice.lead = 0;
+    manifest.voice.tail = 0;
+    manifest.shots[0].end = 1.0;
+    manifest.shots[1].start = 1.0;
+    manifest.shots[1].end = 2.0;
+    delete manifest.bgm;
+
+    fs.mkdirSync(path.join(tmpDir, 'audio'), { recursive: true });
+    synthesizeProceduralSfxWav([{ time: 0.2, kind: 'marker', gain: 0.2 }], 2.0, path.join(tmpDir, 'audio', 'narration.wav'));
+    const projectFile = path.join(tmpDir, 'project.json');
+    fs.writeFileSync(projectFile, JSON.stringify(manifest, null, 2), 'utf8');
+
+    const project = loadAndValidateProject(projectFile, { requireAudio: true });
+    const report = await renderProjectVideo(project, {
+      resourcePlan: {
+        profile: 'turbo',
+        ttsThreads: 2,
+        lowRam: false,
+        workers: 2,
+        ffmpegThreads: 2,
+        priority: 'below-normal',
+        maxCpuPercent: null,
+        maxRamMB: null
+      }
+    });
+
+    assert.equal(report.shotsTotal, 2);
+    assert.equal(report.renderedShotsCount, 2);
+    assert.equal(report.resources.workersUsed, 2);
+    assert.ok(fs.existsSync(report.outputMp4) && fs.statSync(report.outputMp4).size > 2000);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

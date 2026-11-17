@@ -2,29 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { ASSETS_DIR, getMediaBinaries, supportsIntelQsv, probeMedia, runCmd } from '../core/config.mjs';
-import { resolveAssetPath } from '../core/schema.mjs';
+import { loadAndValidateProject, resolveAssetPath, TRADING_SFX_MAP } from '../core/schema.mjs';
 import { getShotCacheKey, ensureProjectDirs, saveJsonAtomic } from '../core/cache.mjs';
 import { inspectProjectQuality, generateContactSheet } from '../core/qa.mjs';
-import { createProjectPainter } from './canvas-renderer.mjs';
 import {
-  synthesizeProceduralSfxWav,
-  synthesizeWarmBgmWav,
-  synthesizeAcousticGentleBgmWav,
-  synthesizeLofiBeatBgmWav
-} from './audio-sfx.mjs';
+  applyProcessPriority,
+  loadEnvResourceOverrides,
+  loadGlobalResourceConfig,
+  mergeResourceSettings,
+  resolveResourcePlan,
+  sampleSystemTelemetry
+} from '../core/resources.mjs';
+import { createProjectPainter, prepareProjectSketches } from './canvas-renderer.mjs';
+import { synthesizeProceduralSfxWav } from './audio-sfx.mjs';
 import { exportSrt, exportVtt } from './captions.mjs';
-
-export const TRADING_SFX_MAP = Object.freeze({
-  'tp-kaching': 'sfx/trading/tp1-cash-register-kaching.mp3',
-  'tp-chime': 'sfx/trading/tp2-fintech-crystal-chime.mp3',
-  'tp-fanfare': 'sfx/trading/tp3-victory-brass-fanfare.mp3',
-  'tp-bot': 'sfx/trading/tp4-mt5-target-coin.mp3',
-  'sl-shield': 'sfx/trading/sl1-stoic-shield-stop.mp3',
-  'sl-strings': 'sfx/trading/sl2-sad-strings-trio.mp3',
-  'sl-trombone': 'sfx/trading/sl3-wah-wah-trombone.mp3',
-  'sl-alert': 'sfx/trading/sl4-mt5-stoploss-alert.mp3'
-});
 
 function buildVideoCodecArgs() {
   if (supportsIntelQsv()) {
@@ -36,7 +29,14 @@ function buildVideoCodecArgs() {
 /**
  * Mã hóa một phân đoạn khung hình từ Canvas RGBA sang MP4 qua pipe
  */
-async function encodeSegmentFrames(project, paintFrame, startFrame, frameCount, outMp4) {
+export async function encodeSegmentFrames(
+  project,
+  paintFrame,
+  startFrame,
+  frameCount,
+  outMp4,
+  { ffmpegThreads = 0, priority = 'normal' } = {}
+) {
   const { ffmpeg } = getMediaBinaries();
   const args = [
     '-v', 'error', '-y',
@@ -46,11 +46,15 @@ async function encodeSegmentFrames(project, paintFrame, startFrame, frameCount, 
     '-framerate', String(project.fps),
     '-i', 'pipe:0',
     '-an',
+    ...(ffmpegThreads > 0 ? ['-threads', String(ffmpegThreads)] : []),
     ...buildVideoCodecArgs(),
     outMp4
   ];
 
   const child = spawn(ffmpeg, args, { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
+  if (child.pid && priority && priority !== 'normal') {
+    applyProcessPriority(priority, child.pid);
+  }
   let stderrLog = '';
   child.stderr.on('data', chunk => {
     stderrLog = (stderrLog + chunk.toString()).slice(-2400);
@@ -86,9 +90,9 @@ async function encodeSegmentFrames(project, paintFrame, startFrame, frameCount, 
 }
 
 /**
- * Trộn toàn bộ âm thanh (Giọng đọc Tiếng Việt + Procedural SFX + File SFX + Nhạc nền Auto-Ducking + Loudnorm -14 LUFS)
+ * Trộn toàn bộ âm thanh (Giọng đọc Tiếng Việt + Procedural SFX + File SFX + Nhạc nền Auto-Ducking)
  */
-function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a) {
+function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpegThreads = 0 } = {}) {
   const { ffmpeg } = getMediaBinaries();
   const sfxWav = path.join(cacheDir, 'procedural-sfx.wav');
   const activeSfx = (project.sfx || []).filter(s => s.time < duration);
@@ -98,7 +102,6 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a) {
   const filters = [];
   const mixNodes = [];
 
-  // Input 0: Giọng đọc chính + Studio Podcast Mastering (tăng độ trầm ấm, khử chói vocoder, nén đều)
   let hasVoice = false;
   if (project.voicePath && fs.existsSync(project.voicePath)) {
     hasVoice = true;
@@ -119,25 +122,17 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a) {
     filters.push(`[0:a]${podcastChain}[voice_raw]`);
   }
 
-  // Input tiếp theo: Procedural SFX
   const sfxIdx = inputs.filter(x => x === '-i').length;
   inputs.push('-i', sfxWav);
   filters.push(`[${sfxIdx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${duration.toFixed(3)}[psfx]`);
   mixNodes.push('[psfx]');
 
-  // Các file SFX rời tùy chọn & Preset Âm thanh Trading (Chốt lời TP / Cắt lỗ SL)
-  const fileSfxList = activeSfx.filter(s => (s.kind === 'file' && s.path) || TRADING_SFX_MAP[s.kind]);
+  const fileSfxList = activeSfx.filter(s => TRADING_SFX_MAP[s.kind]);
   fileSfxList.forEach((item, idx) => {
-    let p;
-    if (item.kind === 'file') {
-      p = resolveAssetPath(project.baseDir, item.path);
-    } else {
-      const candidate = path.join(ASSETS_DIR, TRADING_SFX_MAP[item.kind]);
-      if (!fs.existsSync(candidate)) return;
-      p = candidate;
-    }
+    const candidate = path.join(ASSETS_DIR, TRADING_SFX_MAP[item.kind]);
+    if (!fs.existsSync(candidate)) return;
     const inIdx = inputs.filter(x => x === '-i').length;
-    inputs.push('-i', p);
+    inputs.push('-i', candidate);
     const dMs = Math.round(item.time * 1000);
     const g = (item.gain ?? 0.45).toFixed(3);
     filters.push(
@@ -146,26 +141,9 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a) {
     mixNodes.push(`[fsfx${idx}]`);
   });
 
-  // Nhạc nền (BGM file rời, Procedural Piano Ấm, Guitar Acoustic, hoặc Lo-fi Chill) + Auto-Ducking
-  const hasBgm = Boolean(
-    project.bgm &&
-    project.bgm.procedural !== 'none' &&
-    (project.bgm.path || ['warm-pad', 'acoustic-gentle', 'lofi-beat'].includes(project.bgm.procedural))
-  );
+  const hasBgm = Boolean(project.bgm?.path);
   if (hasBgm) {
-    let bgmFile;
-    if (project.bgm.path) {
-      bgmFile = resolveAssetPath(project.baseDir, project.bgm.path);
-    } else if (project.bgm.procedural === 'acoustic-gentle') {
-      bgmFile = path.join(cacheDir, 'acoustic-gentle-bgm.wav');
-      synthesizeAcousticGentleBgmWav(duration + 0.5, bgmFile);
-    } else if (project.bgm.procedural === 'lofi-beat') {
-      bgmFile = path.join(cacheDir, 'lofi-beat-bgm.wav');
-      synthesizeLofiBeatBgmWav(duration + 0.5, bgmFile);
-    } else {
-      bgmFile = path.join(cacheDir, 'warm-bgm.wav');
-      synthesizeWarmBgmWav(duration + 0.5, bgmFile);
-    }
+    const bgmFile = resolveAssetPath(project.baseDir, project.bgm.path);
     const inIdx = inputs.filter(x => x === '-i').length;
     inputs.push('-stream_loop', '-1', '-i', bgmFile);
     const bgmGain = (project.bgm.gain ?? 0.42).toFixed(3);
@@ -189,13 +167,13 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a) {
     mixNodes.push('[voice]');
   }
 
-  // Tương thích mọi phiên bản FFmpeg (4.x -> 9.x): bù hệ số chia 1/N mặc định của amix và giới hạn đỉnh an toàn
   filters.push(
     `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length},alimiter=limit=0.95[aout]`
   );
 
   runCmd(ffmpeg, [
     '-v', 'error', '-y',
+    ...(ffmpegThreads > 0 ? ['-threads', String(ffmpegThreads)] : []),
     ...inputs,
     '-filter_complex', filters.join(';'),
     '-map', '[aout]',
@@ -230,7 +208,7 @@ function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resol
     main { max-width: 1080px; margin: 0 auto; }
     h1 { font-size: 20px; margin: 0 0 6px; color: #f8fafc; }
     .meta { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
-    video { width: 100%; border-radius: 12px; background: #000; box-shadow: 0 12px 32px rgba(0,0,0,0.45); display: block; }
+    video { max-width: 100%; max-height: 76vh; width: auto; margin: 0 auto; border-radius: 12px; background: #000; box-shadow: 0 12px 32px rgba(0,0,0,0.45); display: block; }
     .links { margin: 12px 0 24px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
     .links a { color: #fbbf24; text-decoration: none; border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; background: #1e293b; }
     h2 { font-size: 15px; margin: 0 0 10px; color: #cbd5e1; }
@@ -259,22 +237,92 @@ function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resol
   return playerFile;
 }
 
+function moveSegmentSafely(tmpMp4, cachedMp4) {
+  try {
+    fs.renameSync(tmpMp4, cachedMp4);
+  } catch {
+    fs.copyFileSync(tmpMp4, cachedMp4);
+    try { fs.unlinkSync(tmpMp4); } catch { /* ignore */ }
+  }
+}
+
+async function runShotWorkers(pendingJobs, totalShots, workerCount, { projectFile, maxSeconds, resourcePlan, onProgress }) {
+  // Longest-Job-First: vẽ shot dài/nhiều lớp trước để tránh 1 worker gánh đuôi cuối một mình
+  const queue = [...pendingJobs].sort((a, b) => (b.frameCount + b.shotIndex * 25) - (a.frameCount + a.shotIndex * 25));
+  const selfUrl = new URL(import.meta.url);
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async (_, i) => {
+      const workerId = i + 1;
+      const worker = new Worker(selfUrl, {
+        execArgv: [],
+        workerData: {
+          kind: 'shot-worker',
+          projectFile,
+          maxSeconds,
+          ffmpegThreads: resourcePlan.ffmpegThreads,
+          priority: resourcePlan.priority
+        }
+      });
+      try {
+        while (queue.length > 0) {
+          const job = queue.shift();
+          onProgress?.({
+            stage: 'shot-render',
+            shotIndex: job.shotIndex + 1,
+            totalShots,
+            frames: job.frameCount,
+            workerId
+          });
+          const replyPromise = new Promise((resolve, reject) => {
+            const onMsg = msg => {
+              cleanup();
+              msg?.type === 'done' ? resolve() : reject(new Error(msg?.message || `Worker #${workerId} thất bại`));
+            };
+            const onErr = err => { cleanup(); reject(err); };
+            const onExit = code => { cleanup(); reject(new Error(`Worker #${workerId} thoát bất thường (code ${code})`)); };
+            const cleanup = () => {
+              worker.off('message', onMsg);
+              worker.off('error', onErr);
+              worker.off('exit', onExit);
+            };
+            worker.on('message', onMsg);
+            worker.on('error', onErr);
+            worker.on('exit', onExit);
+          });
+          worker.postMessage(job);
+          await replyPromise;
+        }
+      } finally {
+        await worker.terminate().catch(() => {});
+      }
+    })
+  );
+}
+
 /**
- * Render dự án thành video MP4 hoàn chỉnh (có cache từng shot siêu tốc)
+ * Render dự án thành video MP4 hoàn chỉnh (có cache từng shot + song song đa worker theo tải máy)
  */
-export async function renderProjectVideo(project, { isPreview = false, onProgress } = {}) {
+export async function renderProjectVideo(project, { isPreview = false, maxSeconds, resourcePlan = null, onProgress } = {}) {
   const { ffmpeg } = getMediaBinaries();
   const { cacheDir, outputDir } = ensureProjectDirs(project.baseDir);
-  const qaReport = inspectProjectQuality(project);
+  const qaWarnings = inspectProjectQuality(project);
+  if (qaWarnings.length > 0) {
+    onProgress?.({ stage: 'qa-warnings', warnings: qaWarnings });
+  }
 
-  const painter = await createProjectPainter(project);
+  const effectivePlan = resourcePlan || resolveResourcePlan(
+    mergeResourceSettings(loadGlobalResourceConfig(), project.resources, loadEnvResourceOverrides()),
+    await sampleSystemTelemetry({ sampleMs: 80 })
+  );
+  applyProcessPriority(effectivePlan.priority);
+
   const targetDuration = project.rangeEnd;
   const totalFrames = Math.max(1, Math.round(targetDuration * project.fps));
 
-  // Chia khoảng frame theo từng shot để cache độc lập
   const shotFiles = [];
+  const pendingJobs = [];
   let cachedShotsReused = 0;
-  let renderedShotsCount = 0;
 
   for (let idx = 0; idx < project.shots.length; idx++) {
     const shot = project.shots[idx];
@@ -304,17 +352,56 @@ export async function renderProjectVideo(project, { isPreview = false, onProgres
       cachedShotsReused++;
       onProgress?.({ stage: 'shot-cache-hit', shotIndex: idx + 1, totalShots: project.shots.length });
     } else {
-      renderedShotsCount++;
-      onProgress?.({ stage: 'shot-render', shotIndex: idx + 1, totalShots: project.shots.length, frames: frameCount });
-      const tmpMp4 = `${cachedMp4}.${process.pid}.tmp.mp4`;
-      await encodeSegmentFrames(project, painter, startFrame, frameCount, tmpMp4);
-      fs.renameSync(tmpMp4, cachedMp4);
+      pendingJobs.push({
+        shotIndex: idx,
+        startFrame,
+        frameCount,
+        cachedMp4,
+        tmpMp4: `${cachedMp4}.${process.pid}.s${idx}.tmp.mp4`
+      });
     }
 
     shotFiles.push(cachedMp4);
   }
 
-  // Ghép nối các shot MP4 lại bằng FFmpeg concat demuxer
+  const canUseWorkers = Boolean(project.file && fs.existsSync(project.file));
+  const requestedWorkers = effectivePlan.workers || 1;
+  const workersUsed = pendingJobs.length === 0
+    ? 0
+    : (canUseWorkers ? Math.min(requestedWorkers, pendingJobs.length) : 1);
+
+  let sharedPainter = null;
+  if (pendingJobs.length > 0) {
+    if (workersUsed <= 1) {
+      sharedPainter = await createProjectPainter(project);
+      for (const job of pendingJobs) {
+        onProgress?.({
+          stage: 'shot-render',
+          shotIndex: job.shotIndex + 1,
+          totalShots: project.shots.length,
+          frames: job.frameCount
+        });
+        await encodeSegmentFrames(
+          project,
+          sharedPainter,
+          job.startFrame,
+          job.frameCount,
+          job.tmpMp4,
+          { ffmpegThreads: effectivePlan.ffmpegThreads, priority: effectivePlan.priority }
+        );
+        moveSegmentSafely(job.tmpMp4, job.cachedMp4);
+      }
+    } else {
+      await prepareProjectSketches(project);
+      await runShotWorkers(pendingJobs, project.shots.length, workersUsed, {
+        projectFile: project.file,
+        maxSeconds,
+        resourcePlan: effectivePlan,
+        onProgress
+      });
+    }
+  }
+
   const concatListFile = path.join(cacheDir, 'concat-list.txt');
   const concatLines = shotFiles
     .map(f => `file '${f.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`)
@@ -330,12 +417,10 @@ export async function renderProjectVideo(project, { isPreview = false, onProgres
     videoOnlyMp4
   ]);
 
-  // Trộn âm thanh Master
   onProgress?.({ stage: 'audio-mix' });
   const masterAudio = path.join(cacheDir, `${isPreview ? 'preview' : 'film'}-audio.m4a`);
-  buildMasterAudioMix(project, targetDuration, cacheDir, masterAudio);
+  buildMasterAudioMix(project, targetDuration, cacheDir, masterAudio, { ffmpegThreads: effectivePlan.ffmpegThreads });
 
-  // Xuất file MP4 cuối cùng
   const baseName = isPreview ? 'preview' : 'film';
   const finalMp4 = path.join(outputDir, `${baseName}.mp4`);
   runCmd(ffmpeg, [
@@ -348,20 +433,17 @@ export async function renderProjectVideo(project, { isPreview = false, onProgres
     finalMp4
   ]);
 
-  // Xuất phụ đề rời UTF-8 Tiếng Việt (.srt & .vtt)
   const activeCaptions = (project.captions || []).filter(c => c.start < targetDuration);
   const srtPath = path.join(outputDir, `${baseName}.srt`);
   const vttPath = path.join(outputDir, `${baseName}.vtt`);
   fs.writeFileSync(srtPath, exportSrt(activeCaptions), 'utf8');
   fs.writeFileSync(vttPath, exportVtt(activeCaptions), 'utf8');
 
-  // Xuất Contact Sheet kiểm duyệt nhanh
+  if (!sharedPainter) {
+    sharedPainter = await createProjectPainter(project);
+  }
   const contactSheetPath = path.join(outputDir, `${baseName}-contact-sheet.jpg`);
-  await generateContactSheet(
-    project,
-    async t => painter(t).toBuffer('image/png'),
-    contactSheetPath
-  );
+  generateContactSheet(project, sharedPainter, contactSheetPath);
 
   const probeResult = probeMedia(finalMp4);
   const durationSec = Number(probeResult.format?.duration || targetDuration);
@@ -388,12 +470,45 @@ export async function renderProjectVideo(project, { isPreview = false, onProgres
     fps: project.fps,
     shotsTotal: project.shots.length,
     cachedShotsReused,
-    renderedShotsCount,
-    qaWarnings: qaReport.warnings
+    renderedShotsCount: pendingJobs.length,
+    resources: {
+      profile: effectivePlan.profile,
+      workersRequested: requestedWorkers,
+      workersUsed,
+      ffmpegThreads: effectivePlan.ffmpegThreads,
+      priority: effectivePlan.priority
+    },
+    qaWarnings
   };
 
   const reportPath = path.join(outputDir, `${baseName}-report.json`);
   saveJsonAtomic(reportPath, report);
 
   return report;
+}
+
+if (!isMainThread && workerData?.kind === 'shot-worker') {
+  const ready = (async () => {
+    const proj = loadAndValidateProject(workerData.projectFile, {
+      maxSeconds: workerData.maxSeconds,
+      requireAudio: true
+    });
+    const painter = await createProjectPainter(proj);
+    return { proj, painter };
+  })();
+
+  parentPort.on('message', async job => {
+    try {
+      const { proj, painter } = await ready;
+      await encodeSegmentFrames(proj, painter, job.startFrame, job.frameCount, job.tmpMp4, {
+        ffmpegThreads: workerData.ffmpegThreads || 0,
+        priority: workerData.priority || 'normal'
+      });
+      moveSegmentSafely(job.tmpMp4, job.cachedMp4);
+      parentPort.postMessage({ type: 'done', shotIndex: job.shotIndex });
+    } catch (err) {
+      try { if (job?.tmpMp4 && fs.existsSync(job.tmpMp4)) fs.unlinkSync(job.tmpMp4); } catch { /* ignore */ }
+      parentPort.postMessage({ type: 'error', message: err?.message || String(err) });
+    }
+  });
 }

@@ -21,9 +21,6 @@
     "gain": 0.5,
     "ducking": true
   },
-  "captions": {
-    "mode": "none"
-  },
   "zones": [
     {
       "id": "shot-01-he-thong-28-chan",

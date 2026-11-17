@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "title": "100 Lệnh MT5 (#001–#003/100)",
+  "template": "trade-batch",
+  "ratio": "16:9",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.15
+  },
+  "bgm": {
+    "preset": "B1",
+    "gain": 0.38,
+    "ducking": true
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      1,
+      2,
+      3
+    ],
+    "progressLabel": "003/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "kicker": "HÀNH TRÌNH 100 LỆNH MT5 · #001–#003",
+      "heading": "KIỂM CHỨNG ĐỘ ỔN ĐỊNH HỆ THỐNG",
+      "accent": "green",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "narration": [
+        "Muốn biết Bot MT5 có thật sự ổn định, phải đo trọn 100 lệnh đóng thật... [ngắt 0.45s] Hôm nay mổ xẻ 3 lệnh mở màn đầu tiên."
+      ],
+      "card": {
+        "label": "TIẾN ĐỘ 003 / 100",
+        "value": "+17.68$ (+2.95R)",
+        "subtext": "Số dư MT5: $1017.68"
+      },
+      "callout": {
+        "text": "Chỉ phân tích lệnh đã đóng thật trên MT5 — giữ nguyên thông số gốc suốt 100 lệnh.",
+        "kind": "note",
+        "accent": "green"
+      }
+    },
+    {
+      "id": "zone-trade-001",
+      "kicker": "PHÂN TÍCH LỆNH #001 · BTCUSD BUY",
+      "heading": "LỆNH #001 · CẮT LỖ KỶ LUẬT",
+      "accent": "red",
+      "image": "images/trade-wave-001.png",
+      "narration": [
+        "Lệnh #1, Bot mua Bitcoin tại vùng 82450.",
+        "Đầu phiên xanh nhẹ... rồi quay đầu gãy cấu trúc, Bot giữ nguyên *cắt lỗ* -1,05R, lỗ 6,30$."
+      ],
+      "badge": {
+        "text": "-6.30$ (-1.05R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Kỷ luật cắt gọn -1.05R khi gãy cấu trúc — không dời SL gồng lỗ.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -200 giá · Giữ 40 phút"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-002",
+      "kicker": "PHÂN TÍCH LỆNH #002 · XAUUSD BUY",
+      "heading": "LỆNH #002 · VƯỢT QUÉT RÂU CHỐT LỜI",
+      "accent": "green",
+      "image": "images/trade-wave-002.png",
+      "narration": [
+        "Lệnh #2, Bot mua XAUUSD ở 2632.",
+        "Vừa khớp giá quét ngược 29,5 pip... rồi bật mạnh 75 pip chạm *chốt lời* +2,48R, lãi 14,86$."
+      ],
+      "badge": {
+        "text": "+14.86$ (+2.48R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Chịu nhịp quét ngược 29.5 pip không can thiệp — bắt trọn sóng +2.48R.",
+        "kind": "note",
+        "accent": "green"
+      },
+      "notes": [
+        "Biên độ +75.0 pip · Giữ 1 giờ 20p"
+      ],
+      "sfx": {
+        "kind": "tp-fanfare",
+        "matchPhrase": "chốt lời",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-003",
+      "kicker": "PHÂN TÍCH LỆNH #003 · USDJPY SELL",
+      "heading": "LỆNH #003 · BÁM XU HƯỚNG CHỐT LỜI",
+      "accent": "green",
+      "image": "images/trade-wave-003.png",
+      "narration": [
+        "Tiếp lệnh #3, Bot bán USDJPY tại 154,28.",
+        "Dù đầu sóng quét ngược 13,8 pip... giá vẫn rơi thẳng về *chốt lời* +1,52R, thu thêm 9,12$."
+      ],
+      "badge": {
+        "text": "+9.12$ (+1.52R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Bám đúng cấu trúc 29.0 pip — chốt lời tự động tại TP (+1.52R).",
+        "kind": "note",
+        "accent": "green"
+      },
+      "notes": [
+        "Biên độ +29.0 pip · Giữ 57 phút"
+      ],
+      "sfx": {
+        "kind": "tp-chime",
+        "matchPhrase": "chốt lời",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "kicker": "TỔNG HỢP SAU 3/100 LỆNH",
+      "heading": "CẬP NHẬT VỐN MỐC #003",
+      "accent": "green",
+      "image": "images/equity-100.png",
+      "narration": [
+        "Cộng dồn 3 lệnh đầu, tài khoản +2,95R, số dư 1017,68$, sụt giảm chỉ 0,6%... [ngắt 0.45s] Bấm follow kênh để xem tới lệnh #100 nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $1017.68",
+        "color": "green",
+        "style": "underline"
+      },
+      "notes": [
+        "Winrate 66.7% · MaxDD -0.6%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình tới lệnh #100",
+        "subtext": "Cập nhật mỗi ngày · Dữ liệu thật MT5",
+        "buttonText": "Follow kênh",
+        "accent": "red"
+      }
+    }
+  ]
+}

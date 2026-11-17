@@ -14,6 +14,66 @@ Studio tự động dựng video hoạt hình **Bảng Trắng Vẽ Tay (Web5Nga
 
 ---
 
+## Cài Đặt Trên Máy Mới (Pull Về Dùng Ngay)
+
+### Yêu cầu hệ thống
+- **Node.js `>= 22`** (dùng `--experimental-strip-types` không cần; bản thuần ESM + `@napi-rs/canvas`)
+- **Python `3.10 – 3.12`** (chạy `VieNeu-TTS` và đồng bộ MT5)
+- **FFmpeg + FFprobe** — trên Windows cài nhanh bằng 1 lệnh:
+  ```powershell
+  winget install Gyan.FFmpeg
+  ```
+  *(Studio tự dò FFmpeg cài qua WinGet hoặc `PATH`, không cần cấu hình tay).*
+
+### 4 bước cài đặt & chạy thử ngay (không cần MT5)
+
+```powershell
+# 1. Clone repo & cài thư viện Node.js
+git clone https://github.com/Cao-Thanh-Huy/video-gen.git
+cd video-gen
+npm install
+
+# 2. Tạo môi trường ảo Python & cài VieNeu-TTS (Studio tự nhận .venv, không cần activate mỗi lần chạy)
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+
+# (Chỉ cài thêm dòng dưới nếu chạy trên Windows Server đang mở MetaTrader 5 live)
+.\.venv\Scripts\pip install MetaTrader5
+
+# 3. Kiểm tra toàn bộ môi trường & chạy unit test (15/15)
+npm run doctor
+npm test
+
+# 4. Render thử ngay tập mẫu có sẵn (lần đầu sẽ tự tải model giọng Hải Đăng từ HuggingFace ~1 lần duy nhất)
+npm run build -- tap-01-lenh-001-003
+```
+
+> **Lưu ý cấu hình tài nguyên mặc định:** Repo giữ sẵn [config/resources.json](config/resources.json) ở chế độ `eco` (`25% CPU`, `1 worker`, `priority: idle`) để chạy êm trên laptop server đang chạy bot MT5. Nếu dùng máy cá nhân muốn xuất nhanh hơn, chạy `npm run build -- tap-01-lenh-001-003 --profile turbo` hoặc đặt lại mặc định bằng `npm run resources -- --reset`.
+
+---
+
+### Chuỗi Video Ngang `16:9` — Hành Trình 100 Lệnh Đầu Tiên (MT5 Live Sync)
+
+Xem hướng dẫn cài đặt trên Windows Laptop Server và bộ 5 câu lệnh Antigravity hằng ngày tại [PROMPTS-100-LENH.md](PROMPTS-100-LENH.md).
+
+```powershell
+# 1. Đồng bộ lệnh đã đóng mới từ MT5 đang mở (bỏ qua lệnh đang chạy, lưu con trỏ lịch sử)
+npm run mt5:sync -- --since 2026-11-13
+
+# 2. Dựng gói tập Phân tích 1-3 lệnh mới + tự vẽ ảnh sóng Entry->Exit & Đường cong vốn
+npm run mt5:prepare -- 2026-11-14-lenh-001-002 --template trade-batch --count 2
+
+# Hoặc khởi tạo tập Tin nóng Internet / Kiến thức Trading / Tổng kết tuần (mặc định ngang 16:9, đối xứng 4 cạnh + Follow CTA)
+npm run init -- 2026-11-14-tin-nong-vang --template hot-news
+npm run init -- 2026-11-15-tam-ly-chuoi-thua --template topic
+npm run mt5:prepare -- 2026-11-16-tong-ket-tuan --template weekly-100
+
+# 3. Xuất video hoàn chỉnh (mặc định chạy chế độ eco mát máy nhường CPU cho MT5)
+npm run build -- 2026-11-14-lenh-001-002
+```
+
+---
+
 ## Quy trình làm 1 video mới (3 bước)
 
 ```powershell
@@ -43,15 +103,42 @@ Thành phẩm nằm gọn trong `projects/<slug>/output/`:
 
 | Lệnh | Công dụng |
 |---|---|
-| `npm run doctor` | Kiểm tra FFmpeg, Intel QSV, Skia Canvas, Sharp, VieNeu-TTS, Fonts & tài nguyên kênh |
+| `npm run doctor` | Kiểm tra FFmpeg, Intel QSV, Skia Canvas, VieNeu-TTS, Fonts & tài nguyên kênh |
+| `npm run resources [-- --set --profile auto\|eco\|balanced\|turbo]` | Xem tải CPU/RAM hiện tại hoặc lưu cấu hình tài nguyên mặc định (`config/resources.json`) |
 | `npm run init -- <slug> [--template daily\|weekly] [--bgm B1..B8] [--ratio 16:9\|9:16]` | Tạo mới `episode.json` và biên dịch sẵn `project.json` |
-| `npm run build -- <slug> [--preview] [--force-tts]` | Chạy toàn bộ pipeline End-to-End (tự giữ cache audio nếu lời thoại chưa đổi) |
+| `npm run build -- <slug> [--profile auto\|eco\|balanced\|turbo] [--max-cpu N] [--max-ram MB] [--workers N] [--preview] [--force-tts]` | Chạy toàn bộ pipeline End-to-End (tự động điều tiết CPU/RAM theo cấu hình hoặc tải máy thực tế) |
 | `npm run compile -- <slug>` | Chỉ biên dịch lại `episode.json` -> `project.json` khi chỉnh tiêu đề/số liệu/nhạc nền |
-| `npm run tts -- <slug> [--force]` | Chỉ chạy tổng hợp giọng đọc + căn mốc thời gian từng từ (`words.json`) |
-| `npm run render -- <slug>` | Render lại video (tái sử dụng cache các shot chưa thay đổi) |
+| `npm run tts -- <slug> [--force] [--profile ...]` | Chỉ chạy tổng hợp giọng đọc + căn mốc thời gian từng từ (`words.json`) |
+| `npm run render -- <slug> [--profile ...]` | Render lại video (hỗ trợ render nhiều shot song song theo `workers`, giữ nguyên cache shot) |
 | `npm run preview -- <slug> [--seconds 15]` | Render nhanh 15 giây đầu để xem thử |
 | `npm run clean -- [slug\|--all]` | Xóa `.cache/` để giải phóng dung lượng sau khi xuất xong |
 | `npm test` | Chạy bộ unit test |
+
+---
+
+## Quản Lý Tài Nguyên (Setting + Dynamic `auto`)
+
+Mặc định hệ thống chạy ở chế độ **`auto` (Dynamic)**: ngay trước bước đọc giọng (`tts`) và bước vẽ video (`render`), Studio tự đo `% CPU bận` + `RAM trống` của Windows để co giãn số luồng AI, bật/tắt `lowRam` (tiết kiệm ~630 MB RAM), chọn `1–4` worker render song song và đặt độ ưu tiên tiến trình để không làm khựng MT5 hay trình duyệt.
+
+| Chế độ (`--profile`) | Phù hợp khi | Hành vi chính |
+|---|---|---|
+| `auto` *(mặc định)* | Dùng hằng ngày | Tự co giãn theo tải CPU & RAM trống lúc chạy |
+| `eco` | Đang backtest MT5 / RAM trống ít | 2 luồng TTS + `lowRam` (~1.3 GB RAM) + 1 worker + `Idle Priority` |
+| `balanced` | Vừa mở biểu đồ / lướt web vừa render | Tối đa 4 luồng TTS + `lowRam` + 2 worker + `BelowNormal Priority` |
+| `turbo` | Muốn xuất nhanh nhất có thể | Full nhân vật lý + tối đa 4 worker `h264_qsv` song song |
+
+**Cài đặt mặc định lâu dài hoặc ép trần thủ công:**
+```powershell
+# Lưu cố định profile eco hoặc trần 35% CPU vào config/resources.json
+npm run resources -- --set --profile eco --max-cpu 35
+
+# Đặt lại về mặc định Dynamic (auto)
+npm run resources -- --reset
+
+# Ép riêng cho 1 lần chạy
+npm run build -- 2026-11-14-phien-my --profile turbo --workers 4
+```
+*(Hệ thống cũng tự khóa hàng đợi giữa các cửa sổ terminal để 2 lệnh xuất video không chạy đè RAM lên nhau; dùng `--no-lock` nếu muốn tắt.)*
 
 ---
 
@@ -112,20 +199,22 @@ Mỗi tập chỉ cần chỉnh 1 file `projects/<slug>/episode.json`:
 ```text
 stickman-custom/
 ├── assets/
-│   ├── bgm/trading/           # 8 bản nhạc nền Trading (B1–B8) + catalog.json
-│   ├── fonts/                 # Font Tiếng Việt OFL (Playpen Sans, Be Vietnam Pro, Anton...)
+│   ├── bgm/trading/           # 8 bản nhạc nền Trading (B1–B8)
+│   ├── fonts/                 # 3 Font Tiếng Việt (BeVietnamPro Bold/SemiBold, PlaypenSans)
 │   ├── hands/                 # Bàn tay bút dạ H3 (hand-illustrated.png)
-│   ├── illustrations/trading/ # 6 tranh minh họa I1 nền trắng + catalog.json
-│   ├── sfx/trading/           # 8 hiệu ứng âm thanh TP/SL + catalog.json
+│   ├── illustrations/trading/ # 6 tranh minh họa I1 nền trắng
+│   ├── sfx/trading/           # 8 hiệu ứng âm thanh TP/SL
 │   └── textures/              # Vân giấy bảng trắng (paper.png)
+├── config/
+│   └── resources.json         # Cấu hình mức tài nguyên mặc định (auto/eco/balanced/turbo)
 ├── projects/
-│   └── s00-hyperscalp-1-phut/ # Tập mẫu 1 phút thực chiến từ dữ liệu S00_HyperScalp_Python
-├── docs/screenshots/          # Ảnh khung hình mẫu chuẩn kênh
+│   ├── s00-hyperscalp-1-phut/ # Tập mẫu 1 phút dữ liệu S00_HyperScalp_Python
+│   └── tap-01-lenh-001-003/   # Tập mẫu 16:9 Hành Trình 100 Lệnh (#001–#003) chạy thử ngay
 ├── src/
-│   ├── cli.mjs                # Điểm vào CLI (doctor, init, build, compile, tts, render, clean)
-│   ├── core/                  # Config, Zod Schema (Episode & Project), Cache SHA-256, QA
-│   ├── pipeline/              # episode-compiler.mjs (biên dịch episode.json -> bảng trắng chữ S)
-│   ├── engine/                # Canvas Renderer, Sketch Tracer, Hand, Captions, Audio, Encoder
-│   └── providers/             # VieNeu-TTS (Local CPU), Edge TTS, Gemini TTS, Whisper Align, Image
-└── tests/                     # Unit tests kiểm tra toàn bộ core & pipeline
+│   ├── cli.mjs                # Điểm vào CLI (doctor, resources, init, build, mt5:sync, mt5:prepare, clean)
+│   ├── core/                  # Config, Schema thuần JS (0 extra deps), Resources, Cache SHA-256, QA
+│   ├── pipeline/              # episode-compiler.mjs, chart-sketch.mjs, series-100.mjs, mt5-sync.py, vieneu-tts.py
+│   └── engine/                # Canvas Renderer, Shot Worker, Sketch Tracer, Hand, Captions, Audio, Encoder
+├── tests/                     # Unit tests kiểm tra toàn bộ core & pipeline
+└── requirements.txt           # Danh sách gói Python (VieNeu-TTS + hướng dẫn MetaTrader5)
 ```

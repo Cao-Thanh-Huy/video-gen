@@ -1,14 +1,12 @@
-import sharp from 'sharp';
-import { walkLayerTree } from './schema.mjs';
+import fs from 'node:fs';
+import { createCanvas } from '@napi-rs/canvas';
 
 /**
  * Kiểm tra chất lượng nhịp điệu hình ảnh & phụ đề Tiếng Việt
  */
 export function inspectProjectQuality(project) {
   const warnings = [];
-  const errors = [];
 
-  // 1. Kiểm tra độ phủ shots so với giọng đọc
   if (project.voiceDuration > 0 && project.rangeEnd === project.totalDuration) {
     const lastShotEnd = project.shots.at(-1)?.end || 0;
     const diff = project.totalDuration - lastShotEnd;
@@ -19,12 +17,11 @@ export function inspectProjectQuality(project) {
     }
   }
 
-  // 2. Kiểm tra quy tắc 2.5s chuyển động (Retention Gate kế thừa từ repo gốc)
   for (const [idx, shot] of project.shots.entries()) {
     const dur = shot.end - shot.start;
-    const layers = [...walkLayerTree(shot.layers)];
+    const layers = shot.layers || [];
     const hasSketchMotion = layers.some(l => l.type === 'sketch_image' || l.handWrite);
-    const hasKeyframes = layers.some(l => (l.keys && l.keys.length > 1) || l.typewriter);
+    const hasKeyframes = layers.some(l => l.keys && l.keys.length > 1);
     const hasCameraMove = (shot.camera?.keys?.length || 0) > 1 || Boolean(shot.boardZone);
 
     if (dur > 3.0 && !hasSketchMotion && !hasKeyframes && !hasCameraMove) {
@@ -34,7 +31,6 @@ export function inspectProjectQuality(project) {
     }
   }
 
-  // 3. Kiểm tra độ dài câu phụ đề Tiếng Việt
   for (const [idx, cue] of (project.captions || []).entries()) {
     const syllableCount = cue.text.trim().split(/\s+/).length;
     const maxRecommended = project.plane.isPortrait ? 9 : 16;
@@ -45,14 +41,14 @@ export function inspectProjectQuality(project) {
     }
   }
 
-  return { ok: errors.length === 0, warnings, errors };
+  return warnings;
 }
 
 /**
- * Xuất bảng ảnh Contact Sheet (gồm các khung hình tiêu biểu của từng shot) để duyệt nhanh trong 3 giây
+ * Xuất bảng ảnh Contact Sheet (gồm các khung hình tiêu biểu của từng shot) bằng Canvas nội bộ
  */
-export async function generateContactSheet(project, renderFramePngBuffer, outputPath) {
-  const frac = project.mode === 'whiteboard' ? 0.86 : 0.5;
+export function generateContactSheet(project, paintFrame, outputPath) {
+  const frac = 0.86;
   const sampleTimes = project.shots.map(s =>
     Number((s.start + (Math.min(s.end, project.rangeEnd) - s.start) * frac).toFixed(2))
   );
@@ -64,31 +60,22 @@ export async function generateContactSheet(project, renderFramePngBuffer, output
   const sheetW = cols * thumbW + (cols + 1) * pad;
   const sheetH = rows * thumbH + (rows + 1) * pad;
 
-  const composites = [];
+  const sheetCanvas = createCanvas(sheetW, sheetH);
+  const ctx = sheetCanvas.getContext('2d');
+  ctx.fillStyle = '#18181C';
+  ctx.fillRect(0, 0, sheetW, sheetH);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
   for (let i = 0; i < sampleTimes.length; i++) {
-    const t = sampleTimes[i];
-    const pngBuf = await renderFramePngBuffer(t);
-    const resized = await sharp(pngBuf).resize(thumbW, thumbH).png().toBuffer();
+    const frameCanvas = paintFrame(sampleTimes[i]);
     const col = i % cols;
     const row = Math.floor(i / cols);
-    composites.push({
-      input: resized,
-      left: pad + col * (thumbW + pad),
-      top: pad + row * (thumbH + pad)
-    });
+    const left = pad + col * (thumbW + pad);
+    const top = pad + row * (thumbH + pad);
+    ctx.drawImage(frameCanvas, left, top, thumbW, thumbH);
   }
 
-  await sharp({
-    create: {
-      width: sheetW,
-      height: sheetH,
-      channels: 3,
-      background: { r: 24, g: 24, b: 28 }
-    }
-  })
-    .composite(composites)
-    .jpeg({ quality: 88 })
-    .toFile(outputPath);
-
+  fs.writeFileSync(outputPath, sheetCanvas.toBuffer('image/jpeg', 88));
   return outputPath;
 }

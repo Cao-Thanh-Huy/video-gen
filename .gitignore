@@ -1,4 +1,8 @@
 node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
 .env
 .env.*
 !.env.example
@@ -6,14 +10,16 @@ node_modules/
 Thumbs.db
 *.tmp
 *.lock
-**/.raw/
 
-# File âm thanh tổng hợp, bộ nhớ đệm & video xuất ra của từng tập
+# File biên dịch trung gian, âm thanh tổng hợp, cache & video xuất ra của từng tập
 projects/*/.cache/
 projects/*/output/
+projects/*/project.json
 projects/*/audio/*.wav
 projects/*/audio/*.mp3
 projects/*/audio/*.m4a
 projects/*/audio/tts-meta.json
 projects/*/audio/words.json
-projects/*/audio/speech-levels.json
+
+# Sổ cái lệnh MT5 thực tế & dữ liệu tạm trên Server
+data/

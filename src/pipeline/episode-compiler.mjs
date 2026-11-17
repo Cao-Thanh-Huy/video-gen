@@ -1,6 +1,7 @@
 import {
   BGM_PRESET_MAP,
-  EpisodeSchema,
+  SERIES_100_TEMPLATES,
+  parseEpisode,
   getDesignPlane
 } from '../core/schema.mjs';
 import { sha256 } from '../core/cache.mjs';
@@ -20,28 +21,25 @@ const SUBHEAD_HEX = Object.freeze({
   ink: '#1E1C1A'
 });
 
+const PAUSE_TAG_RE = /\[(?:ngắt|ngat|pause)\s*:?\s*\d+(?:[.,]\d+)?\s*s?\]/gi;
+
 function toLines(narration) {
   const arr = Array.isArray(narration) ? narration : [narration];
   return arr.map(s => String(s || '').trim()).filter(Boolean);
 }
 
+function stripPauseTags(text) {
+  return String(text || '').replace(PAUSE_TAG_RE, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function splitExpectedSentences(lines) {
-  const out = [];
-  for (const line of lines) {
-    if (line.length <= 185) {
-      out.push(line);
-    } else {
-      for (const part of line.split(/(?<=[.?!…])\s+/)) {
-        const clean = part.trim();
-        if (clean) out.push(clean);
-      }
-    }
-  }
-  return out;
+  return lines.flatMap(line =>
+    stripPauseTags(line).split(/(?<=[.?!…]|\.\.\.)\s+/).map(p => p.trim()).filter(Boolean)
+  );
 }
 
 function countWords(text) {
-  return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  return stripPauseTags(text).split(/\s+/).filter(Boolean).length;
 }
 
 function normalizeToken(w) {
@@ -73,13 +71,21 @@ export function extractEpisodeScript(episode) {
   return zones.flatMap(z => toLines(z.narration)).join('\n');
 }
 
-export function computeTtsSignature(voiceCfg = {}, script = '') {
+export function extractEpisodeZonesPayload(episode) {
+  const zones = episode?.zones || [];
+  return zones.map((z, idx) => ({
+    index: idx,
+    lines: toLines(z.narration)
+  }));
+}
+
+export function computeTtsSignature(voiceCfg = {}, script = '', zonesPayload = null) {
   return sha256(JSON.stringify({
+    version: 'v3-normalized',
     script,
-    provider: voiceCfg.provider || 'vieneu',
+    zonesPayload,
+    provider: 'vieneu',
     voiceId: voiceCfg.voiceId || 'Hải Đăng',
-    rate: voiceCfg.rate || '',
-    pitch: voiceCfg.pitch || '',
     refAudio: voiceCfg.refAudio || '',
     refText: voiceCfg.refText || ''
   }));
@@ -90,43 +96,47 @@ function computeZoneTimings(zones, lead, tail, wordsData, voiceDurationSec) {
   const wordCounts = [];
   for (const z of zones) {
     const lines = toLines(z.narration);
-    const sents = splitExpectedSentences(lines);
-    sentCounts.push(sents.length);
+    sentCounts.push(splitExpectedSentences(lines).length);
     wordCounts.push(Math.max(1, countWords(lines.join(' '))));
   }
 
   const sentOffsets = [];
-  const wordOffsets = [];
   let sAcc = 0;
-  let wAcc = 0;
   for (let i = 0; i < zones.length; i++) {
     sentOffsets.push(sAcc);
-    wordOffsets.push(wAcc);
     sAcc += sentCounts[i];
-    wAcc += wordCounts[i];
   }
 
   const totalExpectedSentences = sAcc;
-  const totalExpectedWords = Math.max(1, wAcc);
+  const totalExpectedWords = Math.max(1, wordCounts.reduce((a, b) => a + b, 0));
   const sentences = wordsData?.sentences || [];
-  const words = wordsData?.words || [];
 
   const starts = [0];
   let totalDuration;
+  const hasZoneIndex = sentences.some(s => typeof s.zoneIndex === 'number');
 
   if (voiceDurationSec > 0) {
     totalDuration = Number((voiceDurationSec + lead + tail).toFixed(3));
-    if (sentences.length === totalExpectedSentences && sentences.length > 0) {
+    if (hasZoneIndex) {
+      for (let i = 1; i < zones.length; i++) {
+        const firstSent = sentences.find(s => s.zoneIndex === i);
+        const prevSents = sentences.filter(s => s.zoneIndex === i - 1);
+        const prevSent = prevSents.length ? prevSents[prevSents.length - 1] : null;
+        const prevStart = starts[i - 1];
+        if (firstSent) {
+          const midTransition = prevSent
+            ? (prevSent.end + firstSent.start) * 0.5
+            : firstSent.start - 0.16;
+          starts.push(Math.max(Number((prevStart + 1.2).toFixed(2)), Number((lead + midTransition).toFixed(2))));
+        } else {
+          starts.push(Number((prevStart + Math.max(2.0, voiceDurationSec / zones.length)).toFixed(2)));
+        }
+      }
+    } else if (sentences.length === totalExpectedSentences && sentences.length > 0) {
       for (let i = 1; i < zones.length; i++) {
         const idx = Math.min(sentences.length - 1, sentOffsets[i]);
         const prev = starts[i - 1];
         starts.push(Math.max(Number((prev + 1.2).toFixed(2)), Number((lead + sentences[idx].start - 0.12).toFixed(2))));
-      }
-    } else if (words.length > 0) {
-      for (let i = 1; i < zones.length; i++) {
-        const idx = Math.min(words.length - 1, Math.round((wordOffsets[i] / totalExpectedWords) * words.length));
-        const prev = starts[i - 1];
-        starts.push(Math.max(Number((prev + 1.2).toFixed(2)), Number((lead + words[idx].start - 0.12).toFixed(2))));
       }
     } else {
       let cur = 0;
@@ -148,233 +158,305 @@ function computeZoneTimings(zones, lead, tail, wordsData, voiceDurationSec) {
   return { starts, ends, totalDuration };
 }
 
-function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal }) {
+function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, followCueLocal = null }) {
   const accentColor = ACCENT_HEX[zone.accent || 'red'] || '#DC2626';
-  const headingFrom = index === 0 ? 0 : 0.35;
-  const underFrom = index === 0 ? 0.90 : 1.10;
+  const isPortrait = plane.isPortrait;
+  const isChartZone = /images\/(trade-wave-|equity-)/i.test(zone.image || '');
+  const cx = 640;
   const layers = [];
 
-  if (plane.isPortrait) {
-    layers.push(
-      { type: 'text', text: zone.heading, font: 'hand', size: 46, color: '#1E1C1A', x: 100, y: 120, w: 1080, align: 'center', from: headingFrom, handWrite: true, writeDuration: 0.95 },
-      { type: 'underline', x: 240, y: 196, w: 800, color: accentColor, lineWidth: 7, from: underFrom, keys: [{ t: underFrom, progress: 0 }, { t: underFrom + 0.4, progress: 1, easing: 'out' }] },
-      { type: 'sketch_image', path: zone.image, x: 260, y: 270, w: 760, h: 570, from: 0.70, drawDuration: 2.50, colorReveal: 'brush' }
-    );
+  const imgW = isPortrait ? (isChartZone ? 1140 : 920) : (isChartZone ? 684 : (zone.arrowToBadge ? 520 : 540));
+  const imgH = isPortrait ? (isChartZone ? 1020 : 690) : (isChartZone ? 512 : 432);
+  const marginX = 56;
+  const side = isPortrait
+    ? 'center'
+    : (isChartZone ? 'left' : (zone.imageSide || (index % 2 === 1 && index < totalZones - 1 && !zone.cta ? 'right' : 'left')));
+  const colGap = isChartZone ? 28 : (zone.arrowToBadge ? 112 : 32);
+  const imgX = isPortrait ? cx - imgW / 2 : (side === 'left' ? marginX : 1280 - marginX - imgW);
+  const colW = isPortrait ? 1080 : (1280 - marginX * 2 - imgW - colGap);
+  const colX = isPortrait ? cx - colW / 2 : (side === 'left' ? imgX + imgW + colGap : marginX);
+  const cardW = isPortrait ? 1100 : colW;
+  const cardX = isPortrait ? cx - cardW / 2 : colX;
 
-    let y = 910;
-    if (zone.subhead) {
-      const sh = typeof zone.subhead === 'string' ? { text: zone.subhead, color: 'muted' } : zone.subhead;
-      layers.push({ type: 'text', text: sh.text, font: 'hand', size: 38, color: SUBHEAD_HEX[sh.color || 'muted'], x: 120, y, w: 1040, align: 'center', from: 2.10, handWrite: true, writeDuration: 0.90 });
-      y += 95;
+  // 1. Khối thông tin đi kèm biểu đồ / tranh (dùng chung 1 vòng lặp cho cả 16:9 và 9:16)
+  const noteList = zone.notes || [];
+  const notesFirst = Boolean(!isPortrait && isChartZone && zone.badge && !zone.cta && noteList.length > 0);
+  const blocks = [];
+
+  const pushNotes = () => {
+    for (const [nIdx, note] of noteList.entries()) {
+      const fSize = isPortrait ? 34 : (isChartZone ? 25 : 27);
+      const charsPerLine = Math.max(20, Math.floor(colW / (fSize * 0.50)));
+      const estLines = isPortrait ? 1 : Math.max(1, Math.min(2, Math.ceil(note.length / charsPerLine)));
+      blocks.push({ kind: 'note', nIdx, text: note, fSize, h: isPortrait ? 64 : estLines * Math.round(fSize * 1.28) + 18 });
     }
-    if (zone.card) {
-      layers.push({
-        type: 'stat_card',
-        label: zone.card.label,
-        value: zone.card.value,
-        subtext: zone.card.subtext,
-        x: 240,
-        y,
-        w: 800,
-        h: 210,
-        accentColor: ACCENT_HEX[zone.card.accent || zone.accent || 'red'],
-        from: 2.30,
-        keys: [{ t: 2.30, alpha: 0, scale: 0.90 }, { t: 2.75, alpha: 1, scale: 1, easing: 'bounce' }]
-      });
-      y += 245;
-    }
-    if (zone.badge) {
-      const bColor = ACCENT_HEX[zone.badge.color || zone.accent || 'red'];
-      layers.push({ type: 'text', text: zone.badge.text, font: 'hand', size: 52, color: bColor, x: 120, y, w: 1040, align: 'center', from: badgeFromLocal, handWrite: true, writeDuration: 0.85 });
-      if (zone.badge.style === 'underline') {
-        layers.push({ type: 'underline', x: 280, y: y + 70, w: 720, color: bColor, lineWidth: 7, from: badgeFromLocal + 0.55, keys: [{ t: badgeFromLocal + 0.55, progress: 0 }, { t: badgeFromLocal + 1.0, progress: 1, easing: 'out' }] });
-      } else {
-        layers.push({ type: 'circle_highlight', x: 240, y: y - 16, w: 800, h: 104, color: bColor, lineWidth: 6, from: badgeFromLocal + 0.55, keys: [{ t: badgeFromLocal + 0.55, progress: 0 }, { t: badgeFromLocal + 1.05, progress: 1, easing: 'out' }] });
-      }
-      y += 140;
-    }
-    if (zone.callout) {
-      const co = typeof zone.callout === 'string' ? { text: zone.callout, kind: 'alert' } : zone.callout;
-      const coFrom = Number(Math.max(2.6, Math.min(shotDur - 1.5, badgeFromLocal + 1.05)).toFixed(2));
-      layers.push({
-        type: 'callout', kind: co.kind || 'alert', tailDir: 'none', text: co.text,
-        x: 160, y, w: 960, size: 34, from: coFrom,
-        keys: [{ t: coFrom, alpha: 0, scale: 0.90 }, { t: coFrom + 0.4, alpha: 1, scale: 1, easing: 'bounce' }]
-      });
-      y += 160;
-    }
-    for (const [nIdx, note] of (zone.notes || []).entries()) {
-      const nFrom = Number(Math.min(shotDur - 1.0, badgeFromLocal + 1.10 + nIdx * 0.95).toFixed(2));
-      layers.push({ type: 'text', text: note, font: 'hand', size: 36, color: nIdx === 0 && !zone.card && !zone.badge ? '#1E1C1A' : '#57534E', x: 120, y, w: 1040, align: 'center', from: nFrom, handWrite: true, writeDuration: 0.90 });
-      y += 72;
-    }
-    return layers;
-  }
+  };
 
-  // Bố cục ngang 16:9 (1280x720) bám sát tọa độ an toàn đã kiểm chứng trên S00
-  const side = zone.imageSide || (index % 2 === 1 && index < totalZones - 1 ? 'right' : 'left');
-  const titleSize = zone.heading.length > 30 ? 40 : 42;
-  const underW = Math.min(760, Math.max(420, Math.round(zone.heading.length * 20.5)));
-
-  layers.push(
-    { type: 'text', text: zone.heading, font: 'hand', size: titleSize, color: '#1E1C1A', x: 75, y: 44, w: 1040, align: 'left', from: headingFrom, handWrite: true, writeDuration: 0.95 },
-    { type: 'underline', x: 75, y: 98, w: underW, color: accentColor, lineWidth: 6, from: underFrom, keys: [{ t: underFrom, progress: 0 }, { t: underFrom + 0.4, progress: 1, easing: 'out' }] }
-  );
-
-  if (side === 'left') {
-    layers.push({ type: 'sketch_image', path: zone.image, x: 70, y: 135, w: 500, h: 375, from: 0.70, drawDuration: 2.60, colorReveal: 'brush' });
-  } else {
-    layers.push({ type: 'sketch_image', path: zone.image, x: 685, y: 130, w: 510, h: 382, from: 0.70, drawDuration: 2.50, colorReveal: 'brush' });
-  }
-
-  const colX = side === 'left' ? (zone.arrowToBadge ? 705 : 615) : 75;
-  const colW = side === 'left' ? (zone.arrowToBadge ? 525 : 600) : 565;
-  let cursorY = 165;
-
+  if (notesFirst) pushNotes();
   if (zone.subhead) {
     const sh = typeof zone.subhead === 'string' ? { text: zone.subhead, color: 'muted' } : zone.subhead;
-    layers.push({
-      type: 'text',
-      text: sh.text,
-      font: 'hand',
-      size: 30,
-      color: SUBHEAD_HEX[sh.color || 'muted'],
-      x: colX,
-      y: cursorY,
-      w: colW,
-      align: 'left',
-      from: 2.00,
-      handWrite: true,
-      writeDuration: 0.90
-    });
-    cursorY += 74;
+    blocks.push({ kind: 'subhead', sh, h: isPortrait ? 66 : 52 });
   }
-
   if (zone.card) {
-    const cardFrom = index === 0 ? 3.40 : 1.85;
-    layers.push({
-      type: 'stat_card',
-      label: zone.card.label,
-      value: zone.card.value,
-      subtext: zone.card.subtext,
-      x: colX,
-      y: cursorY,
-      w: Math.min(colW, 560),
-      h: 172,
-      accentColor: ACCENT_HEX[zone.card.accent || zone.accent || 'red'],
-      from: cardFrom,
-      keys: [{ t: cardFrom, alpha: 0, scale: 0.90 }, { t: cardFrom + 0.45, alpha: 1, scale: 1, easing: 'bounce' }]
-    });
-    cursorY += 205;
+    blocks.push({ kind: 'card', card: zone.card, h: isPortrait ? 220 : 172, gap: isPortrait ? 28 : 22 });
   }
-
   if (zone.badge) {
-    const bColor = ACCENT_HEX[zone.badge.color || zone.accent || 'red'];
-    const bSize = zone.badge.text.length > 20 ? 40 : 45;
-    if (zone.arrowToBadge && side === 'left') {
-      const aFrom = Number(Math.max(1.2, badgeFromLocal - 0.35).toFixed(2));
-      layers.push({
-        type: 'arrow',
-        x: 590,
-        y: cursorY + 28,
-        w: 102,
-        color: bColor,
-        lineWidth: 6,
-        from: aFrom,
-        keys: [{ t: aFrom, progress: 0 }, { t: aFrom + 0.45, progress: 1, easing: 'out' }]
-      });
-    }
-    layers.push({
-      type: 'text',
-      text: zone.badge.text,
-      font: 'hand',
-      size: bSize,
-      color: bColor,
-      x: colX,
-      y: cursorY,
-      w: colW,
-      align: 'left',
-      from: badgeFromLocal,
-      handWrite: true,
-      writeDuration: 0.85
-    });
-    if (zone.badge.style === 'underline') {
-      layers.push({
-        type: 'underline',
-        x: colX,
-        y: cursorY + 58,
-        w: Math.min(colW, 540),
-        color: bColor,
-        lineWidth: 7,
-        from: badgeFromLocal + 0.55,
-        keys: [{ t: badgeFromLocal + 0.55, progress: 0 }, { t: badgeFromLocal + 1.00, progress: 1, easing: 'out' }]
-      });
-      cursorY += 98;
-    } else {
-      layers.push({
-        type: 'circle_highlight',
-        x: colX - 16,
-        y: cursorY - 16,
-        w: Math.min(colW + 15, 605),
-        h: 88,
-        color: bColor,
-        lineWidth: 6,
-        from: badgeFromLocal + 0.55,
-        keys: [{ t: badgeFromLocal + 0.55, progress: 0 }, { t: badgeFromLocal + 1.05, progress: 1, easing: 'out' }]
-      });
-      cursorY += 108;
-    }
+    const bSize = isPortrait ? (zone.badge.text.length > 22 ? 44 : 50) : (zone.badge.text.length > 20 ? 35 : 40);
+    const h = isPortrait ? (zone.badge.style === 'underline' ? 108 : 116) : 96;
+    blocks.push({ kind: 'badge', badge: zone.badge, bSize, h, gap: isPortrait ? 0 : 16 });
   }
-
   if (zone.callout) {
     const co = typeof zone.callout === 'string' ? { text: zone.callout, kind: 'alert' } : zone.callout;
-    const coFrom = Number(Math.max(2.6, Math.min(shotDur - 1.4, badgeFromLocal + 1.05)).toFixed(2));
-    layers.push({
-      type: 'callout',
-      kind: co.kind || 'alert',
-      tailDir: side === 'left' ? 'left' : 'right',
-      text: co.text,
-      x: colX,
-      y: cursorY,
-      w: Math.min(colW, 565),
-      size: 27,
-      from: coFrom,
-      keys: [{ t: coFrom, alpha: 0, scale: 0.90 }, { t: coFrom + 0.40, alpha: 1, scale: 1, easing: 'bounce' }]
-    });
-    cursorY += 120;
+    const fSize = isPortrait ? 33 : (isChartZone ? 25 : 26);
+    const charsPerLine = isPortrait ? 44 : Math.max(24, Math.floor((colW - 52) / (fSize * 0.48)));
+    const estLines = Math.max(1, Math.min(4, Math.ceil(co.text.length / charsPerLine)));
+    const boxH = Math.round(estLines * (fSize * 1.34) + (isPortrait ? 50 : 38));
+    blocks.push({ kind: 'callout', co, fSize, h: boxH, gap: isPortrait ? 26 : 20 });
+  }
+  if (!notesFirst) pushNotes();
+  if (zone.cta) {
+    blocks.push({ kind: 'cta', cta: zone.cta, h: isPortrait ? 215 : 194, gap: 14 });
   }
 
-  for (const [nIdx, note] of (zone.notes || []).entries()) {
-    const nBase = zone.card ? 4.40 : (zone.badge ? badgeFromLocal + 1.15 : 3.00);
-    const nFrom = Number(Math.max(1.8, Math.min(shotDur - 1.0, nBase + nIdx * 0.95)).toFixed(2));
+  // 2. Tính vị trí Header & Ảnh căn tâm
+  const totalBlockH = blocks.reduce((acc, b, idx) => acc + b.h + (idx < blocks.length - 1 ? (b.gap || 0) : 0), 0);
+  const kickerH = zone.kicker ? (isPortrait ? 44 : 28) : 0;
+  const underOffset = isPortrait ? 72 : 50;
+  const headerH = isPortrait ? (kickerH + 102) : (kickerH + 72);
+  const bodyH = isPortrait ? imgH : Math.max(imgH, totalBlockH);
+  const topY = isPortrait ? 148 : Math.max(34, Math.min(92, Math.round((plane.height - (headerH + bodyH)) / 2)));
+
+  const seqHeadingFrom = index === 0 ? 0.20 : 0.48;
+  const headWriteDur = Number(Math.min(0.95, Math.max(0.68, shotDur * 0.088)).toFixed(2));
+  const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + 0.18).toFixed(2));
+  const underDur = 0.44;
+
+  let headerCurY = topY;
+  if (zone.kicker) {
     layers.push({
       type: 'text',
-      text: note,
-      font: 'hand',
-      size: 31,
-      color: nIdx === 0 && !zone.badge ? '#1E1C1A' : '#57534E',
-      x: colX,
-      y: cursorY,
-      w: colW,
-      align: 'left',
-      from: nFrom,
-      handWrite: true,
-      writeDuration: 0.90
+      text: zone.kicker,
+      font: 'sansBold',
+      size: isPortrait ? 27 : 20,
+      color: '#64748B',
+      x: cx,
+      y: headerCurY,
+      w: isPortrait ? 1140 : 1120,
+      align: 'center',
+      from: seqHeadingFrom,
+      keys: [{ t: seqHeadingFrom, alpha: 0 }, { t: seqHeadingFrom + 0.25, alpha: 1 }]
     });
-    cursorY += 54;
+    headerCurY += kickerH;
+  }
+
+  const titleSize = isPortrait ? (zone.heading.length > 28 ? 44 : 48) : (zone.heading.length > 34 ? 36 : 40);
+  const underW = isPortrait
+    ? Math.min(820, Math.max(460, Math.round(zone.heading.length * 22)))
+    : Math.min(720, Math.max(400, Math.round(zone.heading.length * 19)));
+  const imgY = isPortrait ? (headerCurY + underOffset + 30) : (topY + headerH + Math.round((bodyH - imgH) / 2));
+
+  const chartFrom = Number((seqUnderFrom + underDur + 0.20).toFixed(2));
+  const baseChartDur = isPortrait
+    ? Math.min(2.80, Math.max(1.75, shotDur * 0.28))
+    : (isChartZone
+        ? (zone.cta ? Math.min(3.35, Math.max(2.05, shotDur * 0.30)) : Math.min(3.75, Math.max(2.15, shotDur * 0.33)))
+        : Math.min(2.55, Math.max(1.75, shotDur * 0.34)));
+  const reserveAfterChart = zone.badge ? 2.15 : 1.25;
+  const rawChartDur = Math.min(baseChartDur, Math.max(1.35, shotDur - chartFrom - reserveAfterChart));
+  const chartDur = Number(rawChartDur.toFixed(2));
+  const chartEnd = Number((chartFrom + chartDur).toFixed(2));
+
+  layers.push(
+    { type: 'text', text: zone.heading, font: 'hand', size: titleSize, color: '#1E1C1A', x: cx, y: headerCurY, w: 1120, align: 'center', from: seqHeadingFrom, handWrite: true, writeDuration: headWriteDur },
+    { type: 'underline', x: cx - underW / 2, y: headerCurY + underOffset, w: underW, color: accentColor, lineWidth: isPortrait ? 7 : 6, from: seqUnderFrom, keys: [{ t: seqUnderFrom, progress: 0 }, { t: Number((seqUnderFrom + underDur).toFixed(2)), progress: 1, easing: 'smooth' }] },
+    { type: 'sketch_image', path: zone.image, x: imgX, y: imgY, w: imgW, h: imgH, from: chartFrom, drawDuration: chartDur, colorReveal: 'brush' }
+  );
+
+  // 3. Xếp tuần tự 3 nhịp tay (Tiêu đề -> Biểu đồ -> Kết quả), các thẻ phụ fade êm
+  let cursorY = isPortrait ? (imgY + imgH + 28) : (topY + headerH + Math.round((bodyH - totalBlockH) / 2));
+  let lastHandEnd = chartEnd;
+  const textAlign = isPortrait ? 'center' : 'left';
+  const textX = isPortrait ? cx : colX;
+
+  for (const [bIdx, block] of blocks.entries()) {
+    if (block.kind === 'note' && isPortrait && cursorY > 1960) break;
+    if (block.kind === 'cta' && isPortrait && cursorY > 1850) break;
+
+    if (block.kind === 'subhead') {
+      const shFrom = Number(Math.min(shotDur - 1.2, lastHandEnd + 0.14).toFixed(2));
+      layers.push({
+        type: 'text',
+        text: block.sh.text,
+        font: 'hand',
+        size: isPortrait ? 35 : 28,
+        color: SUBHEAD_HEX[block.sh.color || 'muted'],
+        x: textX,
+        y: cursorY,
+        w: colW,
+        align: textAlign,
+        from: shFrom,
+        keys: [{ t: shFrom, alpha: 0 }, { t: Number((shFrom + 0.36).toFixed(2)), alpha: 1, easing: 'out' }]
+      });
+      lastHandEnd = Number(Math.max(lastHandEnd, shFrom + 0.28).toFixed(2));
+    } else if (block.kind === 'card') {
+      const cardFrom = Number(Math.min(shotDur - 1.4, Math.max(lastHandEnd + 0.12, isPortrait ? 2.95 : 2.55)).toFixed(2));
+      layers.push({
+        type: 'stat_card',
+        label: block.card.label,
+        value: block.card.value,
+        subtext: block.card.subtext,
+        x: colX,
+        y: cursorY,
+        w: isPortrait ? colW : Math.min(colW, 596),
+        h: block.h,
+        accentColor: ACCENT_HEX[block.card.accent || zone.accent || 'red'],
+        from: cardFrom,
+        keys: [{ t: cardFrom, alpha: 0, scale: 0.96 }, { t: cardFrom + 0.40, alpha: 1, scale: 1, easing: 'out' }]
+      });
+      lastHandEnd = Number(Math.max(lastHandEnd, cardFrom + 0.44).toFixed(2));
+    } else if (block.kind === 'note') {
+      const nFrom = notesFirst && block.nIdx === 0
+        ? Number(Math.min(shotDur - 1.5, Math.max(chartFrom + 1.2, chartEnd - 0.35)).toFixed(2))
+        : Number(Math.min(shotDur - 0.85, lastHandEnd + 0.16 + (isPortrait ? block.nIdx * 0.65 : 0)).toFixed(2));
+      layers.push({
+        type: 'text',
+        text: block.text,
+        font: 'hand',
+        size: block.fSize,
+        color: (block.nIdx === 0 && !zone.card && !(isPortrait && zone.badge)) ? '#1E1C1A' : '#57534E',
+        x: textX,
+        y: cursorY,
+        w: colW,
+        align: textAlign,
+        from: nFrom,
+        keys: [{ t: nFrom, alpha: 0 }, { t: Number((nFrom + 0.38).toFixed(2)), alpha: 1, easing: 'out' }]
+      });
+      if (!(notesFirst && block.nIdx === 0) && !zone.cta) {
+        lastHandEnd = Number(Math.max(lastHandEnd, nFrom + 0.34).toFixed(2));
+      }
+    } else if (block.kind === 'badge') {
+      const bColor = ACCENT_HEX[block.badge.color || zone.accent || 'red'];
+      const bWriteDur = Number(Math.min(0.88, Math.max(0.68, shotDur * 0.078)).toFixed(2));
+      const hlDur = block.badge.style === 'underline' ? 0.46 : 0.56;
+      const bFrom = Number(Math.min(shotDur - (bWriteDur + hlDur + 0.42), Math.max(lastHandEnd + 0.18, badgeFromLocal)).toFixed(2));
+      const hlFrom = Number(Math.min(shotDur - (hlDur + 0.18), bFrom + bWriteDur + 0.18).toFixed(2));
+
+      if (!isPortrait && zone.arrowToBadge && side === 'left') {
+        const aDur = 0.38;
+        const aFrom = Number(Math.max(chartEnd + 0.14, bFrom - aDur - 0.16).toFixed(2));
+        layers.push({
+          type: 'arrow',
+          x: imgX + imgW + 10,
+          y: cursorY + 26,
+          w: colGap - 22,
+          color: bColor,
+          lineWidth: 6,
+          from: aFrom,
+          keys: [{ t: aFrom, progress: 0 }, { t: Number((aFrom + aDur).toFixed(2)), progress: 1, easing: 'smooth' }]
+        });
+      }
+
+      layers.push({
+        type: 'text',
+        text: block.badge.text,
+        font: 'hand',
+        size: block.bSize,
+        color: bColor,
+        x: colX + colW / 2,
+        y: cursorY,
+        w: colW,
+        align: 'center',
+        from: bFrom,
+        handWrite: true,
+        writeDuration: bWriteDur
+      });
+
+      if (block.badge.style === 'underline') {
+        const uw = isPortrait ? 780 : Math.min(colW - 24, 380);
+        layers.push({
+          type: 'underline',
+          x: colX + (colW - uw) / 2,
+          y: cursorY + (isPortrait ? 66 : 54),
+          w: uw,
+          color: bColor,
+          lineWidth: isPortrait ? 7 : 6,
+          from: hlFrom,
+          keys: [{ t: hlFrom, progress: 0 }, { t: Number((hlFrom + hlDur).toFixed(2)), progress: 1, easing: 'smooth' }]
+        });
+      } else {
+        const cw = isPortrait ? 860 : Math.min(colW - 8, Math.max(268, block.badge.text.length * 20 + 68));
+        layers.push({
+          type: 'circle_highlight',
+          x: colX + (colW - cw) / 2,
+          y: cursorY - (isPortrait ? 14 : 12),
+          w: cw,
+          h: isPortrait ? 92 : 78,
+          color: bColor,
+          lineWidth: isPortrait ? 6 : 5.5,
+          from: hlFrom,
+          keys: [{ t: hlFrom, progress: 0 }, { t: Number((hlFrom + hlDur).toFixed(2)), progress: 1, easing: 'smooth' }]
+        });
+      }
+      lastHandEnd = Number((hlFrom + hlDur).toFixed(2));
+    } else if (block.kind === 'callout') {
+      const co = block.co;
+      const coAccent = ACCENT_HEX[co.accent || (co.kind === 'alert' ? 'red' : zone.accent || 'green')] || accentColor;
+      const isHookPaced = !isPortrait && !zone.badge && Boolean(zone.card);
+      const coTarget = isHookPaced
+        ? Math.max(lastHandEnd + 0.80, shotDur * 0.58)
+        : Math.max(lastHandEnd + 0.16, isPortrait ? badgeFromLocal + 0.45 : 0);
+      const coFrom = Number(Math.min(shotDur - 1.05, coTarget).toFixed(2));
+      layers.push({
+        type: 'callout',
+        kind: co.kind || 'alert',
+        tailDir: 'none',
+        fullWidth: true,
+        align: 'center',
+        accentColor: coAccent,
+        text: co.text,
+        x: cardX,
+        y: cursorY,
+        w: cardW,
+        size: block.fSize,
+        from: coFrom,
+        keys: [{ t: coFrom, alpha: 0, scale: 0.96 }, { t: coFrom + 0.40, alpha: 1, scale: 1, easing: 'out' }]
+      });
+      lastHandEnd = Number(Math.max(lastHandEnd, coFrom + 0.40).toFixed(2));
+    } else if (block.kind === 'cta') {
+      const targetCue = followCueLocal !== null
+        ? Math.max(followCueLocal - 0.12, lastHandEnd + 0.14)
+        : Math.max(lastHandEnd + 0.18, shotDur - 3.5);
+      const ctaFrom = Number(Math.min(shotDur - 0.95, targetCue).toFixed(2));
+      layers.push({
+        type: 'cta_card',
+        title: block.cta.title || 'Theo dõi tập tiếp theo',
+        subtext: block.cta.subtext || '',
+        buttonText: block.cta.buttonText,
+        accentColor: ACCENT_HEX[block.cta.accent || 'red'] || '#DC2626',
+        x: cardX,
+        y: cursorY,
+        w: cardW,
+        h: block.h,
+        from: ctaFrom,
+        keys: [{ t: ctaFrom, alpha: 0, scale: 0.96 }, { t: ctaFrom + 0.40, alpha: 1, scale: 1, easing: 'out' }]
+      });
+      lastHandEnd = Number(Math.max(lastHandEnd, ctaFrom + 0.42).toFixed(2));
+    }
+
+    cursorY += block.h + (bIdx < blocks.length - 1 ? (block.gap || 0) : 0);
   }
 
   return layers;
 }
 
 export function compileEpisodeToManifest(episodeInput, { wordsData = null, voiceDurationSec = 0 } = {}) {
-  const ep = EpisodeSchema.parse(episodeInput);
+  const ep = parseEpisode(episodeInput);
   const isPortrait = ep.ratio === '9:16';
   const width = isPortrait ? 1080 : 1920;
   const height = isPortrait ? 1920 : 1080;
   const plane = getDesignPlane(width, height);
   const lead = ep.voice?.lead ?? 0.15;
-  const tail = ep.voice?.tail ?? (ep.zoomOutAtEnd ? 3.15 : 0.6);
+  const tail = ep.voice?.tail ?? (ep.zoomOutAtEnd ? 3.15 : 1.15);
 
   const { starts, ends } = computeZoneTimings(ep.zones, lead, tail, wordsData, voiceDurationSec);
   const words = wordsData?.words || [];
@@ -401,10 +483,10 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     const isLast = i === ep.zones.length - 1;
 
     if (i === 0) {
-      sfx.push({ time: 0.08, kind: 'marker', gain: 0.11 });
+      sfx.push({ time: 0.20, kind: 'marker', gain: 0.11 });
     } else {
-      sfx.push({ time: Number(Math.max(0.05, start - 0.06).toFixed(2)), kind: 'swoosh', gain: 0.14 });
-      sfx.push({ time: Number((start + 0.30).toFixed(2)), kind: 'marker', gain: 0.11 });
+      sfx.push({ time: Number(Math.max(0.05, start - 0.04).toFixed(2)), kind: 'swoosh', gain: 0.14 });
+      sfx.push({ time: Number((start + 0.48).toFixed(2)), kind: 'marker', gain: 0.11 });
     }
 
     let badgeFromLocal = Number(Math.min(3.5, Math.max(1.4, dur * 0.44)).toFixed(2));
@@ -420,11 +502,20 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       badgeFromLocal = Number(Math.max(1.2, Math.min(dur - 1.2, cueSec - start - 0.25)).toFixed(2));
     }
 
-    let cameraKeys = [
-      { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
-      { t: Number((dur * 0.52).toFixed(2)), x: i % 2 === 0 ? 18 : -20, y: i % 2 === 0 ? -6 : 6, zoom: 1.04, easing: 'smooth' },
-      { t: Number((dur * 0.94).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
-    ];
+    const followPhraseSec = zone.cta ? findPhraseTimeInWindow(words, 'follow', lead, start, end) : null;
+    const followCueLocal = followPhraseSec !== null ? Number((followPhraseSec - start).toFixed(2)) : null;
+
+    let cameraKeys = ep.zoomOutAtEnd
+      ? [
+          { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
+          { t: Number((dur * 0.52).toFixed(2)), x: i % 2 === 0 ? 18 : -20, y: i % 2 === 0 ? -6 : 6, zoom: 1.04, easing: 'smooth' },
+          { t: Number((dur * 0.94).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
+        ]
+      : [
+          { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
+          { t: Number((dur * 0.52).toFixed(2)), x: 0, y: 0, zoom: 1.018, easing: 'smooth' },
+          { t: Number((dur * 0.94).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
+        ];
 
     if (isLast && ep.zoomOutAtEnd && ep.zones.length > 1) {
       const zoneContentH = isPortrait ? 1850 : 560;
@@ -455,30 +546,24 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       name: zone.name || zone.heading,
       start,
       end,
-      transition: 'cut',
       boardZone: zonesXY[i],
-      connectorFromPrev: i > 0,
+      connectorFromPrev: Boolean(ep.zoomOutAtEnd && i > 0),
       camera: { keys: cameraKeys },
-      layers: buildZoneLayers({ zone, index: i, totalZones: ep.zones.length, shotDur: dur, plane, badgeFromLocal })
+      layers: buildZoneLayers({ zone, index: i, totalZones: ep.zones.length, shotDur: dur, plane, badgeFromLocal, followCueLocal })
     });
   }
 
-  let bgm = { path: BGM_PRESET_MAP.B1, gain: 0.50, ducking: true };
-  if (ep.bgm?.path) {
-    bgm = { path: ep.bgm.path, gain: ep.bgm.gain ?? 0.50, ducking: ep.bgm.ducking ?? true };
-  } else if (ep.bgm?.preset) {
-    if (ep.bgm.preset in BGM_PRESET_MAP) {
-      bgm = { path: BGM_PRESET_MAP[ep.bgm.preset], gain: ep.bgm.gain ?? 0.50, ducking: ep.bgm.ducking ?? true };
-    } else {
-      bgm = { procedural: ep.bgm.preset, gain: ep.bgm.gain ?? 0.50, ducking: ep.bgm.ducking ?? true };
+  let bgm;
+  if (ep.bgm?.preset !== 'none') {
+    const bgmPath = ep.bgm?.path || BGM_PRESET_MAP[ep.bgm?.preset || 'B1'];
+    if (bgmPath) {
+      bgm = { path: bgmPath, gain: ep.bgm?.gain ?? 0.38, ducking: ep.bgm?.ducking ?? true };
     }
   }
 
   return {
     version: 1,
-    mode: 'whiteboard',
     title: ep.title,
-    style: 'whiteboard',
     width,
     height,
     fps: ep.fps,
@@ -491,43 +576,302 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       script: extractEpisodeScript(ep),
       path: 'audio/narration.wav',
       wordsPath: 'audio/words.json',
-      provider: ep.voice.provider,
+      provider: 'vieneu',
       voiceId: ep.voice.voiceId,
-      ...(ep.voice.rate ? { rate: ep.voice.rate } : {}),
-      ...(ep.voice.pitch ? { pitch: ep.voice.pitch } : {}),
       ...(ep.voice.refAudio ? { refAudio: ep.voice.refAudio } : {}),
       ...(ep.voice.refText ? { refText: ep.voice.refText } : {}),
       lead,
       tail
     },
-    bgm,
-    captionConfig: {
-      mode: ep.captions.mode,
-      font: 'sansBold',
-      size: isPortrait ? 50 : 42
-    },
+    ...(bgm ? { bgm } : {}),
+    ...(ep.resources ? { resources: ep.resources } : {}),
     captions,
     sfx,
     shots
   };
 }
 
-export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, ratio = '16:9', voiceId = 'Hải Đăng' } = {}) {
+export const followCta = (title, subtext) => ({
+  title,
+  subtext,
+  buttonText: 'Follow kênh',
+  accent: 'red'
+});
+
+export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, ratio, voiceId = 'Hải Đăng' } = {}) {
+  const isSeries100 = SERIES_100_TEMPLATES.includes(template);
+  const resolvedRatio = ratio || '16:9';
+  const defaultBgmByTpl = {
+    daily: 'B1',
+    weekly: 'B7',
+    'trade-batch': 'B1',
+    'hot-news': 'B8',
+    topic: 'B5',
+    'weekly-100': 'B7'
+  };
+  const chosenBgm = bgmPreset || defaultBgmByTpl[template] || 'B1';
+  const base = {
+    version: 1,
+    title: template === 'weekly' || template === 'weekly-100'
+      ? `Tổng Kết Tuần Bot MT5 (${slug})`
+      : (isSeries100 ? `Hành Trình 100 Lệnh (${slug})` : `Nhật Ký Bot MT5 (${slug})`),
+    template,
+    ratio: resolvedRatio,
+    fps: 30,
+    zoomOutAtEnd: !isSeries100 && resolvedRatio !== '9:16',
+    hand: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
+    voice: { provider: 'vieneu', voiceId, lead: 0.15, tail: isSeries100 ? 1.15 : 3.15 },
+    bgm: { preset: chosenBgm, gain: isSeries100 ? 0.38 : 0.50, ducking: true }
+  };
+
+  if (template === 'trade-batch') {
+    return {
+      ...base,
+      zones: [
+        {
+          id: 'zone-1-hook',
+          kicker: 'HÀNH TRÌNH 100 LỆNH · CỤM MỚI',
+          heading: 'MỞ MÀN CỤM LỆNH THỰC CHIẾN',
+          accent: 'red',
+          image: '@assets/illustrations/trading/bot-mt5-desk.png',
+          narration: [
+            'Hành trình 100 lệnh kiểm chứng hệ thống Bot MT5... [ngắt 0.45s] Hôm nay cùng mổ xẻ xem đường giá đi thực tế ra sao.'
+          ],
+          card: { label: 'TIẾN ĐỘ 100 LỆNH', value: '002 / 100', subtext: 'Số dư cập nhật trực tiếp từ MT5' },
+          callout: { text: 'Mục tiêu không phải thắng mọi lệnh, mà kiểm tra kỷ luật qua đủ 100 lệnh.', kind: 'note', accent: 'green' }
+        },
+        {
+          id: 'zone-2-trade-1',
+          kicker: 'LỆNH #001 · CẮT LỖ KỶ LUẬT',
+          heading: 'LỆNH #001 · ĐÓNG GỌN TẠI SL',
+          accent: 'red',
+          image: '@assets/illustrations/trading/sl-scissors-cut.png',
+          narration: [
+            'Lệnh #1 giá đi ngược xu hướng, Bot chạm *cắt lỗ* cứng -1R, đóng gọn không gồng.'
+          ],
+          badge: { text: '-1.0R · CẮT LỖ', color: 'red', style: 'circle' },
+          callout: { text: 'Không dời SL hay gồng lỗ khi cấu trúc nến gãy sớm.', kind: 'alert', accent: 'red' },
+          sfx: { kind: 'sl-shield', matchPhrase: 'cắt lỗ', gain: 0.58 }
+        },
+        {
+          id: 'zone-3-trade-2',
+          kicker: 'LỆNH #002 · CHỐT LỜI ĐÚNG SÓNG',
+          heading: 'LỆNH #002 · BẮT TRỌN ĐÀ TĂNG',
+          accent: 'green',
+          image: '@assets/illustrations/trading/tp-breakout-chest.png',
+          narration: [
+            'Lệnh #2 sóng chạy rất mượt, chạm mục tiêu *chốt lời* +2,5R bù sạch nhịp thua trước.'
+          ],
+          badge: { text: '+2.5R · CHỐT LỜI', color: 'green', style: 'circle' },
+          callout: { text: 'Một lệnh R:R +2.5R đủ bù lệnh thua trước và kéo tài khoản đi lên.', kind: 'note', accent: 'green' },
+          sfx: { kind: 'tp-chime', matchPhrase: 'chốt lời', gain: 0.62 }
+        },
+        {
+          id: 'zone-4-summary',
+          kicker: 'CHỐT SỔ · ĐƯỜNG CONG VỐN',
+          heading: 'HIỆU SUẤT & BƯỚC TIẾP THEO',
+          accent: 'green',
+          image: '@assets/illustrations/trading/maxdd-risk-shield.png',
+          narration: [
+            'Tạm chốt 2 lệnh +1,5R... [ngắt 0.45s] Bấm follow kênh để theo dõi hành trình tới lệnh #100!'
+          ],
+          badge: { text: 'TIẾN ĐỘ +1.5R', color: 'green', style: 'underline' },
+          cta: followCta('Theo dõi hành trình tới lệnh #100', 'Cập nhật mỗi tuần · Minh bạch dữ liệu thật MT5')
+        }
+      ]
+    };
+  }
+
+  if (template === 'hot-news') {
+    return {
+      ...base,
+      zones: [
+        {
+          id: 'zone-1-shock',
+          kicker: 'GÓC NHÌN THỊ TRƯỜNG 24H',
+          heading: 'TIN NÓNG THỊ TRƯỜNG 24H QUA',
+          accent: 'red',
+          image: '@assets/illustrations/trading/wick-sweep-lens.png',
+          narration: [
+            'Thị trường vừa trải qua một nhịp biến động cực mạnh sau tin kinh tế vĩ mô mới công bố.'
+          ],
+          card: { label: 'BIẾN ĐỘNG MẠNH', value: 'QUÉT 2 ĐẦU', subtext: 'Spread giãn · Râu nến dài bất thường' },
+          callout: { text: 'Khi râu nến quét cả 2 chiều, kỷ luật đứng ngoài hay giữ size mới cứu được tài khoản.', kind: 'alert', accent: 'red' }
+        },
+        {
+          id: 'zone-2-crowd',
+          kicker: 'TÂM LÝ ĐÁM ĐÔNG',
+          heading: 'ĐÁM ĐÔNG FOMO & CÁI BẪY TÂM LÝ',
+          accent: 'red',
+          image: '@assets/illustrations/trading/sl-scissors-cut.png',
+          narration: [
+            'Đuổi theo cây nến tin tức lúc này rất dễ dính *cắt lỗ* liên tiếp hoặc trượt giá nặng ngoài dự kiến.'
+          ],
+          badge: { text: 'TRÁNH ĐUỔI TIN', color: 'red', style: 'circle' },
+          callout: { text: 'FOMO đuổi nến tin = Tự đưa stop loss vào vùng trượt giá.', kind: 'alert', accent: 'red' },
+          sfx: { kind: 'sl-alert', matchPhrase: 'cắt lỗ', gain: 0.52 }
+        },
+        {
+          id: 'zone-3-system',
+          kicker: 'CƠ CHẾ BẢO VỆ HỆ THỐNG',
+          heading: 'CÁCH HỆ THỐNG BÓT XỬ LÝ',
+          accent: 'green',
+          image: '@assets/illustrations/trading/maxdd-risk-shield.png',
+          narration: [
+            'Thay vì đoán đỉnh đáy theo tin, hệ thống giữ nguyên *phòng thủ* bằng bộ lọc spread và khối lượng cố định.'
+          ],
+          badge: { text: 'KHÓA RỦI RO 1%', color: 'green', style: 'circle' },
+          callout: { text: 'Kỷ luật lọc spread quan trọng hơn mọi dự đoán tin tức.', kind: 'note', accent: 'green' },
+          sfx: { kind: 'tp-bot', matchPhrase: 'phòng thủ', gain: 0.55 }
+        },
+        {
+          id: 'zone-4-takeaway',
+          kicker: 'CHUỖI KIỂM CHỨNG 100 LỆNH',
+          heading: 'BÀI HỌC CHO 100 LỆNH ĐẦU TIÊN',
+          accent: 'green',
+          image: '@assets/illustrations/trading/vps-single-chart.png',
+          narration: [
+            'Tin tức chỉ là phép thử áp lực, sống sót qua một trăm lệnh mới chứng minh hệ thống ổn định! [ngắt 0.45s] Bấm follow đón xem cụm lệnh tiếp theo.'
+          ],
+          badge: { text: 'GIỮ VỐN LÀ SỐ 1', color: 'green', style: 'underline' },
+          cta: followCta('Đón xem các lệnh đóng thật tiếp theo', 'Theo dõi hành trình kiểm chứng bot tới lệnh #100')
+        }
+      ]
+    };
+  }
+
+  if (template === 'topic') {
+    return {
+      ...base,
+      zones: [
+        {
+          id: 'zone-1-paradox',
+          kicker: 'TƯ DUY HỆ THỐNG ĐỊNH LƯỢNG',
+          heading: 'VÌ SAO THẮNG ÍT VẪN CÓ LÃI?',
+          accent: 'red',
+          image: '@assets/illustrations/trading/bot-mt5-desk.png',
+          narration: [
+            'Nhiều người mới nghĩ phải thắng 80% mới kiếm được tiền... [ngắt 0.45s] nhưng thực tế lại ngược lại.'
+          ],
+          card: { label: 'NGHỊCH LÝ XÁC SUẤT', value: 'WIN 45% · VẪN LÃI', subtext: 'Nhờ tỷ lệ lời lỗ R:R bất đối xứng' },
+          callout: { text: 'Thắng ít vẫn có lãi nếu mỗi lệnh thắng lớn hơn rõ rệt lệnh thua.', kind: 'note', accent: 'green' }
+        },
+        {
+          id: 'zone-2-math',
+          kicker: 'BÀI TOÁN XÁC SUẤT 10 LỆNH',
+          heading: 'BÀI TOÁN 10 LỆNH THỰC TẾ',
+          accent: 'red',
+          image: '@assets/illustrations/trading/sl-scissors-cut.png',
+          narration: [
+            'Nếu thua 6 lệnh mất 6R, nhưng 4 lệnh đúng xu hướng mỗi lệnh ăn 2,5R là *chốt lời* +4R.'
+          ],
+          badge: { text: 'KỲ VỌNG DƯƠNG', color: 'green', style: 'circle' },
+          callout: { text: 'Thua nhỏ -1R · Thắng +2.5R — sau 10 lệnh vẫn dương ròng +4R.', kind: 'note', accent: 'green' },
+          sfx: { kind: 'tp-chime', matchPhrase: 'chốt lời', gain: 0.58 }
+        },
+        {
+          id: 'zone-3-drawdown',
+          kicker: 'KỶ LUẬT TRONG CHUỖI THUA',
+          heading: 'VƯỢT QUA CHUỖI THUA LIÊN TIẾP',
+          accent: 'red',
+          image: '@assets/illustrations/trading/maxdd-risk-shield.png',
+          narration: [
+            'Điều khó nhất không phải công thức, mà là không tự tay sửa Bot khi gặp chuỗi thua ngẫu nhiên.'
+          ],
+          callout: { text: 'Sửa thông số giữa chừng = Phá hỏng mẫu thống kê 100 lệnh!', kind: 'alert', accent: 'red' },
+          notes: ['Tin vào phân bổ vốn đã kiểm thử']
+        },
+        {
+          id: 'zone-4-action',
+          kicker: 'CỘT MỐC KIỂM CHỨNG',
+          heading: 'MỤC TIÊU CHUỖI 100 LỆNH',
+          accent: 'green',
+          image: '@assets/illustrations/trading/vps-single-chart.png',
+          narration: [
+            'Đủ 100 lệnh đóng thật trên MT5, mọi con số sẽ tự trả lời! [ngắt 0.45s] Bấm follow để đi cùng mình tới lệnh cuối cùng.'
+          ],
+          badge: { text: 'ĐỦ 100 LỆNH MỚI CHẤM ĐIỂM', color: 'green', style: 'underline' },
+          cta: followCta('Theo dõi tới cột mốc lệnh #100', 'Phân tích số liệu MT5 trung thực từng chặng')
+        }
+      ]
+    };
+  }
+
+  if (template === 'weekly-100') {
+    return {
+      ...base,
+      zones: [
+        {
+          id: 'zone-1-week-overview',
+          kicker: 'BÁO CÁO CUỐI TUẦN · MT5',
+          heading: 'TỔNG KẾT TUẦN · HÀNH TRÌNH 100 LỆNH',
+          accent: 'green',
+          image: '@assets/illustrations/trading/bot-mt5-desk.png',
+          narration: [
+            'Cuối tuần nhìn lại bảng thống kê thật từ tài khoản MT5 sau thêm 1 tuần giao dịch thực chiến.'
+          ],
+          card: { label: 'TIẾN ĐỘ HIỆN TẠI', value: '015 / 100 LỆNH', subtext: 'Tổng kết trung thực mọi lệnh đã đóng' },
+          callout: { text: 'Cuối tuần không mở lệnh — Dành trọn thời gian đọc dữ liệu thật.', kind: 'note', accent: 'green' }
+        },
+        {
+          id: 'zone-2-best-win',
+          kicker: 'LỆNH TỐT NHẤT TUẦN',
+          heading: 'ĐIỂM SÁNG ĐÁNG NHỚ TRONG TUẦN',
+          accent: 'green',
+          image: '@assets/illustrations/trading/tp-breakout-chest.png',
+          narration: [
+            'Cú bắt sóng đẹp nhất tuần đạt mục tiêu *chốt lời* gọn gàng, bù trọn cho những nhịp nhiễu đầu tuần.'
+          ],
+          badge: { text: '+2.8R · CHỐT LỜI', color: 'green', style: 'circle' },
+          callout: { text: 'Một lệnh giữ đúng kỳ vọng bù lại toàn bộ chi phí cắt lỗ trong tuần.', kind: 'note', accent: 'green' },
+          sfx: { kind: 'tp-fanfare', matchPhrase: 'chốt lời', gain: 0.56 }
+        },
+        {
+          id: 'zone-3-friction',
+          kicker: 'CHI PHÍ & TRƯỢT GIÁ',
+          heading: 'LỆNH THUA & MA SÁT THỊ TRƯỜNG',
+          accent: 'red',
+          image: '@assets/illustrations/trading/wick-sweep-lens.png',
+          narration: [
+            'Những lệnh chạm *cắt lỗ* đều được ghi nhận đầy đủ cả phí và độ trượt giá để đánh giá sát nhất.'
+          ],
+          badge: { text: 'CHẤP NHẬN MA SÁT', color: 'red', style: 'circle' },
+          callout: { text: 'Không giấu lệnh lỗ · Cộng đủ spread, commission vào từng R.', kind: 'alert', accent: 'red' },
+          sfx: { kind: 'sl-shield', matchPhrase: 'cắt lỗ', gain: 0.54 }
+        },
+        {
+          id: 'zone-4-equity',
+          kicker: 'QUẢN TRỊ RỦI RO',
+          heading: 'ĐƯỜNG CONG VỐN & PHANH MAXDD',
+          accent: 'green',
+          image: '@assets/illustrations/trading/maxdd-risk-shield.png',
+          narration: [
+            'Nhìn vào đường cong vốn tích lũy, mức sụt giảm tối đa vẫn nằm gọn trong vùng kiểm soát an toàn.'
+          ],
+          card: { label: 'ĐỘ ỔN ĐỊNH HỆ THỐNG', value: 'MAXDD -2.1%', subtext: 'Đúng kỷ luật rủi ro 1% mỗi lệnh' },
+          notes: ['Giữ vốn mượt — tự tin đi hết 100 lệnh']
+        },
+        {
+          id: 'zone-5-close',
+          kicker: 'KẾT THÚC TUẦN GIAO DỊCH',
+          heading: 'CHỐT TUẦN · HẸN TUẦN SAU CHẠY TIẾP',
+          accent: 'green',
+          image: '@assets/illustrations/trading/vps-single-chart.png',
+          narration: [
+            'Đóng máy nghỉ cuối tuần và giữ nguyên kỷ luật trên một biểu đồ duy nhất! [ngắt 0.45s] Nhấn follow để xem tổng kết tuần tới.'
+          ],
+          badge: { text: 'HẸN LỆNH TIẾP THEO', color: 'green', style: 'underline' },
+          cta: followCta('Theo dõi tuần tiếp theo hướng tới #100', 'Cập nhật lịch sử lệnh thật vào mỗi cuối tuần')
+        }
+      ]
+    };
+  }
+
   const isWeekly = template === 'weekly';
-  const chosenBgm = bgmPreset || (isWeekly ? 'B7' : 'B1');
 
   if (isWeekly) {
     return {
-      version: 1,
-      title: `Tổng Kết Tuần Bot MT5 (${slug})`,
-      template: 'weekly',
-      ratio,
-      fps: 30,
-      zoomOutAtEnd: true,
-      hand: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
-      voice: { provider: 'vieneu', voiceId, lead: 0.15, tail: 3.15 },
-      bgm: { preset: chosenBgm, gain: 0.50, ducking: true },
-      captions: { mode: 'none' },
+      ...base,
       zones: [
         {
           id: 'zone-1-overview',
@@ -536,8 +880,8 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
           image: '@assets/illustrations/trading/bot-mt5-desk.png',
           imageSide: 'left',
           narration: [
-            'Tuần này bót em ti năm vận hành trọn vẹn năm phiên từ thứ hai đến thứ sáu.',
-            'Tổng cộng bốn lệnh hợp lệ theo đúng bộ lọc xu hướng và kỷ luật vốn một phần trăm.'
+            'Tuần này Bot MT5 vận hành trọn vẹn 5 phiên từ thứ hai đến thứ sáu.',
+            'Tổng cộng 4 lệnh hợp lệ theo đúng bộ lọc xu hướng và kỷ luật vốn 1%.'
           ],
           card: { label: 'THỐNG KÊ TUẦN', value: '4 LỆNH · +3.0R', subtext: '2 thắng · 1 hòa · 1 cắt lỗ' },
           notes: ['Rủi ro cố định 1% / lệnh']
@@ -550,7 +894,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
           imageSide: 'left',
           arrowToBadge: true,
           narration: [
-            'Thứ ba bót chạm *cắt lỗ* ở nhịp đảo chiều nhanh, dừng đúng âm một Rờ không do dự.'
+            'Thứ ba Bot chạm *cắt lỗ* ở nhịp đảo chiều nhanh, dừng đúng -1R không do dự.'
           ],
           subhead: 'Tuân thủ SL cứng theo ATR',
           badge: { text: '-1.0R · CẮT LỖ SẠCH', color: 'red', style: 'circle' },
@@ -564,7 +908,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
           image: '@assets/illustrations/trading/tp-breakout-chest.png',
           imageSide: 'right',
           narration: [
-            'Đến phiên thứ năm, giá bứt phá đúng cấu trúc giúp bót *chốt lời* dương bốn Rờ trọn vẹn.'
+            'Đến phiên thứ năm, giá bứt phá đúng cấu trúc giúp Bot *chốt lời* +4R trọn vẹn.'
           ],
           subhead: 'Gồng lãi đúng kế hoạch R:R',
           badge: { text: '+4.0R · CHỐT LỜI', color: 'green', style: 'circle' },
@@ -578,7 +922,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
           image: '@assets/illustrations/trading/wick-sweep-lens.png',
           imageSide: 'left',
           narration: [
-            'Có một lệnh bị quét sát mép chỉ *nửa píp* vì độ giãn spread đầu phiên.'
+            'Có một lệnh bị quét sát mép chỉ *0,5 pip* vì độ giãn spread đầu phiên.'
           ],
           subhead: 'Chấp nhận ma sát thực tế Live',
           badge: { text: 'SLIPPAGE 0.5 PIP', color: 'red', style: 'circle' },
@@ -594,7 +938,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
             'Khi có nhịp sụt giảm ngắn, *phanh vốn* tự hạ khối lượng để đường cong tài khoản luôn mượt.'
           ],
           card: { label: 'SỤT GIẢM TỐI ĐA', value: 'MAXDD -1.8%', subtext: 'Tự động thu nhỏ Lot khi rung lắc' },
-          notes: ['Giữ vốn sống sót -> Chờ sóng lớn']
+          notes: ['Giữ vốn sống sót — chờ sóng lớn']
         },
         {
           id: 'zone-6-discipline',
@@ -614,16 +958,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
   }
 
   return {
-    version: 1,
-    title: `Nhật Ký Bot MT5 (${slug})`,
-    template: 'daily',
-    ratio,
-    fps: 30,
-    zoomOutAtEnd: true,
-    hand: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
-    voice: { provider: 'vieneu', voiceId, lead: 0.15, tail: 3.15 },
-    bgm: { preset: chosenBgm, gain: 0.50, ducking: true },
-    captions: { mode: 'none' },
+    ...base,
     zones: [
       {
         id: 'zone-1-context',
@@ -632,7 +967,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
         image: '@assets/illustrations/trading/bot-mt5-desk.png',
         imageSide: 'left',
         narration: [
-          'Hôm nay bót em ti năm quét thị trường và chỉ vào đúng hai lệnh khi tín hiệu hội tụ đủ.'
+          'Hôm nay Bot MT5 quét thị trường và chỉ vào đúng 2 lệnh khi tín hiệu hội tụ đủ.'
         ],
         card: { label: 'KẾ HOẠCH PHIÊN', value: '2 LỆNH · RISK 1%', subtext: 'Không có tín hiệu đẹp thì đứng ngoài' },
         notes: ['Kiên nhẫn chờ điểm vào chất lượng']
@@ -645,7 +980,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
         imageSide: 'left',
         arrowToBadge: true,
         narration: [
-          'Lệnh đầu tiên giá đảo chiều, bót tự chạm *cắt lỗ* cứng âm một Rờ để bảo toàn tài khoản.'
+          'Lệnh đầu tiên giá đảo chiều, Bot tự chạm *cắt lỗ* cứng -1R để bảo toàn tài khoản.'
         ],
         subhead: 'Dừng lỗ tự động — Không dời SL',
         badge: { text: '-1.0R · CẮT LỖ', color: 'red', style: 'circle' },
@@ -659,7 +994,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
         image: '@assets/illustrations/trading/tp-breakout-chest.png',
         imageSide: 'right',
         narration: [
-          'Sang phiên Mỹ, lệnh thứ hai đi đúng xu hướng và *chốt lời* dương ba Rờ rất gọn gàng.'
+          'Sang phiên Mỹ, lệnh thứ hai đi đúng xu hướng và *chốt lời* +3R rất gọn gàng.'
         ],
         subhead: 'Tỷ lệ R:R 1:3 giữ nguyên kỷ luật',
         badge: { text: '+3.0R · CHỐT LỜI', color: 'green', style: 'circle' },
@@ -673,7 +1008,7 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
         image: '@assets/illustrations/trading/maxdd-risk-shield.png',
         imageSide: 'left',
         narration: [
-          'Kết ngày dương hai Rờ nhờ phân bổ vốn đều tay và tuyệt đối không can thiệp cảm tính!'
+          'Kết ngày +2R nhờ phân bổ vốn đều tay và tuyệt đối không can thiệp cảm tính!'
         ],
         subhead: { text: 'Phân bổ vốn chuẩn · Tâm lý vững', color: 'red' },
         badge: { text: 'KẾT NGÀY +2.0R', color: 'green', style: 'underline' },

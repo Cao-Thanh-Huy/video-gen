@@ -1,0 +1,10 @@
+{
+  "profile": "eco",
+  "maxCpuPercent": 25,
+  "maxRamMB": 1400,
+  "workers": 1,
+  "ttsThreads": 1,
+  "ffmpegThreads": 1,
+  "lowRam": true,
+  "priority": "idle"
+}
