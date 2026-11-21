@@ -17,6 +17,7 @@ import { drawBotMascotCard } from './bot-mascot.mjs';
 import { drawLiveCandlestick, drawLiveEquity, drawTradeGrid100, evaluateLiveTradeMetrics } from './live-charts.mjs';
 import { drawChapterBumper, drawKaraokeCaptions, drawPersistentHud } from './overlays.mjs';
 import { prepareSketchAsset } from './sketch-tracer.mjs';
+import { drawSceneTransitionOverlay } from './transitions.mjs';
 import {
   drawStyledCard,
   paintThemeBackground,
@@ -461,7 +462,19 @@ export async function createProjectPainter(project) {
             const p = typeof s.progress === 'number'
               ? s.progress
               : clamp((shotLocalTime - from) / dur, 0, 1);
-            drawLiveCandlestick(ctx, s, p, shotLocalTime, globalTime, theme, vfxEnabled);
+            const chartInfo = drawLiveCandlestick(ctx, s, p, shotLocalTime, globalTime, theme, vfxEnabled);
+            if (penSpans && chartInfo?.handSpan) {
+              const hs = chartInfo.handSpan;
+              penSpans.push({
+                tStart: hs.tStart,
+                tEnd: hs.tEnd,
+                startPt: toViewportPoint(hs.startLocal.localX, hs.startLocal.localY),
+                endPt: toViewportPoint(hs.endLocal.localX, hs.endLocal.localY),
+                curPt: toViewportPoint(hs.curLocal.localX, hs.curLocal.localY),
+                angle: 0.05,
+                lifted: false
+              });
+            }
           }
           break;
         }
@@ -1036,18 +1049,56 @@ export async function createProjectPainter(project) {
             pseudoRand
           });
 
+          const clickAt = typeof s.clickAt === 'number' ? s.clickAt : null;
+          const isClicked = clickAt !== null && shotLocalTime >= clickAt;
+          const sinceClick = isClicked ? shotLocalTime - clickAt : -1;
+          const activeBtnColor = isClicked ? (theme.green || '#15803D') : accent;
+
           const ageSinceShow = Math.max(0, shotLocalTime - from - 0.4);
-          const btnBeat = (s.pulseButton !== false && ageSinceShow > 0)
+          let btnBeat = (s.pulseButton !== false && ageSinceShow > 0 && !isClicked)
             ? 1 + 0.045 * Math.sin(ageSinceShow * 6.2)
             : 1;
+          if (isClicked && sinceClick < 0.35) {
+            // Hiệu ứng bấm lún xuống rồi nảy bung lên khi click!
+            btnBeat = sinceClick < 0.12
+              ? lerp(1, 0.90, sinceClick / 0.12)
+              : lerp(0.90, 1.0, applyEasing((sinceClick - 0.12) / 0.23, 'out-back'));
+          }
 
           const drawPillBtn = (pillX, pillY, pillW, pillH, iconR, fontSize) => {
-            ctx.save();
-            ctx.translate(pillX + pillW / 2, pillY + pillH / 2);
-            ctx.scale(btnBeat, btnBeat);
-            ctx.translate(-(pillX + pillW / 2), -(pillY + pillH / 2));
+            const btnCx = pillX + pillW / 2;
+            const btnCy = pillY + pillH / 2;
 
-            ctx.fillStyle = accent;
+            // Vòng sóng ripple & tia sáng vàng bung quanh nút đúng khoảnh khắc bấm Follow!
+            if (isClicked && sinceClick < 0.85) {
+              const rU = clamp(sinceClick / 0.65, 0, 1);
+              ctx.save();
+              ctx.strokeStyle = '#FACC15';
+              ctx.globalAlpha *= (1 - rU) * 0.85;
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.roundRect(pillX - rU * 18, pillY - rU * 12, pillW + rU * 36, pillH + rU * 24, (pillH + rU * 24) / 2);
+              ctx.stroke();
+
+              // 8 tia sáng vàng nhỏ bung ra
+              for (let ray = 0; ray < 8; ray++) {
+                const ang = (ray / 8) * Math.PI * 2;
+                const d1 = 16 + rU * 28;
+                const d2 = d1 + 10 * (1 - rU);
+                ctx.beginPath();
+                ctx.moveTo(btnCx + Math.cos(ang) * (pillW * 0.45 + d1 * 0.5), btnCy + Math.sin(ang) * (pillH * 0.5 + d1 * 0.4));
+                ctx.lineTo(btnCx + Math.cos(ang) * (pillW * 0.45 + d2 * 0.8), btnCy + Math.sin(ang) * (pillH * 0.5 + d2 * 0.7));
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            ctx.save();
+            ctx.translate(btnCx, btnCy);
+            ctx.scale(btnBeat, btnBeat);
+            ctx.translate(-btnCx, -btnCy);
+
+            ctx.fillStyle = activeBtnColor;
             ctx.beginPath();
             ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
             ctx.fill();
@@ -1059,23 +1110,64 @@ export async function createProjectPainter(project) {
             ctx.arc(iconCx, iconCy, iconR, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.strokeStyle = accent;
+            ctx.strokeStyle = activeBtnColor;
             ctx.lineWidth = isCompact ? 3.5 : 4.2;
             ctx.lineCap = 'round';
-            const cross = Math.round(iconR * 0.48);
-            ctx.beginPath();
-            ctx.moveTo(iconCx - cross, iconCy);
-            ctx.lineTo(iconCx + cross, iconCy);
-            ctx.moveTo(iconCx, iconCy - cross);
-            ctx.lineTo(iconCx, iconCy + cross);
-            ctx.stroke();
+            ctx.lineJoin = 'round';
+            if (isClicked) {
+              // Dấu tick xanh đã Follow!
+              const r = Math.round(iconR * 0.5);
+              ctx.beginPath();
+              ctx.moveTo(iconCx - r, iconCy + 1);
+              ctx.lineTo(iconCx - r * 0.2, iconCy + r * 0.85);
+              ctx.lineTo(iconCx + r * 1.05, iconCy - r * 0.75);
+              ctx.stroke();
+            } else {
+              const cross = Math.round(iconR * 0.48);
+              ctx.beginPath();
+              ctx.moveTo(iconCx - cross, iconCy);
+              ctx.lineTo(iconCx + cross, iconCy);
+              ctx.moveTo(iconCx, iconCy - cross);
+              ctx.lineTo(iconCx, iconCy + cross);
+              ctx.stroke();
+            }
 
             ctx.fillStyle = '#FFFFFF';
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
             ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
-            ctx.fillText(s.buttonText || 'Follow kênh', iconCx + iconR + 12, iconCy + 1);
+            ctx.fillText(isClicked ? 'Đã Follow!' : (s.buttonText || 'Follow kênh'), iconCx + iconR + 12, iconCy + 1);
             ctx.restore();
+
+            // Con trỏ chuột trượt từ góc dưới phải vào bấm nút Follow đúng lời đọc!
+            if (clickAt !== null && shotLocalTime >= clickAt - 0.55 && shotLocalTime <= clickAt + 0.95) {
+              const arriveU = applyEasing(clamp((shotLocalTime - (clickAt - 0.55)) / 0.52, 0, 1), 'out');
+              const leaveU = shotLocalTime > clickAt + 0.55 ? clamp((shotLocalTime - (clickAt + 0.55)) / 0.40, 0, 1) : 0;
+              const curX = lerp(pillX + pillW + 45, btnCx + 18, arriveU);
+              const curY = lerp(pillY + pillH + 34, btnCy + 6, arriveU);
+              const pressScale = (isClicked && sinceClick < 0.16) ? 0.86 : 1.0;
+
+              ctx.save();
+              ctx.globalAlpha *= (1 - leaveU) * clamp(arriveU * 2.5, 0, 1);
+              ctx.translate(curX, curY);
+              ctx.scale(pressScale, pressScale);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.strokeStyle = '#1E1C1A';
+              ctx.lineWidth = 2.6;
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, 26);
+              ctx.lineTo(7, 20);
+              ctx.lineTo(13, 30);
+              ctx.lineTo(18, 27);
+              ctx.lineTo(12, 17);
+              ctx.lineTo(21, 17);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
           };
 
           if (isCompact) {
@@ -1256,9 +1348,14 @@ export async function createProjectPainter(project) {
       drawMarkerHand(ctx, handPose.x, handPose.y, globalTime, handPose.alpha, project.handConfig, handAssets, handPose);
     }
 
-    // 4. Lớp phủ màn hình: HUD tiến độ, Thẻ chuyển chương & Phụ đề động Kinetic Karaoke
+    // 4. Hiệu ứng chuyển cảnh bảng trắng + HUD tiến độ + Số dư liên tục + Phụ đề Kinetic Karaoke
+    if (shot) {
+      drawSceneTransitionOverlay(ctx, plane, shot, shotIdx, Math.max(0, globalTime - shot.start), theme);
+    }
     drawPersistentHud(ctx, plane, project, shot, globalTime, theme);
-    drawChapterBumper(ctx, plane, shot, globalTime, theme);
+    if (!project.accountTimeline) {
+      drawChapterBumper(ctx, plane, shot, globalTime, theme);
+    }
     drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme);
 
     return canvas;

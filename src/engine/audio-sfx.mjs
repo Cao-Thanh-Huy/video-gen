@@ -9,7 +9,9 @@ const PROCEDURAL_DUR = Object.freeze({
   confetti: 0.55,
   heartbeat: 0.72,
   riser: 0.85,
-  page_turn: 0.26
+  page_turn: 0.26,
+  click: 0.08,
+  bell: 0.65
 });
 
 /**
@@ -117,6 +119,20 @@ export function synthesizeProceduralSfxWav(sfxEvents, durationSec, outWavPath) {
         hpPrev = lp1;
         const env = Math.sin(Math.pow(u, 0.7) * Math.PI);
         val = hp * env * 1.4;
+      } else if (sfx.kind === 'click') {
+        // Tiếng click chuột giòn khi bấm nút Follow
+        const freq = 1850 - 900 * u;
+        phase += (2 * Math.PI * freq) / rate;
+        const env = Math.exp(-u * 30);
+        val = (Math.sin(phase) * 0.7 + whiteNoise() * 0.3) * env * 0.9;
+      } else if (sfx.kind === 'bell') {
+        // Tiếng chuông thông báo trong trẻo sau khi bấm Follow
+        const env = Math.exp(-u * 4.8) * Math.min(1, u * 40);
+        val = (
+          Math.sin(2 * Math.PI * 1318.5 * t) * 0.48 +
+          Math.sin(2 * Math.PI * 2637.0 * t) * 0.28 +
+          Math.sin(2 * Math.PI * 3951.0 * t) * 0.14
+        ) * env * 0.9;
       }
 
       mixBuf[idx] += val * gain;

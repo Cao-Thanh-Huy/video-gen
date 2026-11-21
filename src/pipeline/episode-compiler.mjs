@@ -555,8 +555,14 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLoc
   if (zone.cta) {
     const ctaFrom = Number(
       Math.min(
-        shotDur - 0.95,
-        followCueLocal !== null ? Math.max(followCueLocal - 0.18, eqFrom + 0.8) : Math.max(eqFrom + eqDur * 0.65, shotDur - 3.4)
+        shotDur - 1.45,
+        followCueLocal !== null ? Math.max(followCueLocal - 0.95, eqFrom + 0.6) : Math.max(eqFrom + eqDur * 0.55, shotDur - 3.6)
+      ).toFixed(2)
+    );
+    const clickAt = Number(
+      Math.min(
+        shotDur - 0.55,
+        followCueLocal !== null ? Math.max(ctaFrom + 0.55, followCueLocal + 0.12) : Math.max(ctaFrom + 0.85, shotDur - 1.55)
       ).toFixed(2)
     );
     layers.push({
@@ -570,11 +576,14 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLoc
       w: colW,
       h: isPortrait ? 215 : 192,
       from: ctaFrom,
+      clickAt,
       enter: 'pop',
       enterDuration: 0.44,
       pulseButton: true
     });
     extraSfx.push({ timeOffset: ctaFrom, kind: 'pop', gain: 0.15 });
+    extraSfx.push({ timeOffset: clickAt, kind: 'click', gain: 0.24 });
+    extraSfx.push({ timeOffset: Number((clickAt + 0.08).toFixed(2)), kind: 'bell', gain: 0.18 });
   } else if (zone.card) {
     const cardFrom = Number((gridFrom + 0.5).toFixed(2));
     layers.push({
@@ -1396,6 +1405,46 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     });
   }
 
+  // Xây dựng dòng thời gian Số Dư Tài Khoản MT5 liên tục xuyên suốt các cảnh cho HUD góc trên phải
+  let accountTimeline;
+  const eqZone = enrichedZones.find(z => z.equityData && typeof z.equityData.initialBalance === 'number');
+  const firstTradeZone = enrichedZones.find(z => z.tradeData);
+  if (eqZone || firstTradeZone) {
+    const initBal = eqZone
+      ? Number(eqZone.equityData.initialBalance)
+      : Number(
+          typeof firstTradeZone.tradeData.balanceAfter === 'number'
+            ? (firstTradeZone.tradeData.balanceAfter - Number(firstTradeZone.tradeData.netProfit || 0)).toFixed(2)
+            : 1000
+        );
+    let runningBal = initBal;
+    const events = [];
+    for (let sIdx = 0; sIdx < shots.length; sIdx++) {
+      const sh = shots[sIdx];
+      const liveLayer = sh.layers.find(l => l.type === 'live_candlestick' && l.trade);
+      if (!liveLayer) continue;
+      const delta = Number(liveLayer.trade.netProfit || 0);
+      const hitTime = Number((sh.start + (liveLayer.from ?? 0) + (liveLayer.drawDuration ?? 3.4) * 0.96).toFixed(2));
+      const balanceBefore = Number(runningBal.toFixed(2));
+      const balanceAfter = Number(
+        typeof liveLayer.trade.balanceAfter === 'number'
+          ? liveLayer.trade.balanceAfter.toFixed(2)
+          : (runningBal + delta).toFixed(2)
+      );
+      events.push({
+        tradeNo: liveLayer.trade.tradeNo,
+        hitTime,
+        balanceBefore,
+        balanceAfter,
+        delta: Number(delta.toFixed(2))
+      });
+      runningBal = balanceAfter;
+    }
+    if (events.length > 0) {
+      accountTimeline = { initialBalance: initBal, events };
+    }
+  }
+
   let bgm;
   if (ep.bgm?.preset !== 'none') {
     const bgmPath = ep.bgm?.path || BGM_PRESET_MAP[ep.bgm?.preset || 'B1'];
@@ -1417,6 +1466,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     theme: ep.theme || 'whiteboard-pro',
     visualStyle: ep.visualStyle,
     hudLabel,
+    ...(accountTimeline ? { accountTimeline } : {}),
     handConfig: {
       style: ep.hand.style,
       scale: ep.hand.scale,

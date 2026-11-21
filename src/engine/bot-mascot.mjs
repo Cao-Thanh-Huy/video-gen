@@ -194,7 +194,7 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
     ctx.quadraticCurveTo(4, 3, 8, -1);
     ctx.stroke();
 
-    // Giọt mồ hôi rơi liên tục!
+    // Giọt mồ hôi rơi liên tục + biểu tượng tim đập đỏ nhỏ bên cạnh!
     const dropPhase = (globalTime * 2.2) % 1;
     const dropY = -28 + dropPhase * 28;
     const dropAlpha = 1 - Math.pow(dropPhase, 2);
@@ -209,6 +209,19 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
     ctx.quadraticCurveTo(20, dropY + 2, 26, dropY - 7);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
+
+    // Tim đỏ đập thình thịch góc trên trái đầu Bot
+    const hBeat = 1 + 0.22 * Math.pow(Math.max(0, Math.sin(globalTime * 8.5)), 2);
+    ctx.save();
+    ctx.translate(-34, -36);
+    ctx.scale(hBeat, hBeat);
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.bezierCurveTo(-8, -3, -8, -10, 0, -5);
+    ctx.bezierCurveTo(8, -10, 8, -3, 0, 4);
+    ctx.fill();
     ctx.restore();
   } else if (mood === 'shield') {
     // Mắt điềm tĩnh kiên định
@@ -266,20 +279,21 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
     ctx.lineTo(42, -2);
     ctx.stroke();
 
-    // Ngôi sao lấp lánh
-    const sp = 0.7 + 0.3 * Math.sin(globalTime * 10);
-    ctx.fillStyle = '#FACC15';
-    for (const [sx, sy] of [[-42, -24], [42, -24]]) {
+    // Ngôi sao & ký hiệu $ lấp lánh ăn mừng TP
+    const sp = 0.8 + 0.25 * Math.sin(globalTime * 10);
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = `700 18px "${FONT_CATALOG.sansBold.family}"`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const [sx, sy, sym] of [[-44, -22, '★'], [44, -22, '$']]) {
       ctx.save();
       ctx.translate(sx, sy);
       ctx.scale(sp, sp);
-      ctx.beginPath();
-      ctx.arc(0, 0, 5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillText(sym, 0, 0);
       ctx.restore();
     }
   } else if (mood === 'shield') {
-    // Giơ khiên bảo vệ vốn bên phải
+    // Giơ khiên bảo vệ vốn bên phải + tia lửa chặn đòn đỏ
     ctx.fillStyle = '#15803D';
     ctx.strokeStyle = ink;
     ctx.lineWidth = 2.8;
@@ -298,6 +312,30 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
     ctx.moveTo(26, 18);
     ctx.lineTo(30, 23);
     ctx.lineTo(37, 13);
+    ctx.stroke();
+    // Tia chắn bật ra
+    ctx.strokeStyle = '#EF4444';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(46, 10);
+    ctx.lineTo(54, 4);
+    ctx.moveTo(47, 18);
+    ctx.lineTo(56, 18);
+    ctx.stroke();
+  } else if (mood === 'curious') {
+    // Tay trái hạ gọn, tay phải cầm kính lúp soi biểu đồ
+    ctx.beginPath();
+    ctx.moveTo(-24, 24);
+    ctx.lineTo(-34, 38);
+    ctx.moveTo(24, 24);
+    ctx.lineTo(38, 14);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(44, 6, 10, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
   } else {
     // Hai tay gọn tự nhiên

@@ -426,7 +426,7 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     }
   }
 
-  // Mọc từng cây nến Nhật OHLC động
+  // Mọc từng cây nến Nhật OHLC động gọn gàng (không thêm chỉ báo phụ gây rối mắt)
   const slotW = plotW / Math.max(candles.length, 6);
   const candleW = clamp(slotW * 0.62, 12, 30);
   const getCx = (idx) => plotX + slotW * (idx + 0.5);
@@ -437,10 +437,13 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     if (cProg <= 0.001) break;
 
     const c = candles[i];
+    const isForming = cProg < 0.99 && p < 0.99;
+    const tickJitter = isForming ? Math.sin(globalTime * 22 + i * 3.1) * span * 0.006 : 0;
     const grow = applyEasing(cProg, 'out');
-    const curC = lerp(c.o, c.c, grow);
-    const curH = lerp(c.o, c.h, grow);
-    const curL = lerp(c.o, c.l, grow);
+    const curC = lerp(c.o, c.c, grow) + tickJitter;
+    const curH = Math.max(lerp(c.o, c.h, grow), curC);
+    const curL = Math.min(lerp(c.o, c.l, grow), curC);
+
     const cx = getCx(i);
     const yO = mapY(c.o);
     const yC = mapY(curC);
@@ -449,7 +452,7 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     const isBull = curC >= c.o;
 
     ctx.save();
-    if (theme?.isDark && cProg < 0.99) {
+    if (theme?.isDark && isForming) {
       ctx.shadowColor = isBull ? (theme.bull || '#22C55E') : (theme.bear || '#EF4444');
       ctx.shadowBlur = 14;
     }
@@ -574,19 +577,23 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     ctx.fill();
     ctx.stroke();
 
-    // Đặt nhãn + mũi tên vẽ tay chỉ từ nhãn tới điểm quét râu
-    const tagX = clamp(ex + 82, plotX + 126, plotX + plotW - 126);
-    const tagY = clamp(ey + (exc.preferBelow ? 36 : -34), plotY + 20, plotY + plotH - 14);
-    ctx.save();
-    ctx.strokeStyle = exc.color;
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(tagX - 38, tagY + (exc.preferBelow ? -11 : 11));
-    ctx.quadraticCurveTo(ex + 16, tagY, ex + 8, ey + (exc.preferBelow ? 10 : -10));
-    ctx.stroke();
-    ctx.restore();
-    drawMiniPill(ctx, tagX, tagY, exc.text, exc.color, theme, 13.5);
+    // Đặt nhãn + mũi tên vẽ tay chỉ từ nhãn tới điểm quét râu (hiện sau khi tay gần khoanh xong để không bị đầu bút che)
+    if (annoProg >= 0.72) {
+      const labelAlpha = applyEasing(clamp((annoProg - 0.72) / 0.28, 0, 1), 'out');
+      const tagX = clamp(ex + 82, plotX + 126, plotX + plotW - 126);
+      const tagY = clamp(ey + (exc.preferBelow ? 36 : -34), plotY + 20, plotY + plotH - 14);
+      ctx.save();
+      ctx.globalAlpha *= labelAlpha;
+      ctx.strokeStyle = exc.color;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tagX - 38, tagY + (exc.preferBelow ? -11 : 11));
+      ctx.quadraticCurveTo(ex + 16, tagY, ex + 8, ey + (exc.preferBelow ? 10 : -10));
+      ctx.stroke();
+      drawMiniPill(ctx, tagX, tagY, exc.text, exc.color, theme, 13.5);
+      ctx.restore();
+    }
   }
 
   // Mũi tên xu hướng vẽ tay dẫn mắt từ điểm đảo chiều tới đích TP/SL
@@ -659,6 +666,31 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
       drawConfettiBurst(ctx, xOut, yExit, sinceHit, Number(trade.tradeNo || 1));
     }
   }
+
+  // Trả về quỹ đạo ngòi bút khoanh vòng sự kiện trên biểu đồ để bàn tay H3 đưa vào khoanh thực tế!
+  if (exc) {
+    const drawDur = layer.drawDuration || 3.4;
+    const layerFrom = layer.from ?? 0;
+    const ex = getCx(exc.idx);
+    const ey = mapY(exc.price);
+    const tStart = layerFrom + ((exc.idx + 0.5) / candles.length) * drawDur;
+    const tEnd = layerFrom + ((exc.idx + 1.9) / candles.length) * drawDur;
+    const circlePt = (u) => {
+      const ang = -Math.PI * 0.6 + clamp(u, 0, 1) * Math.PI * 2.12;
+      return { localX: ex + Math.cos(ang) * 24, localY: ey + Math.sin(ang) * 20 };
+    };
+    const curU = clamp((localTime - tStart) / Math.max(0.05, tEnd - tStart), 0, 1);
+    return {
+      handSpan: {
+        tStart,
+        tEnd,
+        startLocal: circlePt(0),
+        endLocal: circlePt(1),
+        curLocal: circlePt(curU)
+      }
+    };
+  }
+  return null;
 }
 
 /**

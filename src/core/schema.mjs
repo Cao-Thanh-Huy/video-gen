@@ -93,6 +93,8 @@ const SFX_KINDS = new Set([
   'heartbeat',
   'riser',
   'page_turn',
+  'click',
+  'bell',
   ...Object.keys(TRADING_SFX_MAP)
 ]);
 
@@ -465,6 +467,7 @@ export function parseProjectManifest(raw) {
     ...(themeField !== undefined ? { theme: themeField } : {}),
     visualStyle,
     ...(typeof raw.hudLabel === 'string' && raw.hudLabel.trim() ? { hudLabel: raw.hudLabel.trim() } : {}),
+    ...(isPlainObject(raw.accountTimeline) ? { accountTimeline: raw.accountTimeline } : {}),
     voice: {
       ...(voiceRaw.script ? { script: String(voiceRaw.script) } : {}),
       path: optStr(voiceRaw.path, 'audio/narration.wav'),

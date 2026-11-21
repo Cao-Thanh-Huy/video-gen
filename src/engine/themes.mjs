@@ -226,6 +226,35 @@ export function paintThemeBackground(ctx, plane, theme, paperTex = null, overrid
     }
     ctx.restore();
   }
+
+  // Họa tiết nét bút chì trang trí siêu nhẹ ở 4 góc bảng trắng để có chiều sâu thủ công (không rối mắt)
+  if (!th.isDark && th.id === 'whiteboard-pro') {
+    ctx.save();
+    ctx.strokeStyle = th.ink;
+    ctx.globalAlpha = 0.055;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    // Góc dưới trái: phác thảo 3 cây nến mini
+    const bx = 26;
+    const by = h - 42;
+    for (const [ox, bh] of [[0, 18], [14, 28], [28, 22]]) {
+      ctx.beginPath();
+      ctx.moveTo(bx + ox + 4, by - bh - 6);
+      ctx.lineTo(bx + ox + 4, by + 6);
+      ctx.stroke();
+      ctx.strokeRect(bx + ox, by - bh, 8, bh);
+    }
+    // Góc trên phải: phác thảo mũi tên tăng nhỏ
+    const tx = w - 72;
+    const ty = 64;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty + 16);
+    ctx.lineTo(tx + 14, ty + 6);
+    ctx.lineTo(tx + 24, ty + 12);
+    ctx.lineTo(tx + 42, ty - 6);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 /**

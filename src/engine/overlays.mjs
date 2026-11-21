@@ -1,8 +1,11 @@
 import { FONT_CATALOG } from '../core/config.mjs';
-import { clamp } from './motion-fx.mjs';
+import { applyEasing, clamp, lerp } from './motion-fx.mjs';
 
 /**
- * Lớp phủ HUD tinh tế (thanh tiến độ trên cùng + huy hiệu hành trình góc trên trái)
+ * Lớp phủ HUD tinh tế:
+ * - Thanh tiến độ siêu mảnh mép trên
+ * - Pill tiến độ hành trình góc trên trái
+ * - Pill Số Dư Tài Khoản MT5 chạy liên tục xuyên suốt 5 cảnh góc trên phải (nhảy xanh/đỏ ngay lúc chốt từng lệnh!)
  */
 export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) {
   const hudCfg = project.visualStyle?.hud;
@@ -19,20 +22,21 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
   ctx.fillStyle = theme?.sky || '#0284C7';
   ctx.fillRect(0, 0, plane.width * progress, 4.5);
 
+  const py = 14;
+  const fontSize = plane.isPortrait ? 18 : 13;
+  const pillH = plane.isPortrait ? 38 : 28;
+
   // Pill tiến độ nhỏ gọn góc trên trái
   const label = typeof hudCfg === 'string'
     ? hudCfg
     : (project.hudLabel || project.title || 'MT5 STUDIO');
   if (label) {
     const px = 24;
-    const py = 14;
-    const fontSize = plane.isPortrait ? 18 : 13;
     ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
     const tw = Math.min(plane.width * 0.42, ctx.measureText(label).width);
     const pillW = tw + 42;
-    const pillH = plane.isPortrait ? 38 : 28;
 
-    ctx.fillStyle = theme?.isDark ? 'rgba(15, 23, 42, 0.84)' : 'rgba(255, 255, 255, 0.88)';
+    ctx.fillStyle = theme?.isDark ? 'rgba(15, 23, 42, 0.84)' : 'rgba(255, 255, 255, 0.90)';
     ctx.strokeStyle = theme?.isDark ? 'rgba(148, 163, 184, 0.28)' : 'rgba(30, 28, 26, 0.14)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -40,7 +44,6 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.fill();
     ctx.stroke();
 
-    // Chấm live nhấp nháy nhẹ
     const pulse = 0.55 + 0.45 * Math.sin(globalTime * 4.8);
     ctx.save();
     ctx.globalAlpha *= pulse;
@@ -54,6 +57,74 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, px + 28, py + pillH / 2 + 0.5, tw + 4);
+  }
+
+  // Pill Số Dư Tài Khoản MT5 liên tục góc trên phải (cập nhật ngay khi từng lệnh chạm TP/SL!)
+  const acct = project.accountTimeline;
+  if (acct && typeof acct.initialBalance === 'number') {
+    let curBal = acct.initialBalance;
+    let activeDelta = null;
+    let deltaElapsed = 999;
+
+    for (const ev of acct.events || []) {
+      if (globalTime >= ev.hitTime) {
+        const dt = globalTime - ev.hitTime;
+        const u = applyEasing(clamp(dt / 0.65, 0, 1), 'out');
+        curBal = lerp(ev.balanceBefore, ev.balanceAfter, u);
+        if (dt < 2.6) {
+          activeDelta = ev.delta;
+          deltaElapsed = dt;
+        }
+      }
+    }
+
+    const netSinceStart = curBal - acct.initialBalance;
+    const balColor = Math.abs(netSinceStart) < 0.01
+      ? (theme?.ink || '#1E1C1A')
+      : (netSinceStart > 0 ? (theme?.green || '#15803D') : (theme?.red || '#DC2626'));
+    const balText = `SỐ DƯ MT5: $${curBal.toFixed(2)}`;
+
+    ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
+    const bw = ctx.measureText(balText).width + 32;
+    const bx = plane.width - bw - 24;
+
+    ctx.fillStyle = theme?.isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.strokeStyle = Math.abs(netSinceStart) < 0.01
+      ? (theme?.isDark ? 'rgba(148, 163, 184, 0.28)' : 'rgba(30, 28, 26, 0.16)')
+      : balColor;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(bx, py, bw, pillH, pillH / 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = balColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(balText, bx + bw / 2, py + pillH / 2 + 0.5);
+
+    // Pop-up biến động (+$14.86 / -$6.30) bay nổi ngay bên dưới pill khi lệnh vừa chốt!
+    if (activeDelta !== null && deltaElapsed < 2.6) {
+      const popIn = applyEasing(clamp(deltaElapsed / 0.25, 0, 1), 'out-back');
+      const fade = deltaElapsed > 2.0 ? clamp((2.6 - deltaElapsed) / 0.6, 0, 1) : 1;
+      const dCol = activeDelta >= 0 ? (theme?.green || '#15803D') : (theme?.red || '#DC2626');
+      const dTxt = `${activeDelta >= 0 ? '+' : '-'}$${Math.abs(activeDelta).toFixed(2)}`;
+
+      ctx.save();
+      ctx.globalAlpha *= fade;
+      ctx.translate(bx + bw / 2, py + pillH + 16 - (1 - popIn) * 8);
+      ctx.scale(popIn, popIn);
+      ctx.fillStyle = dCol;
+      ctx.beginPath();
+      ctx.roundRect(-44, -12, 88, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 13px "${FONT_CATALOG.sansBold.family}"`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dTxt, 0, 0.5);
+      ctx.restore();
+    }
   }
 
   ctx.restore();
