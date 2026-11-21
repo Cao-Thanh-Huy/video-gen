@@ -4,11 +4,34 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { ASSETS_DIR, FONT_CATALOG, resolveFontFile } from '../core/config.mjs';
 import { resolveAssetPath } from '../core/schema.mjs';
 import { wrapVietnameseLines } from './captions.mjs';
+import {
+  applyEasing,
+  boilSeed,
+  clamp,
+  computeEntranceTransform,
+  computeIdleTransform,
+  lerp,
+  pseudoRand
+} from './motion-fx.mjs';
+import { drawBotMascotCard } from './bot-mascot.mjs';
+import { drawLiveCandlestick, drawLiveEquity, drawTradeGrid100, evaluateLiveTradeMetrics } from './live-charts.mjs';
+import { drawChapterBumper, drawKaraokeCaptions, drawPersistentHud } from './overlays.mjs';
 import { prepareSketchAsset } from './sketch-tracer.mjs';
+import {
+  drawStyledCard,
+  paintThemeBackground,
+  resolveSemanticAccent,
+  resolveThemePreset
+} from './themes.mjs';
+import {
+  computeScreenShake,
+  drawHighlighter,
+  drawMysteryTradeCards,
+  drawRMeter,
+  drawRollingCounter,
+  drawStampVerdict
+} from './vfx.mjs';
 import { createSketchRuntime, drawMarkerHand, loadHandAssets } from './whiteboard-hand.mjs';
-
-const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-const lerp = (a, b, u) => a + (b - a) * u;
 
 let fontsRegistered = false;
 export function ensureFontsRegistered() {
@@ -18,26 +41,6 @@ export function ensureFontsRegistered() {
     GlobalFonts.registerFromPath(fontPath, family);
   }
   fontsRegistered = true;
-}
-
-function applyEasing(u, mode = 'smooth') {
-  const x = clamp(u, 0, 1);
-  switch (mode) {
-    case 'linear':
-      return x;
-    case 'out':
-      return 1 - Math.pow(1 - x, 3);
-    case 'in':
-      return x * x * x;
-    case 'bounce': {
-      const c1 = 1.70158;
-      const c3 = c1 + 1;
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-    }
-    case 'smooth':
-    default:
-      return x * x * (3 - 2 * x);
-  }
 }
 
 const NUMERIC_PROPS = ['x', 'y', 'w', 'h', 'scale', 'alpha', 'progress'];
@@ -84,21 +87,24 @@ function samplePathPoint(points, progress = 1) {
   const segLens = points.slice(1).map((pt, i) => Math.hypot(pt[0] - points[i][0], pt[1] - points[i][1]));
   const totalLen = segLens.reduce((a, b) => a + b, 0);
   const clamped = clamp(progress, 0, 1);
-  if (clamped <= 0) return { localX: points[0][0], localY: points[0][1] };
-  if (clamped >= 1) return { localX: points.at(-1)[0], localY: points.at(-1)[1] };
+  if (clamped <= 0) return { localX: points[0][0], localY: points[0][1], angle: 0 };
+  if (clamped >= 1) return { localX: points.at(-1)[0], localY: points.at(-1)[1], angle: 0 };
   let remaining = totalLen * clamped;
   for (let i = 0; i < segLens.length; i++) {
     const seg = Math.max(0.001, segLens[i]);
     if (remaining <= seg || i === segLens.length - 1) {
       const frac = Math.min(1, remaining / seg);
+      const dx = points[i + 1][0] - points[i][0];
+      const dy = points[i + 1][1] - points[i][1];
       return {
         localX: lerp(points[i][0], points[i + 1][0], frac),
-        localY: lerp(points[i][1], points[i + 1][1], frac)
+        localY: lerp(points[i][1], points[i + 1][1], frac),
+        angle: clamp(Math.atan2(dy, dx) * 0.1, -0.12, 0.12)
       };
     }
     remaining -= seg;
   }
-  return { localX: points.at(-1)[0], localY: points.at(-1)[1] };
+  return { localX: points.at(-1)[0], localY: points.at(-1)[1], angle: 0 };
 }
 
 function drawProgressivePath(ctx, points, lineWidth, color, progress = 1) {
@@ -148,7 +154,6 @@ function drawZoneConnector(ctx, fromZone, toZone, color, progress = 1, plane = n
   const cx2 = toZone.x + halfW;
   const cy2 = toZone.y + halfH;
 
-  // Đặt đầu & cuối mũi tên nằm gọn trong hành lang ngoài mép khung plane để không bị thò mẩu đỏ khi đứng yên tại zone
   const edgeOffset = Math.min(
     dist * 0.48,
     1 / Math.max(Math.abs(ux) / edgeX, Math.abs(uy) / edgeY)
@@ -195,45 +200,6 @@ function drawZoneConnector(ctx, fromZone, toZone, color, progress = 1, plane = n
   };
 }
 
-function drawAccentCard(ctx, x, y, w, h, {
-  radius = 20,
-  fill = '#FFFFFF',
-  border = '#DC2626',
-  strip = null,
-  stripW = 10,
-  lineWidth = 4,
-  shadowBlur = 14,
-  shadowAlpha = 0.12
-} = {}) {
-  ctx.save();
-  ctx.fillStyle = fill;
-  ctx.strokeStyle = border;
-  ctx.lineWidth = lineWidth;
-  ctx.shadowColor = `rgba(0,0,0,${shadowAlpha})`;
-  ctx.shadowBlur = shadowBlur;
-  ctx.shadowOffsetY = 5;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-
-  if (strip) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, radius);
-    ctx.clip();
-    ctx.fillStyle = strip;
-    ctx.fillRect(x, y, stripW, h);
-    ctx.restore();
-  }
-
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
-  ctx.stroke();
-  ctx.restore();
-}
-
 /**
  * Tách nét & lưu cache trước toàn bộ sketch_image trên luồng chính để các worker song song dùng lại tức thì
  */
@@ -266,10 +232,13 @@ export async function prepareProjectSketches(project) {
 export async function createProjectPainter(project) {
   ensureFontsRegistered();
 
+  const theme = resolveThemePreset(project.theme);
+  const vfxEnabled = project.visualStyle?.vfx !== false;
+  const wobbleEnabled = project.visualStyle?.wobble !== false && theme.roughBorder !== false;
+
   const canvas = createCanvas(project.width, project.height);
   const ctx = canvas.getContext('2d');
 
-  // Nạp sẵn tất cả ảnh vào bộ nhớ RAM một lần duy nhất
   const imageCache = new Map();
   const sketchAssetCache = new Map();
   const sketchRuntimeMap = new WeakMap();
@@ -277,7 +246,7 @@ export async function createProjectPainter(project) {
   const handAssets = await loadHandAssets();
   const paperTexPath = path.join(ASSETS_DIR, 'textures', 'paper.png');
   let paperTex = null;
-  if (project.theme.paperTexture && fs.existsSync(paperTexPath)) {
+  if (theme.paperTexture && !theme.isDark && fs.existsSync(paperTexPath)) {
     paperTex = await loadImage(paperTexPath);
   }
 
@@ -343,11 +312,19 @@ export async function createProjectPainter(project) {
           return {
             x: lerp(spans[activeIdx - 1].curPt.x, cur.curPt.x, u),
             y: lerp(spans[activeIdx - 1].curPt.y, cur.curPt.y, u),
-            alpha: 1
+            alpha: 1,
+            angle: cur.angle || 0,
+            lifted: true
           };
         }
       }
-      return { x: cur.curPt.x, y: cur.curPt.y, alpha: 1 };
+      return {
+        x: cur.curPt.x,
+        y: cur.curPt.y,
+        alpha: 1,
+        angle: cur.angle || 0,
+        lifted: Boolean(cur.lifted)
+      };
     }
 
     const enterTo = (sp, u) => {
@@ -356,14 +333,18 @@ export async function createProjectPainter(project) {
       return {
         x: lerp(sx, sp.startPt.x, u),
         y: lerp(sy, sp.startPt.y, u),
-        alpha: parkOffscreen ? clamp(u * 1.35, 0, 1) : u
+        alpha: parkOffscreen ? clamp(u * 1.35, 0, 1) : u,
+        angle: 0,
+        lifted: true
       };
     };
 
     const exitFrom = (sp, u) => ({
       x: lerp(sp.endPt.x, parkOffscreen ? sp.endPt.x + 105 : sp.endPt.x, u),
       y: lerp(sp.endPt.y, parkOffscreen ? plane.height + 115 : sp.endPt.y, u),
-      alpha: 1 - u
+      alpha: 1 - u,
+      angle: 0,
+      lifted: true
     });
 
     const first = spans[0];
@@ -393,11 +374,13 @@ export async function createProjectPainter(project) {
     if (gap <= maxBridgeGap) {
       const u = applyEasing((localTime - prev.tEnd) / Math.max(0.001, gap), 'smooth');
       const dist = Math.hypot(next.startPt.x - prev.endPt.x, next.startPt.y - prev.endPt.y);
-      const lift = Math.min(22, dist * 0.045) * Math.sin(u * Math.PI);
+      const lift = Math.min(26, dist * 0.05) * Math.sin(u * Math.PI);
       return {
         x: lerp(prev.endPt.x, next.startPt.x, u),
         y: lerp(prev.endPt.y, next.startPt.y, u) - lift,
-        alpha: 1
+        alpha: 1,
+        angle: 0,
+        lifted: true
       };
     }
 
@@ -420,7 +403,10 @@ export async function createProjectPainter(project) {
   }
 
   function renderLayerList(layers, shotLocalTime, globalTime, penSpans = null) {
-    for (const rawLayer of layers || []) {
+    const curBoil = boilSeed(globalTime, wobbleEnabled, 6);
+
+    for (let layerIdx = 0; layerIdx < (layers || []).length; layerIdx++) {
+      const rawLayer = layers[layerIdx];
       const from = rawLayer.from ?? 0;
       const to = rawLayer.to ?? Infinity;
       const isHandLayer =
@@ -432,15 +418,252 @@ export async function createProjectPainter(project) {
       if (!isVisibleAtTime && !(penSpans && isHandLayer)) continue;
 
       const s = evaluateLayerAtTime(rawLayer, shotLocalTime);
-      const shouldPaint = isVisibleAtTime && (s.alpha ?? 1) > 0.001;
+      const enterTf = computeEntranceTransform(rawLayer, shotLocalTime);
+      const idleTf = computeIdleTransform(rawLayer, shotLocalTime, globalTime);
+      const effAlpha = (s.alpha ?? 1) * enterTf.alpha;
+      const shouldPaint = isVisibleAtTime && effAlpha > 0.001;
       if (!shouldPaint && !(penSpans && isHandLayer)) continue;
 
       ctx.save();
-      ctx.globalAlpha *= s.alpha ?? 1;
-      ctx.translate(s.x || 0, s.y || 0);
-      if ((s.scale ?? 1) !== 1) ctx.scale(s.scale, s.scale);
+      ctx.globalAlpha *= effAlpha;
+      const effScale = (s.scale ?? 1) * enterTf.scale * idleTf.scale;
+      const baseX = (s.x || 0) + enterTf.dx + idleTf.dx;
+      const baseY = (s.y || 0) + enterTf.dy + idleTf.dy;
+
+      // Scale quanh tâm hộp nếu có w & h và dùng entrance/idle scale để hiệu ứng pop/pulse cân đối
+      if (effScale !== 1 && s.w && s.h && (enterTf.scale !== 1 || idleTf.scale !== 1)) {
+        const cx = baseX + s.w / 2;
+        const cy = baseY + s.h / 2;
+        ctx.translate(cx, cy);
+        if (idleTf.rot) ctx.rotate(idleTf.rot);
+        ctx.scale(effScale, effScale);
+        ctx.translate(-s.w / 2, -s.h / 2);
+      } else {
+        ctx.translate(baseX, baseY);
+        if (idleTf.rot) ctx.rotate(idleTf.rot);
+        if (effScale !== 1) ctx.scale(effScale, effScale);
+      }
 
       switch (s.type) {
+        case 'highlighter': {
+          if (shouldPaint) {
+            const dur = s.drawDuration || 0.48;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - from) / dur, 0, 1);
+            drawHighlighter(ctx, 0, 0, s.w || 260, s.h || 42, p, s.color || theme.highlight, s.skew ?? -0.06);
+          }
+          break;
+        }
+        case 'live_candlestick': {
+          if (shouldPaint) {
+            const dur = s.drawDuration || 3.4;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - from) / dur, 0, 1);
+            drawLiveCandlestick(ctx, s, p, shotLocalTime, globalTime, theme, vfxEnabled);
+          }
+          break;
+        }
+        case 'live_equity': {
+          if (shouldPaint) {
+            const dur = s.drawDuration || 3.0;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - from) / dur, 0, 1);
+            drawLiveEquity(ctx, s, p, globalTime, theme);
+          }
+          break;
+        }
+        case 'trade_grid_100': {
+          if (shouldPaint) {
+            drawTradeGrid100(ctx, s, shotLocalTime, globalTime, theme);
+          }
+          break;
+        }
+        case 'stamp_verdict': {
+          if (shouldPaint) {
+            const dur = s.stampDuration || 0.52;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - from) / dur, 0, 1);
+            const w = s.w || 276;
+            const h = s.h || 88;
+            drawStampVerdict(ctx, w / 2, h / 2, {
+              text: s.text || 'TP HIT',
+              subtext: s.subtext || '',
+              color: s.color || theme.green,
+              progress: p,
+              theme,
+              width: w,
+              height: h
+            });
+          }
+          break;
+        }
+        case 'bot_mascot': {
+          if (shouldPaint) {
+            const dur = s.syncDuration || s.drawDuration || 3.4;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - (s.syncFrom ?? from)) / dur, 0, 1);
+            drawBotMascotCard(ctx, s, p, shotLocalTime, globalTime, theme);
+          }
+          break;
+        }
+        case 'r_meter': {
+          if (shouldPaint) {
+            const dur = s.syncDuration || 3.4;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - (s.syncFrom ?? from)) / dur, 0, 1);
+            const live = s.trade ? evaluateLiveTradeMetrics(s.trade, p) : { liveR: s.liveR ?? 0 };
+            drawRMeter(ctx, s.w || 414, s.h || 68, {
+              liveR: live.liveR,
+              minR: s.minR ?? -1.1,
+              maxR: s.maxR ?? Math.max(2.0, Math.abs(Number(s.trade?.rMultiple || 2.5)) + 0.2),
+              globalTime,
+              theme,
+              boil: curBoil + layerIdx * 5
+            });
+          }
+          break;
+        }
+        case 'mystery_hook': {
+          if (shouldPaint) {
+            drawMysteryTradeCards(ctx, s, shotLocalTime, globalTime, theme);
+          }
+          break;
+        }
+        case 'rolling_counter': {
+          if (shouldPaint) {
+            const dur = s.countDuration || 2.8;
+            const p = typeof s.progress === 'number'
+              ? s.progress
+              : clamp((shotLocalTime - (s.syncFrom ?? from)) / dur, 0, 1);
+            const liveMetrics = s.trade ? evaluateLiveTradeMetrics(s.trade, p) : null;
+            drawRollingCounter(ctx, s.w || 380, s.h || 148, {
+              label: s.label,
+              startValue: s.startValue ?? 0,
+              endValue: s.endValue ?? 0,
+              liveValue: liveMetrics ? liveMetrics.liveNet : null,
+              liveSub: liveMetrics ? liveMetrics.liveR : null,
+              livePrice: liveMetrics ? liveMetrics.curPrice : null,
+              priceDigits: s.trade?.digits ?? 2,
+              prefix: s.prefix ?? '$',
+              suffix: s.suffix ?? '',
+              decimals: s.decimals ?? 2,
+              showSign: s.showSign ?? true,
+              subStart: s.subStart,
+              subEnd: s.subEnd,
+              subSuffix: s.subSuffix ?? 'R',
+              subNote: s.subNote || '',
+              accent: s.accentColor,
+              progress: p,
+              theme,
+              boil: curBoil + layerIdx * 7
+            });
+          }
+          break;
+        }
+        case 'compare_panel': {
+          if (shouldPaint) {
+            const w = s.w || 540;
+            const h = s.h || 440;
+            const accent = resolveSemanticAccent(s.accentColor || (s.tone === 'bad' ? 'red' : 'green'), theme);
+            const fill = s.tone === 'bad'
+              ? (theme.isDark ? 'rgba(127, 29, 29, 0.28)' : '#FFF5F5')
+              : (theme.isDark ? 'rgba(20, 83, 45, 0.28)' : '#F0FDF4');
+            drawStyledCard(ctx, 0, 0, w, h, theme, {
+              radius: 20,
+              fill,
+              border: accent,
+              strip: accent,
+              stripW: 11,
+              lineWidth: 3.5,
+              boil: curBoil + layerIdx * 11,
+              pseudoRand
+            });
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = accent;
+            ctx.font = `700 26px "${FONT_CATALOG.sansBold.family}"`;
+            ctx.fillText(s.title || '', 30, 26);
+
+            const items = Array.isArray(s.items) ? s.items : [];
+            const stepDelay = s.itemStagger || 0.42;
+            const itemGap = Math.min(72, Math.floor((h - 94) / Math.max(1, items.length)));
+            items.forEach((txt, idx) => {
+              const iStart = from + 0.35 + idx * stepDelay;
+              const iu = clamp((shotLocalTime - iStart) / 0.36, 0, 1);
+              if (iu <= 0.01) return;
+              const easeU = applyEasing(iu, 'out');
+              const iy = 78 + idx * itemGap;
+              ctx.save();
+              ctx.globalAlpha *= easeU;
+              if (s.highlightIndex === idx) {
+                drawHighlighter(ctx, 26, iy - 4, w - 58, 34, clamp((shotLocalTime - iStart - 0.25) / 0.45, 0, 1), theme.highlight);
+              }
+              ctx.fillStyle = theme.ink;
+              ctx.font = `600 21px "${FONT_CATALOG.hand.family}"`;
+              const prefix = s.tone === 'bad' ? '✕  ' : '✓  ';
+              const lines = wrapVietnameseLines(ctx, `${prefix}${txt}`, w - 56);
+              lines.slice(0, 2).forEach((ln, li) => {
+                ctx.fillText(ln, 30, iy + li * 28);
+              });
+              ctx.restore();
+            });
+          }
+          break;
+        }
+        case 'step_card': {
+          if (shouldPaint) {
+            const w = s.w || 356;
+            const h = s.h || 340;
+            const accent = resolveSemanticAccent(s.accentColor || 'sky', theme);
+            drawStyledCard(ctx, 0, 0, w, h, theme, {
+              radius: 20,
+              border: accent,
+              strip: accent,
+              stripW: 10,
+              lineWidth: 3.5,
+              boil: curBoil + layerIdx * 9,
+              pseudoRand
+            });
+
+            // Huy hiệu số thứ tự 01 / 02 / 03
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.roundRect(28, 26, 60, 42, 12);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `700 22px "${FONT_CATALOG.sansBold.family}"`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(s.stepNumber || '01'), 58, 48);
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = theme.ink;
+            ctx.font = `700 24px "${FONT_CATALOG.sansBold.family}"`;
+            const tLines = wrapVietnameseLines(ctx, s.title || '', w - 54);
+            tLines.slice(0, 2).forEach((ln, li) => {
+              ctx.fillText(ln, 28, 86 + li * 31);
+            });
+
+            if (s.body) {
+              ctx.fillStyle = theme.muted;
+              ctx.font = `600 20px "${FONT_CATALOG.hand.family}"`;
+              const bLines = wrapVietnameseLines(ctx, s.body, w - 54);
+              const bStartY = 86 + Math.min(2, tLines.length) * 32 + 12;
+              bLines.slice(0, 4).forEach((ln, li) => {
+                ctx.fillText(ln, 28, bStartY + li * 28);
+              });
+            }
+          }
+          break;
+        }
         case 'sketch_image': {
           const full = resolveAssetPath(project.baseDir, s.path);
           const baseImg = imageCache.get(full);
@@ -462,6 +685,17 @@ export async function createProjectPainter(project) {
             const p = (typeof rawLayer.progress === 'number' || hasProgKeys)
               ? (s.progress ?? 1)
               : clamp((shotLocalTime - from) / dur, 0, 1);
+
+            // Trong dark mode, đặt nền giấy trắng mềm bo góc dưới tranh minh họa vẽ tay để nét mực rõ đẹp
+            if (shouldPaint && theme.isDark) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(250, 248, 243, 0.96)';
+              ctx.beginPath();
+              ctx.roundRect(-10, -10, w + 20, h + 20, 20);
+              ctx.fill();
+              ctx.restore();
+            }
+
             const tip = shouldPaint ? runtime.renderSketchLayer(ctx, p, w, h) : null;
             if (penSpans && isHandLayer) {
               const [tStart, tEnd] = progressWindow(rawLayer, dur);
@@ -473,7 +707,9 @@ export async function createProjectPainter(project) {
                 tEnd,
                 startPt: toViewportPoint(startLocal.localX, startLocal.localY),
                 endPt: toViewportPoint(endLocal.localX, endLocal.localY),
-                curPt: toViewportPoint(curLocal.localX, curLocal.localY)
+                curPt: toViewportPoint(curLocal.localX, curLocal.localY),
+                angle: curLocal.angle || 0,
+                lifted: Boolean(curLocal.lifted)
               });
             }
           }
@@ -493,6 +729,7 @@ export async function createProjectPainter(project) {
           const writeProg = s.handWrite ? applyEasing(rawProg, 'smooth') : rawProg;
           const allLines = wrapVietnameseLines(ctx, s.text, s.w || 900);
           const lh = fontSize * 1.32;
+          const textColor = resolveSemanticAccent(s.color || theme.ink, theme);
 
           if (s.handWrite) {
             const lineWidths = allLines.map(l => Math.max(1, ctx.measureText(l).width));
@@ -525,7 +762,7 @@ export async function createProjectPainter(project) {
 
             const targetW = totalW * clamp(writeProg, 0, 1);
             if (shouldPaint && targetW > 0.5) {
-              ctx.fillStyle = s.color || project.theme.ink;
+              ctx.fillStyle = textColor;
               ctx.textAlign = s.align || 'left';
               let acc = 0;
               for (let idx = 0; idx < allLines.length; idx++) {
@@ -553,11 +790,13 @@ export async function createProjectPainter(project) {
                 tEnd,
                 startPt: toViewportPoint(startLocal.localX, startLocal.localY),
                 endPt: toViewportPoint(endLocal.localX, endLocal.localY),
-                curPt: toViewportPoint(curLocal.localX, curLocal.localY)
+                curPt: toViewportPoint(curLocal.localX, curLocal.localY),
+                angle: 0.04,
+                lifted: false
               });
             }
           } else if (shouldPaint) {
-            ctx.fillStyle = s.color || project.theme.ink;
+            ctx.fillStyle = textColor;
             ctx.textAlign = s.align || 'left';
             allLines.forEach((line, idx) => {
               ctx.fillText(line, 0, idx * lh);
@@ -579,31 +818,56 @@ export async function createProjectPainter(project) {
           const boxH = lines.length * lh + pad * 1.72;
           const boxX = (s.align === 'center' && !s.fullWidth) ? (maxW - boxW) / 2 : 0;
 
-          const calloutPalette =
-            (s.kind === 'alert' || s.accentColor === '#DC2626')
-              ? { fill: '#FEF2F2', border: '#DC2626', strip: '#DC2626', text: '#991B1B' }
-              : s.accentColor === '#15803D'
-                ? { fill: '#F0FDF4', border: '#15803D', strip: '#15803D', text: '#14532D' }
-                : s.accentColor === '#D97706'
-                  ? { fill: '#FFFBEB', border: '#D97706', strip: '#D97706', text: '#92400E' }
-                  : { fill: '#F8FAFC', border: '#334155', strip: '#0284C7', text: '#1E1C1A' };
+          const isRed = s.kind === 'alert' || s.accentColor === '#DC2626' || s.accentColor === 'red';
+          const isGreen = s.accentColor === '#15803D' || s.accentColor === 'green';
+          const isAmber = s.accentColor === '#D97706' || s.accentColor === 'amber';
 
-          drawAccentCard(ctx, boxX, 0, boxW, boxH, {
+          const calloutPalette = isRed
+            ? {
+                fill: theme.isDark ? 'rgba(127, 29, 29, 0.36)' : '#FEF2F2',
+                border: theme.red,
+                strip: theme.red,
+                text: theme.isDark ? '#FECACA' : '#991B1B'
+              }
+            : isGreen
+              ? {
+                  fill: theme.isDark ? 'rgba(20, 83, 45, 0.36)' : '#F0FDF4',
+                  border: theme.green,
+                  strip: theme.green,
+                  text: theme.isDark ? '#BBF7D0' : '#14532D'
+                }
+              : isAmber
+                ? {
+                    fill: theme.isDark ? 'rgba(120, 53, 15, 0.36)' : '#FFFBEB',
+                    border: theme.amber,
+                    strip: theme.amber,
+                    text: theme.isDark ? '#FDE68A' : '#92400E'
+                  }
+                : {
+                    fill: theme.isDark ? 'rgba(30, 41, 59, 0.85)' : '#F8FAFC',
+                    border: theme.cardBorder,
+                    strip: theme.sky,
+                    text: theme.ink
+                  };
+
+          drawStyledCard(ctx, boxX, 0, boxW, boxH, theme, {
             radius: 20,
             fill: s.fill || calloutPalette.fill,
             border: s.strokeColor || calloutPalette.border,
             strip: (s.tailDir === 'none' || s.accentColor)
-              ? ((s.accentColor && s.accentColor !== '#1E1C1A') ? s.accentColor : calloutPalette.strip)
+              ? ((s.accentColor && s.accentColor !== '#1E1C1A') ? resolveSemanticAccent(s.accentColor, theme) : calloutPalette.strip)
               : null,
             stripW: 10,
-            lineWidth: 4,
+            lineWidth: 3.8,
             shadowBlur: 12,
-            shadowAlpha: 0.10
+            shadowAlpha: 0.10,
+            boil: curBoil + layerIdx * 5,
+            pseudoRand
           });
 
           ctx.fillStyle = s.fill || calloutPalette.fill;
           ctx.strokeStyle = s.strokeColor || calloutPalette.border;
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 3.8;
           if (s.kind === 'thought') {
             const tx = s.tailDir === 'bottom-right' ? boxX + boxW - 42 : boxX + 42;
             for (const [dx, dy, r] of [[0, 14, 8], [-10, 30, 5]]) {
@@ -634,8 +898,9 @@ export async function createProjectPainter(project) {
           const w = s.w || 220;
           const pts = [[0, 2], [w * 0.3, -2], [w * 0.65, 3], [w, -1]];
           const p = s.progress ?? 1;
+          const col = resolveSemanticAccent(s.color || theme.accent, theme);
           const curLocal = shouldPaint
-            ? drawProgressivePath(ctx, pts, s.lineWidth || 7, s.color || project.theme.accent, p)
+            ? drawProgressivePath(ctx, pts, s.lineWidth || 7, col, p)
             : samplePathPoint(pts, p);
           if (penSpans && isHandLayer && curLocal) {
             const [tStart, tEnd] = progressWindow(rawLayer, 0.5);
@@ -646,7 +911,9 @@ export async function createProjectPainter(project) {
               tEnd,
               startPt: toViewportPoint(startLocal.localX, startLocal.localY),
               endPt: toViewportPoint(endLocal.localX, endLocal.localY),
-              curPt: toViewportPoint(curLocal.localX, curLocal.localY)
+              curPt: toViewportPoint(curLocal.localX, curLocal.localY),
+              angle: curLocal.angle || 0,
+              lifted: false
             });
           }
           break;
@@ -657,7 +924,7 @@ export async function createProjectPainter(project) {
             const u = i / 23;
             return [w * u, -24 * Math.sin(u * Math.PI)];
           });
-          const col = s.color || project.theme.accent;
+          const col = resolveSemanticAccent(s.color || theme.accent, theme);
           const lw = s.lineWidth || 6;
           const p = s.progress ?? 1;
           const curLocal = shouldPaint
@@ -675,7 +942,9 @@ export async function createProjectPainter(project) {
               tEnd,
               startPt: toViewportPoint(startLocal.localX, startLocal.localY),
               endPt: toViewportPoint(endLocal.localX, endLocal.localY),
-              curPt: toViewportPoint(curLocal.localX, curLocal.localY)
+              curPt: toViewportPoint(curLocal.localX, curLocal.localY),
+              angle: curLocal.angle || 0,
+              lifted: false
             });
           }
           break;
@@ -689,8 +958,9 @@ export async function createProjectPainter(project) {
             return [rx + Math.cos(ang) * rx * wobble, ry + Math.sin(ang) * ry * wobble];
           });
           const p = s.progress ?? 1;
+          const col = resolveSemanticAccent(s.color || theme.accent, theme);
           const curLocal = shouldPaint
-            ? drawProgressivePath(ctx, pts, s.lineWidth || 6, s.color || project.theme.accent, p)
+            ? drawProgressivePath(ctx, pts, s.lineWidth || 6, col, p)
             : samplePathPoint(pts, p);
           if (penSpans && isHandLayer && curLocal) {
             const [tStart, tEnd] = progressWindow(rawLayer, 0.6);
@@ -701,7 +971,9 @@ export async function createProjectPainter(project) {
               tEnd,
               startPt: toViewportPoint(startLocal.localX, startLocal.localY),
               endPt: toViewportPoint(endLocal.localX, endLocal.localY),
-              curPt: toViewportPoint(curLocal.localX, curLocal.localY)
+              curPt: toViewportPoint(curLocal.localX, curLocal.localY),
+              angle: curLocal.angle || 0,
+              lifted: false
             });
           }
           break;
@@ -709,58 +981,72 @@ export async function createProjectPainter(project) {
         case 'stat_card': {
           const w = s.w || 320;
           const h = s.h || 150;
-          const accent = s.accentColor || project.theme.accent;
+          const accent = resolveSemanticAccent(s.accentColor || theme.accent, theme);
 
-          drawAccentCard(ctx, 0, 0, w, h, {
+          drawStyledCard(ctx, 0, 0, w, h, theme, {
             radius: 18,
-            fill: '#FFFFFF',
             border: accent,
             strip: accent,
             stripW: 12,
-            lineWidth: 4,
+            lineWidth: 3.6,
             shadowBlur: 14,
-            shadowAlpha: 0.12
+            shadowAlpha: 0.12,
+            boil: curBoil + layerIdx * 13,
+            pseudoRand
           });
 
           const isTall = h >= 185;
           const isHero = w >= 900 && h >= 205;
-          const padX = isHero ? 38 : (isTall ? 32 : 28);
+          const isNarrow = w <= 360;
+          const padX = isHero ? 38 : (isNarrow ? 24 : (isTall ? 32 : 28));
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.font = `600 ${isHero ? 30 : (isTall ? 25 : 22)}px "${FONT_CATALOG.sans.family}"`;
-          ctx.fillStyle = '#64748B';
-          ctx.fillText(s.label, padX, isHero ? 24 : (isTall ? 22 : 20));
+          ctx.font = `600 ${isHero ? 30 : (isNarrow ? 17 : (isTall ? 25 : 22))}px "${FONT_CATALOG.sans.family}"`;
+          ctx.fillStyle = theme.muted;
+          ctx.fillText(s.label, padX, isHero ? 24 : (isNarrow ? 18 : (isTall ? 22 : 20)));
 
-          ctx.font = `700 ${isHero ? 68 : (isTall ? 54 : 50)}px "${FONT_CATALOG.sansBold.family}"`;
+          ctx.font = `700 ${isHero ? 68 : (isNarrow ? 40 : (isTall ? 54 : 50))}px "${FONT_CATALOG.sansBold.family}"`;
           ctx.fillStyle = accent;
-          ctx.fillText(s.value, padX, isHero ? 64 : (isTall ? 58 : 52));
+          ctx.fillText(s.value, padX, isHero ? 64 : (isNarrow ? 48 : (isTall ? 58 : 52)));
 
           if (s.subtext) {
-            ctx.font = `600 ${isHero ? 27 : (isTall ? 24 : 20)}px "${FONT_CATALOG.sans.family}"`;
-            ctx.fillStyle = '#475569';
-            ctx.fillText(s.subtext, padX, isHero ? 148 : (isTall ? 132 : 114));
+            ctx.font = `600 ${isHero ? 27 : (isNarrow ? 17 : (isTall ? 24 : 20))}px "${FONT_CATALOG.sans.family}"`;
+            ctx.fillStyle = theme.muted;
+            ctx.fillText(s.subtext, padX, isHero ? 148 : (isNarrow ? 106 : (isTall ? 132 : 114)));
           }
           break;
         }
         case 'cta_card': {
           const w = s.w || 1100;
           const h = s.h || 220;
-          const accent = s.accentColor || project.theme.accent || '#DC2626';
+          const accent = resolveSemanticAccent(s.accentColor || theme.accent || '#DC2626', theme);
           const isCompact = w < 760;
           const radius = isCompact ? 22 : 24;
 
-          drawAccentCard(ctx, 0, 0, w, h, {
+          drawStyledCard(ctx, 0, 0, w, h, theme, {
             radius,
-            fill: s.fill || '#FFFFFF',
+            fill: s.fill || theme.cardBg,
             border: accent,
             strip: accent,
             stripW: 10,
-            lineWidth: 4.5,
+            lineWidth: 4.0,
             shadowBlur: 16,
-            shadowAlpha: 0.12
+            shadowAlpha: 0.12,
+            boil: curBoil + layerIdx * 17,
+            pseudoRand
           });
 
+          const ageSinceShow = Math.max(0, shotLocalTime - from - 0.4);
+          const btnBeat = (s.pulseButton !== false && ageSinceShow > 0)
+            ? 1 + 0.045 * Math.sin(ageSinceShow * 6.2)
+            : 1;
+
           const drawPillBtn = (pillX, pillY, pillW, pillH, iconR, fontSize) => {
+            ctx.save();
+            ctx.translate(pillX + pillW / 2, pillY + pillH / 2);
+            ctx.scale(btnBeat, btnBeat);
+            ctx.translate(-(pillX + pillW / 2), -(pillY + pillH / 2));
+
             ctx.fillStyle = accent;
             ctx.beginPath();
             ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
@@ -789,44 +1075,45 @@ export async function createProjectPainter(project) {
             ctx.textAlign = 'left';
             ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
             ctx.fillText(s.buttonText || 'Follow kênh', iconCx + iconR + 12, iconCy + 1);
+            ctx.restore();
           };
 
           if (isCompact) {
-            const btnFont = 23;
+            const btnFont = 22;
             ctx.font = `700 ${btnFont}px "${FONT_CATALOG.sansBold.family}"`;
             const btnTextWidth = ctx.measureText(s.buttonText || 'Follow kênh').width;
-            const pillH = 52;
-            const pillW = Math.min(w - 48, Math.max(216, btnTextWidth + 78));
+            const pillH = Math.min(52, Math.max(42, Math.round(h * 0.28)));
+            const pillW = Math.min(w - 48, Math.max(210, btnTextWidth + 78));
             const pillX = (w - pillW) / 2;
 
             const textMaxW = w - 40;
             const centerTxtX = (w + 8) / 2;
             const titleText = s.title || 'Theo dõi tập tiếp theo';
-            ctx.font = `700 23px "${FONT_CATALOG.sansBold.family}"`;
+            ctx.font = `700 22px "${FONT_CATALOG.sansBold.family}"`;
             const titleLines = wrapVietnameseLines(ctx, titleText, textMaxW).slice(0, 2);
-            ctx.font = `600 18px "${FONT_CATALOG.sans.family}"`;
+            ctx.font = `600 17px "${FONT_CATALOG.sans.family}"`;
             const subLines = s.subtext ? wrapVietnameseLines(ctx, s.subtext, textMaxW).slice(0, 1) : [];
 
-            const gapToBtn = 14;
-            const stackH = titleLines.length * 29 + (subLines.length ? 26 : 0) + gapToBtn + pillH;
-            let curY = Math.max(16, Math.round((h - stackH) / 2));
+            const gapToBtn = 12;
+            const stackH = titleLines.length * 27 + (subLines.length ? 24 : 0) + gapToBtn + pillH;
+            let curY = Math.max(12, Math.round((h - stackH) / 2));
 
             ctx.textBaseline = 'top';
             ctx.textAlign = 'center';
-            ctx.fillStyle = project.theme.ink || '#1E1C1A';
-            ctx.font = `700 23px "${FONT_CATALOG.sansBold.family}"`;
+            ctx.fillStyle = theme.ink;
+            ctx.font = `700 22px "${FONT_CATALOG.sansBold.family}"`;
             for (const line of titleLines) {
               ctx.fillText(line, centerTxtX, curY);
-              curY += 29;
+              curY += 27;
             }
             if (subLines[0]) {
-              ctx.fillStyle = '#475569';
-              ctx.font = `600 18px "${FONT_CATALOG.sans.family}"`;
-              ctx.fillText(subLines[0], centerTxtX, curY + 3);
-              curY += 26;
+              ctx.fillStyle = theme.muted;
+              ctx.font = `600 17px "${FONT_CATALOG.sans.family}"`;
+              ctx.fillText(subLines[0], centerTxtX, curY + 2);
+              curY += 24;
             }
 
-            drawPillBtn(pillX, curY + gapToBtn, pillW, pillH, 13, btnFont);
+            drawPillBtn(pillX, curY + gapToBtn, pillW, pillH, 12, btnFont);
           } else {
             ctx.font = `700 32px "${FONT_CATALOG.sansBold.family}"`;
             const btnTextWidth = ctx.measureText(s.buttonText || 'Follow kênh').width;
@@ -841,7 +1128,7 @@ export async function createProjectPainter(project) {
             const titleText = s.title || 'Theo dõi tập tiếp theo';
             ctx.textBaseline = 'top';
             ctx.textAlign = 'left';
-            ctx.fillStyle = project.theme.ink || '#1E1C1A';
+            ctx.fillStyle = theme.ink;
             ctx.font = `700 38px "${FONT_CATALOG.sansBold.family}"`;
             const titleLines = wrapVietnameseLines(ctx, titleText, textMaxW);
             let curY = s.subtext ? 34 : (h - titleLines.length * 46) / 2;
@@ -851,7 +1138,7 @@ export async function createProjectPainter(project) {
             });
 
             if (s.subtext) {
-              ctx.fillStyle = '#475569';
+              ctx.fillStyle = theme.muted;
               ctx.font = `600 26px "${FONT_CATALOG.sans.family}"`;
               const subLines = wrapVietnameseLines(ctx, s.subtext, textMaxW);
               curY += 8;
@@ -878,23 +1165,16 @@ export async function createProjectPainter(project) {
     const shotIdx = shotIdxFound >= 0 ? shotIdxFound : project.shots.length - 1;
     const shot = project.shots[shotIdx];
 
-    // 1. Nền giấy bảng trắng
-    ctx.fillStyle = shot?.background || project.theme.background;
-    ctx.fillRect(0, 0, plane.width, plane.height);
-
-    if (paperTex) {
-      ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.drawImage(paperTex, 0, 0, plane.width, plane.height);
-      ctx.restore();
-    }
+    // 1. Nền theo Theme (Whiteboard Pro dot-grid / Editorial Warm / Dark Fintech)
+    paintThemeBackground(ctx, plane, theme, paperTex, shot?.background || null);
 
     let handPose = null;
 
-    // 2. Vẽ các vùng trên bảng trắng Infinite Whiteboard kiểu Web5Ngay
+    // 2. Vẽ các vùng trên bảng trắng Infinite Whiteboard + Camera + Screen-Shake
     if (shot) {
       const localTime = Math.max(0, globalTime - shot.start);
       const cam = evaluateCamera(shot.camera, localTime);
+      const shake = vfxEnabled ? computeScreenShake(shot.vfxEvents, localTime) : { dx: 0, dy: 0 };
 
       const curZone = shot.boardZone || { x: 0, y: 0, zoom: 1 };
       const prevZone = shotIdx > 0 ? (project.shots[shotIdx - 1].boardZone || { x: 0, y: 0, zoom: 1 }) : curZone;
@@ -919,7 +1199,7 @@ export async function createProjectPainter(project) {
       const penSpans = [];
 
       ctx.save();
-      ctx.translate(plane.width / 2, plane.height / 2);
+      ctx.translate(plane.width / 2 + shake.dx, plane.height / 2 + shake.dy);
       ctx.scale(effZoom, effZoom);
       ctx.translate(-worldCenterX, -worldCenterY);
 
@@ -934,7 +1214,7 @@ export async function createProjectPainter(project) {
           kz.y - margin <= viewBottom;
 
         if (k > 0 && prevShot.connectorFromPrev) {
-          drawZoneConnector(ctx, project.shots[k - 1].boardZone || { x: 0, y: 0 }, kz, project.theme.accent, 1, plane);
+          drawZoneConnector(ctx, project.shots[k - 1].boardZone || { x: 0, y: 0 }, kz, theme.accent, 1, plane);
         }
 
         if (visible) {
@@ -948,14 +1228,16 @@ export async function createProjectPainter(project) {
       if (shotIdx > 0 && shot.connectorFromPrev) {
         const connDur = 0.34;
         const connProg = applyEasing(localTime / connDur, 'smooth');
-        const connInfo = drawZoneConnector(ctx, prevZone, curZone, project.theme.accent, connProg, plane);
+        const connInfo = drawZoneConnector(ctx, prevZone, curZone, theme.accent, connProg, plane);
         if (connInfo) {
           penSpans.push({
             tStart: 0,
             tEnd: connDur,
             startPt: toViewportPoint(connInfo.startPt.localX, connInfo.startPt.localY),
             endPt: toViewportPoint(connInfo.endPt.localX, connInfo.endPt.localY),
-            curPt: toViewportPoint(connInfo.curPt.localX, connInfo.curPt.localY)
+            curPt: toViewportPoint(connInfo.curPt.localX, connInfo.curPt.localY),
+            angle: connInfo.curPt?.angle || 0,
+            lifted: false
           });
         }
       }
@@ -969,10 +1251,15 @@ export async function createProjectPainter(project) {
       handPose = resolveHandPose(penSpans, localTime);
     }
 
-    // 3. Bàn tay H3 cầm bút dạ vẽ bảng trắng (phi trạng thái, khớp 1:1 với mực)
+    // 3. Bàn tay H3 cầm bút dạ vẽ bảng trắng (xoay cổ tay + nhấc bút + khớp nét contour)
     if (handPose && handPose.alpha > 0.01) {
-      drawMarkerHand(ctx, handPose.x, handPose.y, globalTime, handPose.alpha, project.handConfig, handAssets);
+      drawMarkerHand(ctx, handPose.x, handPose.y, globalTime, handPose.alpha, project.handConfig, handAssets, handPose);
     }
+
+    // 4. Lớp phủ màn hình: HUD tiến độ, Thẻ chuyển chương & Phụ đề động Kinetic Karaoke
+    drawPersistentHud(ctx, plane, project, shot, globalTime, theme);
+    drawChapterBumper(ctx, plane, shot, globalTime, theme);
+    drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme);
 
     return canvas;
   };

@@ -20,8 +20,23 @@ export function inspectProjectQuality(project) {
   for (const [idx, shot] of project.shots.entries()) {
     const dur = shot.end - shot.start;
     const layers = shot.layers || [];
-    const hasSketchMotion = layers.some(l => l.type === 'sketch_image' || l.handWrite);
-    const hasKeyframes = layers.some(l => l.keys && l.keys.length > 1);
+    const hasSketchMotion = layers.some(
+      l =>
+        l.type === 'sketch_image' ||
+        l.type === 'live_candlestick' ||
+        l.type === 'live_equity' ||
+        l.type === 'trade_grid_100' ||
+        l.type === 'rolling_counter' ||
+        l.type === 'stamp_verdict' ||
+        l.type === 'highlighter' ||
+        l.type === 'compare_panel' ||
+        l.type === 'step_card' ||
+        l.type === 'bot_mascot' ||
+        l.type === 'r_meter' ||
+        l.type === 'mystery_hook' ||
+        l.handWrite
+    );
+    const hasKeyframes = layers.some(l => (l.keys && l.keys.length > 1) || (l.enter && l.enter !== 'none'));
     const hasCameraMove = (shot.camera?.keys?.length || 0) > 1 || Boolean(shot.boardZone);
 
     if (dur > 3.0 && !hasSketchMotion && !hasKeyframes && !hasCameraMove) {

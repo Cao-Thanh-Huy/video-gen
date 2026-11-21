@@ -5,11 +5,196 @@ import { hashFile, saveJsonAtomic } from '../core/cache.mjs';
 
 const clamp = (v, min = 0, max = 255) => Math.max(min, Math.min(max, v));
 
+const NEIGHBORS_8 = [
+  [1, 0], [1, 1], [0, 1], [-1, 1],
+  [-1, 0], [-1, -1], [0, -1], [1, -1]
+];
+
 function writeRgbaPng(rgba, width, height, outPath) {
   const outCanvas = createCanvas(width, height);
   const octx = outCanvas.getContext('2d');
   octx.putImageData(new ImageData(rgba, width, height), 0, 0);
   fs.writeFileSync(outPath, outCanvas.toBuffer('image/png'));
+}
+
+/**
+ * Sắp xếp các ô mực theo đường nét liên thông (Connected-Component Contour Chaining)
+ * thay vì quét rèm ngang thuần túy, giúp bàn tay vẽ đúng theo từng đường nét thật của tranh.
+ */
+function orderCellsByContourStrokes(activeCells, gW, gH) {
+  if (activeCells.length <= 1) {
+    return { ordered: activeCells, strokeBreaks: [] };
+  }
+
+  const grid = new Int32Array(gW * gH).fill(-1);
+  for (let i = 0; i < activeCells.length; i++) {
+    const [gx, gy] = activeCells[i];
+    grid[gy * gW + gx] = i;
+  }
+
+  // 1. Gom các thành phần liên thông 8-hướng (Connected Components)
+  const visitedComp = new Uint8Array(activeCells.length);
+  const components = [];
+  const queue = [];
+
+  for (let i = 0; i < activeCells.length; i++) {
+    if (visitedComp[i]) continue;
+    visitedComp[i] = 1;
+    queue.length = 0;
+    queue.push(i);
+    const comp = [];
+    let minX = gW;
+    let minY = gH;
+
+    let head = 0;
+    while (head < queue.length) {
+      const idx = queue[head++];
+      comp.push(idx);
+      const [cx, cy] = activeCells[idx];
+      if (cx < minX) minX = cx;
+      if (cy < minY) minY = cy;
+
+      for (const [dx, dy] of NEIGHBORS_8) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || nx >= gW || ny < 0 || ny >= gH) continue;
+        const nIdx = grid[ny * gW + nx];
+        if (nIdx >= 0 && !visitedComp[nIdx]) {
+          visitedComp[nIdx] = 1;
+          queue.push(nIdx);
+        }
+      }
+    }
+
+    components.push({
+      indices: comp,
+      size: comp.length,
+      anchorScore: minX * 0.65 + minY * 0.35
+    });
+  }
+
+  // Ưu tiên nét lớn trước (khung viền chính), trong nhóm tương đương thì đi từ trên-trái sang phải-dưới
+  components.sort((a, b) => {
+    const majorA = a.size >= 24 ? 0 : 1;
+    const majorB = b.size >= 24 ? 0 : 1;
+    if (majorA !== majorB) return majorA - majorB;
+    return a.anchorScore - b.anchorScore;
+  });
+
+  // 2. Trong từng thành phần, nối nét liên tục ưu tiên giữ hướng mượt (directional stroke walk)
+  const used = new Uint8Array(activeCells.length);
+  const ordered = [];
+  const strokeBreaks = [];
+
+  for (const comp of components) {
+    // Sắp xếp ứng viên khởi đầu theo trên-trái trước
+    comp.indices.sort((ia, ib) => {
+      const a = activeCells[ia];
+      const b = activeCells[ib];
+      return (a[0] + a[1] * 0.8) - (b[0] + b[1] * 0.8);
+    });
+
+    let remaining = comp.indices.length;
+    let cursor = 0;
+    let lastX = -1;
+    let lastY = -1;
+
+    while (remaining > 0) {
+      // Chọn điểm bắt đầu nét mới gần vị trí bút hiện tại nhất (nếu đã vẽ trong component)
+      let startIdx = -1;
+      if (lastX >= 0 && comp.indices.length <= 600) {
+        let bestDist = Infinity;
+        for (const idx of comp.indices) {
+          if (used[idx]) continue;
+          const [cx, cy] = activeCells[idx];
+          const d = (cx - lastX) * (cx - lastX) + (cy - lastY) * (cy - lastY);
+          if (d < bestDist) {
+            bestDist = d;
+            startIdx = idx;
+          }
+        }
+      } else {
+        while (cursor < comp.indices.length && used[comp.indices[cursor]]) cursor++;
+        if (cursor < comp.indices.length) startIdx = comp.indices[cursor];
+      }
+
+      if (startIdx < 0) break;
+
+      if (ordered.length > 0) {
+        const [sx, sy] = activeCells[startIdx];
+        const prev = ordered[ordered.length - 1];
+        const jumpDist = Math.hypot(sx - prev[0], sy - prev[1]);
+        if (jumpDist > 4) {
+          strokeBreaks.push(ordered.length);
+        }
+      }
+
+      let curIdx = startIdx;
+      let dirX = 1;
+      let dirY = 0;
+
+      while (curIdx >= 0) {
+        used[curIdx] = 1;
+        remaining--;
+        const pt = activeCells[curIdx];
+        ordered.push(pt);
+        lastX = pt[0];
+        lastY = pt[1];
+
+        // Tìm ô kề 8-hướng chưa vẽ, ưu tiên đi tiếp cùng hướng mượt nhất
+        let bestNext = -1;
+        let bestScore = -Infinity;
+        for (const [dx, dy] of NEIGHBORS_8) {
+          const nx = lastX + dx;
+          const ny = lastY + dy;
+          if (nx < 0 || nx >= gW || ny < 0 || ny >= gH) continue;
+          const nIdx = grid[ny * gW + nx];
+          if (nIdx >= 0 && !used[nIdx]) {
+            const len = Math.hypot(dx, dy);
+            const dot = (dx * dirX + dy * dirY) / len;
+            const score = dot * 2.0 - len * 0.25;
+            if (score > bestScore) {
+              bestScore = score;
+              bestNext = nIdx;
+            }
+          }
+        }
+
+        // Nếu cụt ở bán kính 1, thử nhảy ngắn bán kính 2 để giữ nét liền mạch
+        if (bestNext < 0) {
+          let bestDist2 = Infinity;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) continue;
+              const nx = lastX + dx;
+              const ny = lastY + dy;
+              if (nx < 0 || nx >= gW || ny < 0 || ny >= gH) continue;
+              const nIdx = grid[ny * gW + nx];
+              if (nIdx >= 0 && !used[nIdx]) {
+                const d2 = dx * dx + dy * dy;
+                if (d2 < bestDist2) {
+                  bestDist2 = d2;
+                  bestNext = nIdx;
+                }
+              }
+            }
+          }
+        }
+
+        if (bestNext >= 0) {
+          const [nx, ny] = activeCells[bestNext];
+          const vx = nx - lastX;
+          const vy = ny - lastY;
+          const vLen = Math.hypot(vx, vy) || 1;
+          dirX = vx / vLen;
+          dirY = vy / vLen;
+        }
+        curIdx = bestNext;
+      }
+    }
+  }
+
+  return { ordered, strokeBreaks };
 }
 
 /**
@@ -23,7 +208,7 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
   const pxH = Math.max(160, Math.round(safeH * 1.5));
 
   const srcHash = hashFile(imgPath).slice(0, 16);
-  const key = `${srcHash}-${safeW}x${safeH}-v7`;
+  const key = `${srcHash}-${safeW}x${safeH}-v8`;
   const sketchDir = cacheRoot || path.join(path.dirname(imgPath), '.sketch-cache');
   fs.mkdirSync(sketchDir, { recursive: true });
 
@@ -37,7 +222,6 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
   }
 
   const srcImg = await loadImage(imgPath);
-  // Cắt viền trắng thừa nếu tranh minh họa chiếm < 84% chiều ngang/dọc ảnh gốc (giữ nguyên chart có viền sát mép)
   let cropX = 0;
   let cropY = 0;
   let cropW = srcImg.width;
@@ -169,7 +353,7 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
     }
   }
 
-  // 3. Gom ô 6x6 px có mực và sắp xếp thuần từ trái sang phải + tính đường tâm mực dọc guideY
+  // 3. Gom ô 6x6 px có mực và nối chuỗi đường nét liên thông (Contour Strokes)
   const cell = 6;
   const gW = Math.ceil(pxW / cell);
   const gH = Math.ceil(pxH / cell);
@@ -195,13 +379,14 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
     }
   }
 
-  activeCells.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+  const { ordered, strokeBreaks } = orderCellsByContourStrokes(activeCells, gW, gH);
 
-  const waypoints = activeCells.map(([gx, gy]) => [
+  const waypoints = ordered.map(([gx, gy]) => [
     Number(((gx + 0.5) / gW).toFixed(4)),
     Number(((gy + 0.5) / gH).toFixed(4))
   ]);
 
+  // Giữ trường guideY để tương thích ngược
   const buckets = 28;
   const sumY = new Float64Array(buckets);
   const sumW = new Float64Array(buckets);
@@ -230,7 +415,16 @@ export async function prepareSketchAsset(imgPath, targetW = 460, targetH = 345, 
   writeRgbaPng(inkRgba, pxW, pxH, inkPath);
   writeRgbaPng(colorRgba, pxW, pxH, colorPath);
 
-  const meta = { pxW, pxH, cell, waypoints, guideY };
+  const meta = {
+    version: 8,
+    traceMode: 'contour',
+    pxW,
+    pxH,
+    cell,
+    waypoints,
+    strokeBreaks,
+    guideY
+  };
   saveJsonAtomic(metaPath, meta);
   return { inkPath, colorPath, meta };
 }

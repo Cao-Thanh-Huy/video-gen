@@ -49,6 +49,7 @@ const { values: flags, positionals } = parseArgs({
   strict: false,
   options: {
     template: { type: 'string' },
+    theme: { type: 'string' },
     ratio: { type: 'string' },
     voice: { type: 'string' },
     bgm: { type: 'string' },
@@ -139,7 +140,14 @@ function compileProjectFromEpisodeIfPresent(baseDir) {
   if (!fs.existsSync(episodeFile)) return null;
   const episode = JSON.parse(fs.readFileSync(episodeFile, 'utf8'));
   const { wordsData, voiceDurationSec } = readAudioContext(baseDir, episode.voice);
-  const manifest = compileEpisodeToManifest(episode, { wordsData, voiceDurationSec });
+  let mt5Context = null;
+  const mt5CtxPath = path.join(baseDir, 'mt5-context.json');
+  if (fs.existsSync(mt5CtxPath)) {
+    try {
+      mt5Context = JSON.parse(fs.readFileSync(mt5CtxPath, 'utf8'));
+    } catch { mt5Context = null; }
+  }
+  const manifest = compileEpisodeToManifest(episode, { wordsData, voiceDurationSec, mt5Context });
   const projectFile = path.join(baseDir, 'project.json');
   saveJsonAtomic(projectFile, manifest);
   return { episodeFile, episode, projectFile, manifest, voiceDurationSec, wordsData };
@@ -331,6 +339,7 @@ async function cmdInit() {
   const ratio = flags.ratio;
   const voiceId = flags.voice || 'Hải Đăng';
   const bgmPreset = flags.bgm;
+  const theme = flags.theme || 'whiteboard-pro';
 
   const targetDir = path.isAbsolute(rawName) ? rawName : path.join(PROJECTS_DIR, rawName);
   const episodeFile = path.join(targetDir, 'episode.json');
@@ -339,7 +348,7 @@ async function cmdInit() {
   }
 
   ensureProjectDirs(targetDir);
-  const episode = createEpisodeTemplate(path.basename(targetDir), { template, bgmPreset, ratio, voiceId });
+  const episode = createEpisodeTemplate(path.basename(targetDir), { template, bgmPreset, ratio, voiceId, theme });
   saveJsonAtomic(episodeFile, episode);
 
   const manifest = compileEpisodeToManifest(episode);
@@ -487,7 +496,8 @@ async function cmdMt5Prepare() {
     template: flags.template || 'trade-batch',
     tradeNumbers,
     count: flags.count ? Number(flags.count) : 2,
-    ratio: flags.ratio || '16:9'
+    ratio: flags.ratio || '16:9',
+    theme: flags.theme || 'whiteboard-pro'
   });
   console.log(JSON.stringify({ status: 'ok', ...res }, null, 2));
 }

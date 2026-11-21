@@ -17,8 +17,8 @@
     "tail": 1.15
   },
   "bgm": {
-    "preset": "B1",
-    "gain": 0.38,
+    "preset": "B7",
+    "gain": 0.34,
     "ducking": true
   },
   "seriesMeta": {

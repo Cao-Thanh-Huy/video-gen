@@ -4,6 +4,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { ASSETS_DIR } from '../core/config.mjs';
 
 const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const lerp = (a, b, u) => a + (b - a) * u;
 
 const HAND_SPEC = Object.freeze({
   file: 'hand-illustrated.png',
@@ -32,39 +33,98 @@ export async function loadHandAssets() {
   return cachedHandAsset;
 }
 
-function sampleGuideY(guideY, u) {
-  if (!guideY?.length) return 0.5;
-  if (guideY.length === 1) return guideY[0];
-  const pos = clamp(u, 0, 1) * (guideY.length - 1);
-  const i = Math.min(guideY.length - 2, Math.floor(pos));
-  const f = pos - i;
-  return guideY[i] + (guideY[i + 1] - guideY[i]) * f;
+/**
+ * Lấy tọa độ ngòi bút mượt bám sát đường nét contour thực tế (trung bình trượt cục bộ chống giật)
+ */
+function sampleContourTip(waypoints, strokeBreaksSet, u, w, h) {
+  const total = waypoints.length;
+  if (!total) return { localX: w * 0.5, localY: h * 0.5, angle: 0, lifted: false };
+
+  const fIdx = clamp(u, 0, 1) * (total - 1);
+  const center = Math.min(total - 1, Math.max(0, Math.round(fIdx)));
+
+  // Làm mượt vị trí trong cửa sổ ±2 điểm cùng 1 nét để tay chạy lướt êm ái
+  let sumX = 0;
+  let sumY = 0;
+  let cnt = 0;
+  let hitBreak = false;
+  for (let d = -2; d <= 2; d++) {
+    const idx = center + d;
+    if (idx < 0 || idx >= total) continue;
+    if (d !== 0 && strokeBreaksSet.has(idx)) {
+      hitBreak = true;
+      continue;
+    }
+    sumX += waypoints[idx][0];
+    sumY += waypoints[idx][1];
+    cnt++;
+  }
+  const nx = cnt > 0 ? sumX / cnt : waypoints[center][0];
+  const ny = cnt > 0 ? sumY / cnt : waypoints[center][1];
+
+  // Tính góc nghiêng cổ tay nhẹ theo hướng di chuyển cục bộ
+  const prevIdx = Math.max(0, center - 3);
+  const nextIdx = Math.min(total - 1, center + 3);
+  const dx = (waypoints[nextIdx][0] - waypoints[prevIdx][0]) * w;
+  const dy = (waypoints[nextIdx][1] - waypoints[prevIdx][1]) * h;
+  const rawAng = Math.hypot(dx, dy) > 2 ? Math.atan2(dy, dx) * 0.14 : 0;
+  const angle = clamp(rawAng, -0.14, 0.14);
+
+  return {
+    localX: nx * w,
+    localY: ny * h,
+    angle,
+    lifted: hitBreak
+  };
 }
 
 /**
- * Tạo bộ đệm vẽ từng nét mực tăng dần theo thứ tự từ trái sang phải + khóa ngòi bút khớp 1:1
- * Hỗ trợ tô màu cuốn chiếu sát sau ngòi bút ('brush'), mờ dần ('fade') hoặc chỉ nét mực ('none').
+ * Tọa độ tay quét tô màu chéo tự nhiên ở pha tô màu (Pha 2)
+ */
+function sampleColorBrushTip(u, w, h) {
+  const c = clamp(u, 0, 1);
+  const sweeps = 4.5;
+  const wave = Math.sin(c * Math.PI * sweeps);
+  const diag = c;
+  const lx = clamp(diag * 0.82 + 0.09 + wave * 0.14, 0.08, 0.92) * w;
+  const ly = clamp(diag * 0.72 + 0.14 - wave * 0.18, 0.12, 0.88) * h;
+  return {
+    localX: lx,
+    localY: ly,
+    angle: clamp(wave * 0.10, -0.12, 0.12),
+    lifted: false
+  };
+}
+
+/**
+ * Tạo bộ đệm vẽ từng nét mực tăng dần theo đường nét thật (Contour Strokes) + khóa ngòi bút khớp 1:1
+ * - Pha 1 (0 -> 0.74): Vẽ đường mực đen theo đúng các nét liên thông của tranh
+ * - Pha 2 (0.74 -> 1.0): Quét màu chéo tự nhiên phủ lên trên nét mực ('brush'), hoặc mờ dần ('fade')
  */
 export function createSketchRuntime(sketchMeta, inkImg, colorImg, options = {}) {
-  const { pxW, pxH, cell, waypoints, guideY } = sketchMeta;
+  const { pxW, pxH, cell, waypoints = [], strokeBreaks = [] } = sketchMeta;
   const colorReveal = options.colorReveal || 'brush';
+  const strokeBreaksSet = new Set(strokeBreaks);
   const workCanvas = createCanvas(pxW, pxH);
   const wctx = workCanvas.getContext('2d');
   let stampedCount = 0;
 
+  const hasColor = Boolean(colorImg) && colorReveal !== 'none';
+  const inkEndFrac = hasColor && colorReveal === 'brush' ? 0.74 : 1.0;
+
   return {
     getTipAt(progress, w, h) {
       const p = clamp(progress ?? 1, 0, 1);
-      const frontX = p * p * (3 - 2 * p);
-      return {
-        localX: frontX * w,
-        localY: sampleGuideY(guideY, frontX) * h
-      };
+      if (hasColor && colorReveal === 'brush' && p > inkEndFrac) {
+        const colU = clamp((p - inkEndFrac) / Math.max(0.01, 1 - inkEndFrac), 0, 1);
+        return sampleColorBrushTip(colU, w, h);
+      }
+      const inkU = clamp(p / inkEndFrac, 0, 1);
+      return sampleContourTip(waypoints, strokeBreaksSet, inkU, w, h);
     },
 
     renderSketchLayer(ctx, progress, w, h) {
       const p = clamp(progress ?? 1, 0, 1);
-      const hasColor = Boolean(colorImg) && colorReveal !== 'none';
       const totalPts = waypoints.length;
 
       if (p <= 0.0005) return null;
@@ -73,20 +133,16 @@ export function createSketchRuntime(sketchMeta, inkImg, colorImg, options = {}) 
         return null;
       }
 
-      const frontX = p * p * (3 - 2 * p);
+      const inkU = clamp(p / inkEndFrac, 0, 1);
+      const targetCount = Math.min(totalPts, Math.ceil(inkU * totalPts));
 
-      if (stampedCount > totalPts || (stampedCount > 0 && waypoints[stampedCount - 1][0] > frontX)) {
+      if (stampedCount > targetCount) {
         wctx.clearRect(0, 0, pxW, pxH);
         stampedCount = 0;
       }
 
-      let targetCount = stampedCount;
-      while (targetCount < totalPts && waypoints[targetCount][0] <= frontX) {
-        targetCount++;
-      }
-
       if (targetCount > stampedCount && totalPts > 0) {
-        const radius = cell * 1.45;
+        const radius = cell * 1.48;
         wctx.save();
         wctx.beginPath();
         for (let i = stampedCount; i < targetCount; i++) {
@@ -97,41 +153,50 @@ export function createSketchRuntime(sketchMeta, inkImg, colorImg, options = {}) 
           wctx.arc(cx, cy, radius, 0, Math.PI * 2);
         }
         wctx.clip();
-        wctx.beginPath();
-        wctx.rect(0, 0, Math.min(pxW, frontX * pxW + cell * 0.75), pxH);
-        wctx.clip();
         wctx.drawImage(inkImg, 0, 0, pxW, pxH);
         wctx.restore();
         stampedCount = targetCount;
       }
 
       if (hasColor && colorReveal === 'brush') {
-        const colorFrac = clamp(frontX - 0.16 * (1 - p), 0, frontX);
-        if (colorFrac > 0.001) {
+        // Luôn hiện phần nét mực đã vẽ trước
+        if (targetCount > 0) {
+          ctx.drawImage(workCanvas, 0, 0, w, h);
+        }
+
+        // Pha 2: Quét tô màu theo mặt cắt chéo mềm (tự nhiên hơn cắt rèm thẳng đứng)
+        if (p > inkEndFrac) {
+          const colU = clamp((p - inkEndFrac) / Math.max(0.01, 1 - inkEndFrac), 0, 1);
+          const smoothCol = colU * colU * (3 - 2 * colU);
+          const diagMax = w + h * 0.65;
+          const cut = diagMax * smoothCol;
+
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, w * colorFrac, h);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(cut, 0);
+          ctx.lineTo(cut - h * 0.65, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
           ctx.clip();
           ctx.drawImage(colorImg, 0, 0, w, h);
           ctx.restore();
+
+          return sampleColorBrushTip(smoothCol, w, h);
         }
-        if (targetCount > 0) {
-          const inkLeft = Math.max(0, w * colorFrac - 4);
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(inkLeft, 0, w - inkLeft, h);
-          ctx.clip();
-          ctx.drawImage(workCanvas, 0, 0, w, h);
-          ctx.restore();
-        }
-      } else if (hasColor && colorReveal === 'fade') {
+
+        return totalPts > 0 ? sampleContourTip(waypoints, strokeBreaksSet, inkU, w, h) : null;
+      }
+
+      if (hasColor && colorReveal === 'fade') {
+        const smoothInk = inkU * inkU * (3 - 2 * inkU);
         ctx.save();
-        ctx.globalAlpha *= frontX;
+        ctx.globalAlpha *= smoothInk;
         ctx.drawImage(colorImg, 0, 0, w, h);
         ctx.restore();
         if (targetCount > 0) {
           ctx.save();
-          ctx.globalAlpha *= 1 - frontX * 0.85;
+          ctx.globalAlpha *= 1 - smoothInk * 0.82;
           ctx.drawImage(workCanvas, 0, 0, w, h);
           ctx.restore();
         }
@@ -139,17 +204,15 @@ export function createSketchRuntime(sketchMeta, inkImg, colorImg, options = {}) 
         ctx.drawImage(workCanvas, 0, 0, w, h);
       }
 
-      return totalPts > 0
-        ? { localX: frontX * w, localY: sampleGuideY(guideY, frontX) * h }
-        : null;
+      return totalPts > 0 ? sampleContourTip(waypoints, strokeBreaksSet, inkU, w, h) : null;
     }
   };
 }
 
 /**
- * Vẽ bàn tay H3 cầm bút dạ đen đang viết/vẽ trực tiếp lên bảng trắng (hệ tọa độ màn hình 1280x720)
+ * Vẽ bàn tay H3 cầm bút dạ đen đang viết/vẽ trực tiếp lên bảng trắng (có xoay cổ tay & rung nhẹ tự nhiên)
  */
-export function drawMarkerHand(ctx, screenX, screenY, globalTime = 0, alpha = 1, handConfig = {}, handAssets = null) {
+export function drawMarkerHand(ctx, screenX, screenY, globalTime = 0, alpha = 1, handConfig = {}, handAssets = null, poseMeta = null) {
   if (alpha <= 0.01) return;
 
   const style = handConfig?.style || 'illustrated';
@@ -169,7 +232,15 @@ export function drawMarkerHand(ctx, screenX, screenY, globalTime = 0, alpha = 1,
   }
 
   const asset = handAssets.illustrated;
-  const effScale = asset.defaultScale * (handConfig?.scale || 1);
+  const lifted = Boolean(poseMeta?.lifted);
+  const angle = Number(poseMeta?.angle || 0);
+  const liftScale = lifted ? 1.03 : 1.0;
+
+  // Rung vi mô tự nhiên khi ngòi bút đang tiếp xúc mặt bảng
+  const jitterX = lifted ? 0 : Math.sin(globalTime * 38) * 1.1;
+  const jitterY = lifted ? -6 : Math.cos(globalTime * 44) * 0.95;
+
+  const effScale = asset.defaultScale * (handConfig?.scale || 1) * liftScale;
   const drawW = asset.width * effScale;
   const drawH = asset.height * effScale;
   const ox = asset.nibX * effScale;
@@ -177,11 +248,14 @@ export function drawMarkerHand(ctx, screenX, screenY, globalTime = 0, alpha = 1,
 
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.translate(screenX, screenY);
-  ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetX = 10;
-  ctx.shadowOffsetY = 16;
+  ctx.translate(screenX + jitterX, screenY + jitterY);
+  if (Math.abs(angle) > 0.001) {
+    ctx.rotate(angle);
+  }
+  ctx.shadowColor = lifted ? 'rgba(15, 23, 42, 0.18)' : 'rgba(15, 23, 42, 0.24)';
+  ctx.shadowBlur = lifted ? 26 : 18;
+  ctx.shadowOffsetX = lifted ? 15 : 10;
+  ctx.shadowOffsetY = lifted ? 24 : 16;
   ctx.drawImage(asset.image, -ox, -oy, drawW, drawH);
   ctx.restore();
 }

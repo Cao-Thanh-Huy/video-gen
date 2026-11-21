@@ -57,8 +57,8 @@ def split_segments_with_pauses(text: str):
 VI_DIGITS = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
 
 VI_TERMS = (
-    (re.compile(r"\bMT5\b", re.IGNORECASE), "em ti năm"),
-    (re.compile(r"\bMT4\b", re.IGNORECASE), "em ti bốn"),
+    (re.compile(r"\bMT5\b", re.IGNORECASE), "mờ tê năm"),
+    (re.compile(r"\bMT4\b", re.IGNORECASE), "mờ tê bốn"),
     (re.compile(r"\bBot\b", re.IGNORECASE), "bót"),
     (re.compile(r"\bVPS\b", re.IGNORECASE), "vê pê ét"),
     (re.compile(r"\b(?:BTCUSDT?|Bitcoin)\b", re.IGNORECASE), "Bít coi"),
@@ -73,6 +73,14 @@ VI_TERMS = (
     (re.compile(r"\bTP\b", re.IGNORECASE), "tê pê"),
     (re.compile(r"\bMaxDD\b", re.IGNORECASE), "mắc đê đê"),
     (re.compile(r"\bWinrate\b", re.IGNORECASE), "tỷ lệ thắng"),
+    (re.compile(r"\bfollow\b", re.IGNORECASE), "phô lâu"),
+    (re.compile(r"\bFOMO\b", re.IGNORECASE), "phô mô"),
+    (re.compile(r"\bspread\b", re.IGNORECASE), "sờ rét"),
+    (re.compile(r"\bdrawdown\b", re.IGNORECASE), "sụt giảm"),
+    (re.compile(r"\bbreakout\b", re.IGNORECASE), "phá vỡ"),
+    (re.compile(r"\bscalp\b", re.IGNORECASE), "sờ cáp"),
+    (re.compile(r"\bstop\s*loss\b", re.IGNORECASE), "cắt lỗ"),
+    (re.compile(r"\btake\s*profit\b", re.IGNORECASE), "chốt lời"),
 )
 
 
@@ -129,15 +137,15 @@ def normalize_vi_spoken(text: str) -> str:
     txt = PAUSE_TAG_RE.sub(" ", text or "")
     txt = re.sub(r"\*([^*]+)\*", r"\1", txt)
     txt = re.sub(r"\.{2,}|…", ".", txt)
-    txt = re.sub(r"\bR:R\b", "e rờ trên e rờ", txt, flags=re.IGNORECASE)
-    txt = re.sub(r"\bRờ\b", "e rờ", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\bR:R\b", "rờ trên rờ", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\bRờ\b", "rờ", txt, flags=re.IGNORECASE)
 
     def _sign(s):
         return "dương " if s == "+" else ("âm " if s == "-" else "")
 
     txt = re.sub(
         r"(?<![\wÀ-ỹ])([+-])?(\d+(?:[.,]\d+)?)R\b",
-        lambda m: f"{_sign(m.group(1))}{vi_num_str(m.group(2))} e rờ",
+        lambda m: f"{_sign(m.group(1))}{vi_num_str(m.group(2))} rờ",
         txt,
         flags=re.IGNORECASE,
     )
@@ -156,7 +164,8 @@ def normalize_vi_spoken(text: str) -> str:
         lambda m: f"{_sign(m.group(1))}{vi_num_str(m.group(2))} phần trăm",
         txt,
     )
-    txt = re.sub(r"#0*(\d+)\b", lambda m: vi_int(int(m.group(1))), txt)
+    txt = re.sub(r"#0*(\d+)\b", lambda m: f"số {vi_int(int(m.group(1)))}", txt)
+    txt = re.sub(r"\bsố\s+số\b", "số", txt, flags=re.IGNORECASE)
     for pat, repl in VI_TERMS:
         txt = pat.sub(repl, txt)
     txt = re.sub(r"\b\d+(?:[.,]\d+)?\b", lambda m: vi_num_str(m.group(0)), txt)

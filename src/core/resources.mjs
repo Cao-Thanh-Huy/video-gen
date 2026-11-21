@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { STUDIO_ROOT } from './config.mjs';
 import { saveJsonAtomic } from './cache.mjs';
 
@@ -138,6 +139,30 @@ function readCpuTimes() {
   return { count: cpus.length || 4, idle, total };
 }
 
+function readAvailableRamMB() {
+  const osFreeMB = Math.round(os.freemem() / 1048576);
+  if (process.platform !== 'darwin') return osFreeMB;
+  // Trên macOS, os.freemem() bỏ qua bộ nhớ inactive/purgeable nên báo rất thấp; đọc vm_stat để lấy RAM khả dụng thực tế
+  try {
+    const res = spawnSync('vm_stat', [], { encoding: 'utf8', timeout: 800 });
+    if (res.status === 0 && res.stdout) {
+      const pageSizeMatch = res.stdout.match(/page size of (\d+) bytes/i);
+      const pageSize = pageSizeMatch ? Number(pageSizeMatch[1]) : 16384;
+      const pick = (re) => {
+        const m = res.stdout.match(re);
+        return m ? Number(m[1]) : 0;
+      };
+      const availPages =
+        pick(/Pages free:\s+(\d+)/i) +
+        pick(/Pages inactive:\s+(\d+)/i) +
+        pick(/Pages speculative:\s+(\d+)/i);
+      const availMB = Math.round((availPages * pageSize) / 1048576);
+      if (availMB > osFreeMB) return availMB;
+    }
+  } catch { /* fallback to os.freemem() */ }
+  return osFreeMB;
+}
+
 function readQuickTelemetry(cpuBusyPercent = 25, logicalCount = os.cpus()?.length || 4) {
   const logicalCores = Math.max(2, logicalCount);
   const physicalCores = logicalCores <= 4 ? logicalCores : Math.max(2, Math.floor(logicalCores / 2));
@@ -145,7 +170,7 @@ function readQuickTelemetry(cpuBusyPercent = 25, logicalCount = os.cpus()?.lengt
     logicalCores,
     physicalCores,
     totalRamMB: Math.round(os.totalmem() / 1048576),
-    freeRamMB: Math.round(os.freemem() / 1048576),
+    freeRamMB: readAvailableRamMB(),
     cpuBusyPercent
   };
 }

@@ -153,6 +153,38 @@ export function syncMt5Ledger({
   };
 }
 
+function compactTradeData(trade) {
+  const rawWave = Array.isArray(trade.wave) ? trade.wave : [];
+  let wave = rawWave;
+  if (rawWave.length > 20) {
+    wave = Array.from({ length: 20 }, (_, i) => rawWave[Math.round((i / 19) * (rawWave.length - 1))]);
+  }
+  return {
+    tradeNo: trade.tradeNo,
+    symbol: trade.symbol,
+    side: trade.side,
+    volume: trade.volume,
+    digits: trade.digits,
+    holdMinutes: trade.holdMinutes,
+    entryPrice: trade.entryPrice,
+    exitPrice: trade.exitPrice,
+    sl: trade.sl,
+    tp: trade.tp,
+    netProfit: trade.netProfit,
+    exitReason: trade.exitReason,
+    pipsMoved: trade.pipsMoved,
+    moveUnit: trade.moveUnit,
+    slippagePips: trade.slippagePips,
+    rMultiple: trade.rMultiple,
+    waveTimeframe: trade.waveTimeframe || 'M1',
+    mfePrice: trade.mfePrice,
+    maePrice: trade.maePrice,
+    mfePips: trade.mfePips,
+    maePips: trade.maePips,
+    ...(wave.length ? { wave } : {})
+  };
+}
+
 function buildTradeZone(trade, waveRelPath, idx) {
   const isWin = Number(trade.netProfit || 0) >= 0;
   const noPad = String(trade.tradeNo).padStart(3, '0');
@@ -215,10 +247,12 @@ function buildTradeZone(trade, waveRelPath, idx) {
 
   return {
     id: `zone-trade-${noPad}`,
+    layout: 'chart-focus',
     kicker: `PHÂN TÍCH LỆNH #${noPad} · ${trade.symbol} ${trade.side}`,
     heading,
     accent: isWin ? 'green' : 'red',
     image: waveRelPath,
+    tradeData: compactTradeData(trade),
     narration: [
       hints.suggestedLine,
       secondLine
@@ -252,6 +286,7 @@ export function prepareMt5Episode({
   tradeNumbers,
   count = 2,
   ratio = '16:9',
+  theme = 'whiteboard-pro',
   projectsDir = PROJECTS_DIR
 } = {}) {
   if (!slug) throw new Error('Vui lòng truyền tên tập (slug)');
@@ -324,6 +359,25 @@ export function prepareMt5Episode({
   const snapWinRatePct = snapTrades.length > 0 ? Number(((snapWins / snapTrades.length) * 100).toFixed(1)) : 0;
   const snapMaxDdPct = Number(snapMaxDdPctRaw.toFixed(1));
 
+  const equitySeries = [initBal];
+  const tradeResults = [];
+  let runEq = initBal;
+  for (const t of snapTrades) {
+    runEq = Number(t.balanceAfter ?? (runEq + Number(t.netProfit || 0)));
+    equitySeries.push(Number(runEq.toFixed(2)));
+    const net = Number(t.netProfit || 0);
+    tradeResults.push(net > 0.01 ? 'W' : net < -0.01 ? 'L' : 'B');
+  }
+  const equityData = {
+    initialBalance: initBal,
+    targetTrades,
+    series: equitySeries,
+    results: tradeResults,
+    winRatePct: snapWinRatePct,
+    totalR: snapTotalR,
+    maxDdPct: snapMaxDdPct
+  };
+
   let zones;
   if (template === 'weekly-100') {
     const best = [...selectedTrades].sort((a, b) => b.netProfit - a.netProfit)[0];
@@ -331,6 +385,7 @@ export function prepareMt5Episode({
     zones = [
       {
         id: 'zone-1-overview',
+        layout: 'hero-hook',
         kicker: `TỔNG KẾT TUẦN · ${String(maxTradeNo).padStart(3, '0')}/${targetTrades} LỆNH`,
         heading: 'NHẬT KÝ TUẦN & ĐỘ ỔN ĐỊNH',
         accent: isBatchUp ? 'green' : 'red',
@@ -338,6 +393,11 @@ export function prepareMt5Episode({
         narration: [
           `Tổng kết tuần hành trình 100 lệnh, hệ thống vừa đi qua thêm ${selectedTrades.length} lệnh đóng thực tế trên MT5.`,
           `Hiện tại chúng ta đã cán mốc #${maxTradeNo}/${targetTrades} lệnh với tỷ lệ thắng ${formatViDec(snapWinRatePct, 1)}%.`
+        ],
+        kpis: [
+          { label: 'TIẾN ĐỘ CHUỖI', value: `${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`, subtext: 'Lệnh đóng thật trên MT5', accent: 'sky' },
+          { label: 'KẾT QUẢ TUẦN', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${batchNet >= 0 ? '+' : ''}${batchNet}$ ròng`, accent: isBatchUp ? 'green' : 'red' },
+          { label: 'TỶ LỆ THẮNG', value: `${snapWinRatePct}%`, subtext: `MaxDD -${snapMaxDdPct}%`, accent: 'amber' }
         ],
         card: {
           label: 'KẾT QUẢ CỤM TUẦN',
@@ -354,10 +414,12 @@ export function prepareMt5Episode({
       ...(worst && worst.tradeNo !== best.tradeNo ? [buildTradeZone(worst, waveRelByTradeNo.get(worst.tradeNo), 1)] : []),
       {
         id: 'zone-equity-curve',
+        layout: 'equity-scoreboard',
         kicker: 'ĐƯỜNG CONG VỐN TÍCH LŨY',
         heading: 'ĐƯỜNG CONG VỐN & ĐỘ ỔN ĐỊNH',
         accent: snapTotalR >= 0 ? 'green' : 'red',
         image: 'images/equity-100.png',
+        equityData,
         narration: [
           `Nhìn vào đường cong vốn tích lũy đến lệnh #${maxTradeNo}, mức sụt giảm tối đa hiện là ${formatViDec(snapMaxDdPct, 1)}%.`,
           'Cuối tuần đóng máy nghỉ ngơi! [ngắt 0.5s] Nhấn follow kênh để đón xem chuỗi lệnh tuần giao dịch kế tiếp.'
@@ -374,12 +436,18 @@ export function prepareMt5Episode({
     zones = [
       {
         id: 'zone-1-hook',
+        layout: 'hero-hook',
         kicker: `HÀNH TRÌNH 100 LỆNH MT5 · ${rangeLabel}`,
         heading: 'KIỂM CHỨNG ĐỘ ỔN ĐỊNH HỆ THỐNG',
         accent: isBatchUp ? 'green' : 'red',
         image: '@assets/illustrations/trading/bot-mt5-desk.png',
         narration: [
           `Hành trình 100 lệnh đầu tiên kiểm chứng độ ổn định của hệ thống Bot MT5... [ngắt 0.55s] Hôm nay cùng mổ xẻ cụm lệnh ${selectedTrades.map(t => `#${t.tradeNo}`).join(', ')}.`
+        ],
+        kpis: [
+          { label: 'TIẾN ĐỘ CHUỖI', value: `${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`, subtext: 'Lệnh đóng thật MT5', accent: 'sky' },
+          { label: 'HIỆU SUẤT CỤM', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${batchNet >= 0 ? '+' : ''}${batchNet}$ · Số dư $${snapBalance.toFixed(2)}`, accent: isBatchUp ? 'green' : 'red' },
+          { label: 'SỤT GIẢM TỐI ĐA', value: `-${snapMaxDdPct}%`, subtext: `Winrate ${snapWinRatePct}%`, accent: 'amber' }
         ],
         card: {
           label: `TIẾN ĐỘ ${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`,
@@ -395,10 +463,12 @@ export function prepareMt5Episode({
       ...selectedTrades.map((t, idx) => buildTradeZone(t, waveRelByTradeNo.get(t.tradeNo), idx)),
       {
         id: 'zone-last-equity',
+        layout: 'equity-scoreboard',
         kicker: `TỔNG HỢP SAU ${maxTradeNo}/${targetTrades} LỆNH`,
         heading: `CẬP NHẬT VỐN MỐC #${String(maxTradeNo).padStart(3, '0')}`,
         accent: snapTotalR >= 0 ? 'green' : 'red',
         image: 'images/equity-100.png',
+        equityData,
         narration: [
           `Cộng dồn tới lệnh #${maxTradeNo}, tổng hiệu suất đang là ${snapTotalR >= 0 ? '+' : '-'}${formatViDec(Math.abs(snapTotalR), 2)}R... [ngắt 0.55s] Bấm follow kênh để xem tiếp hành trình tới lệnh #100 nhé!`
         ],
@@ -420,6 +490,8 @@ export function prepareMt5Episode({
     ratio,
     fps: 30,
     zoomOutAtEnd: false,
+    theme,
+    visualStyle: { hud: true, captionsOverlay: 'karaoke', vfx: true, wobble: true },
     hand: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
     voice: { provider: 'vieneu', voiceId: 'Hải Đăng', lead: 0.15, tail: 1.15 },
     bgm: { preset: template === 'weekly-100' ? 'B7' : 'B1', gain: 0.38, ducking: true },

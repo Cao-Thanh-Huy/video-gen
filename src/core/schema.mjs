@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ASSETS_DIR, isSubPath, probeMedia } from './config.mjs';
 import { parseResourceConfig } from './resources.mjs';
-export { parseResourceConfig };
+import { THEME_PRESET_NAMES, resolveThemePreset } from '../engine/themes.mjs';
+export { parseResourceConfig, THEME_PRESET_NAMES };
 
 export const BGM_PRESET_MAP = Object.freeze({
   B1: '@assets/bgm/trading/b1-gymnopedie-stoic.mp3',
@@ -50,6 +51,16 @@ export const WHITEBOARD_THEME = Object.freeze({
   paperTexture: true
 });
 
+export const LAYOUT_PRESETS = Object.freeze([
+  'auto',
+  'classic',
+  'hero-hook',
+  'chart-focus',
+  'split-compare',
+  'timeline-steps',
+  'equity-scoreboard'
+]);
+
 const LAYER_TYPES = new Set([
   'sketch_image',
   'text',
@@ -58,10 +69,32 @@ const LAYER_TYPES = new Set([
   'arrow',
   'circle_highlight',
   'stat_card',
-  'cta_card'
+  'cta_card',
+  'live_candlestick',
+  'live_equity',
+  'trade_grid_100',
+  'stamp_verdict',
+  'highlighter',
+  'rolling_counter',
+  'compare_panel',
+  'step_card',
+  'bot_mascot',
+  'r_meter',
+  'mystery_hook'
 ]);
 
-const SFX_KINDS = new Set(['marker', 'swoosh', ...Object.keys(TRADING_SFX_MAP)]);
+const SFX_KINDS = new Set([
+  'marker',
+  'swoosh',
+  'pop',
+  'stamp',
+  'tick',
+  'confetti',
+  'heartbeat',
+  'riser',
+  'page_turn',
+  ...Object.keys(TRADING_SFX_MAP)
+]);
 
 function isPlainObject(v) {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -133,7 +166,11 @@ export function parseEpisode(raw) {
   const zones = raw.zones.map((z, idx) => {
     if (!isPlainObject(z)) throw new Error(`zones[${idx}] phải là object`);
     const heading = reqStr(z.heading, `zones[${idx}].heading`);
-    const image = reqStr(z.image, `zones[${idx}].image`);
+    const layout = enumOf(z.layout, LAYOUT_PRESETS, 'auto', `zones[${idx}].layout`);
+    const needsImage = !z.tradeData && !z.equityData && !z.compare && !z.steps && !(Array.isArray(z.kpis) && z.kpis.length >= 2);
+    const image = z.image !== undefined
+      ? reqStr(z.image, `zones[${idx}].image`)
+      : (needsImage ? reqStr(z.image, `zones[${idx}].image`) : '');
 
     let narration;
     if (typeof z.narration === 'string' && z.narration.trim()) {
@@ -158,11 +195,19 @@ export function parseEpisode(raw) {
       ...(z.name ? { name: String(z.name) } : {}),
       ...(z.kicker !== undefined ? { kicker: optStr(z.kicker, '') } : {}),
       heading,
+      layout,
       accent: enumOf(z.accent, ['red', 'green', 'amber', 'ink'], 'red', `zones[${idx}].accent`),
       narration,
-      image,
+      ...(image ? { image } : {}),
       ...(z.imageSide !== undefined ? { imageSide: enumOf(z.imageSide, ['left', 'right'], undefined, `zones[${idx}].imageSide`) } : {}),
       ...(z.arrowToBadge !== undefined ? { arrowToBadge: Boolean(z.arrowToBadge) } : {}),
+      ...(typeof z.highlightText === 'string' && z.highlightText.trim() ? { highlightText: z.highlightText.trim() } : {}),
+      ...(isPlainObject(z.tradeData) ? { tradeData: z.tradeData } : {}),
+      ...(isPlainObject(z.equityData) ? { equityData: z.equityData } : {}),
+      ...(Array.isArray(z.kpis) ? { kpis: z.kpis } : {}),
+      ...(isPlainObject(z.compare) ? { compare: z.compare } : {}),
+      ...(Array.isArray(z.steps) ? { steps: z.steps } : {}),
+      ...(isPlainObject(z.stamp) ? { stamp: z.stamp } : {}),
       ...(cta ? { cta } : {})
     };
 
@@ -262,6 +307,23 @@ export function parseEpisode(raw) {
   const zoomOutAtEnd = raw.zoomOutAtEnd ?? (!SERIES_100_TEMPLATES.includes(template) && ratio !== '9:16');
   const defaultTail = zoomOutAtEnd ? 3.15 : 1.15;
 
+  let theme;
+  if (typeof raw.theme === 'string') {
+    theme = enumOf(raw.theme, THEME_PRESET_NAMES, 'whiteboard-pro', 'theme');
+  } else if (isPlainObject(raw.theme)) {
+    theme = raw.theme;
+  } else {
+    theme = 'whiteboard-pro';
+  }
+
+  const vsRaw = isPlainObject(raw.visualStyle) ? raw.visualStyle : {};
+  const visualStyle = {
+    hud: vsRaw.hud ?? true,
+    captionsOverlay: enumOf(vsRaw.captionsOverlay, ['karaoke', 'minimal', 'none'], 'karaoke', 'visualStyle.captionsOverlay'),
+    vfx: vsRaw.vfx ?? true,
+    wobble: vsRaw.wobble ?? true
+  };
+
   return {
     version: 1,
     title: optStr(raw.title, 'Nhật Ký Bot MT5'),
@@ -269,6 +331,8 @@ export function parseEpisode(raw) {
     ratio,
     fps: intInRange(raw.fps, 15, 60, 30, 'fps'),
     zoomOutAtEnd,
+    theme,
+    visualStyle,
     hand: {
       style: enumOf(handRaw.style, ['illustrated', 'none'], 'illustrated', 'hand.style'),
       scale: posNum(handRaw.scale, 0.92, 'hand.scale'),
@@ -368,13 +432,39 @@ export function parseProjectManifest(raw) {
     };
   }
 
+  const rawCaptionWords = Array.isArray(raw.captionWords) ? raw.captionWords : [];
+  const captionWords = rawCaptionWords
+    .filter(w => isPlainObject(w) && typeof w.word === 'string')
+    .map(w => ({
+      word: w.word,
+      start: Math.max(0, num(w.start, 0)),
+      end: Math.max(0, num(w.end, num(w.start, 0) + 0.1))
+    }));
+
+  const vsRaw = isPlainObject(raw.visualStyle) ? raw.visualStyle : {};
+  const visualStyle = {
+    hud: vsRaw.hud ?? false,
+    captionsOverlay: enumOf(vsRaw.captionsOverlay, ['karaoke', 'minimal', 'none'], 'none', 'visualStyle.captionsOverlay'),
+    vfx: vsRaw.vfx ?? true,
+    wobble: vsRaw.wobble ?? true
+  };
+
+  let themeField;
+  if (typeof raw.theme === 'string') {
+    themeField = enumOf(raw.theme, THEME_PRESET_NAMES, 'whiteboard-pro', 'theme');
+  } else if (isPlainObject(raw.theme)) {
+    themeField = raw.theme;
+  }
+
   return {
     version: 1,
     title: optStr(raw.title, 'Nhật Ký Bot MT5'),
     width: intInRange(raw.width, 256, 3840, 1920, 'width'),
     height: intInRange(raw.height, 256, 3840, 1080, 'height'),
     fps: intInRange(raw.fps, 15, 60, 30, 'fps'),
-    ...(isPlainObject(raw.theme) ? { theme: raw.theme } : {}),
+    ...(themeField !== undefined ? { theme: themeField } : {}),
+    visualStyle,
+    ...(typeof raw.hudLabel === 'string' && raw.hudLabel.trim() ? { hudLabel: raw.hudLabel.trim() } : {}),
     voice: {
       ...(voiceRaw.script ? { script: String(voiceRaw.script) } : {}),
       path: optStr(voiceRaw.path, 'audio/narration.wav'),
@@ -394,6 +484,7 @@ export function parseProjectManifest(raw) {
     ...(bgm ? { bgm } : {}),
     ...(raw.resources !== undefined ? { resources: parseResourceConfig(raw.resources, 'project.resources') } : {}),
     captions,
+    ...(captionWords.length ? { captionWords } : {}),
     sfx,
     shots
   };
@@ -429,7 +520,7 @@ export function getDesignPlane(width, height) {
 }
 
 export function resolveTheme(manifest) {
-  return { ...WHITEBOARD_THEME, ...(manifest.theme || {}) };
+  return resolveThemePreset(manifest?.theme);
 }
 
 /**

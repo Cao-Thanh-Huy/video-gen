@@ -1,12 +1,25 @@
 import fs from 'node:fs';
 
 const PROCEDURAL_DUR = Object.freeze({
-  marker: 1.6,
-  swoosh: 0.22
+  marker: 1.5,
+  swoosh: 0.24,
+  pop: 0.14,
+  stamp: 0.28,
+  tick: 0.055,
+  confetti: 0.55,
+  heartbeat: 0.72,
+  riser: 0.85,
+  page_turn: 0.26
 });
 
 /**
- * Bộ tổng hợp hiệu ứng âm thanh Foley bằng toán học cho bảng trắng (marker, swoosh)
+ * Bộ tổng hợp hiệu ứng âm thanh Foley & UI bằng toán học cho Video Studio:
+ * - marker: tiếng bút dạ nét vẽ bảng trắng (bandpass felt-tip texture)
+ * - swoosh: tiếng lướt chuyển cảnh camera
+ * - pop: tiếng nảy nhẹ khi thẻ KPI/callout bật ra
+ * - stamp: tiếng đóng dấu trầm chắc cho TP HIT / SL CUT
+ * - tick: tiếng đếm số fintech tinh tế
+ * - confetti: tiếng lấp lánh nhẹ ăn mừng chốt lời
  */
 export function synthesizeProceduralSfxWav(sfxEvents, durationSec, outWavPath) {
   const rate = 48000;
@@ -26,7 +39,11 @@ export function synthesizeProceduralSfxWav(sfxEvents, durationSec, outWavPath) {
     const startSample = Math.round((sfx.time || 0) * rate);
     const sampleLen = Math.floor(lenSec * rate);
 
-    let lowpass = 0;
+    let lp1 = 0;
+    let lp2 = 0;
+    let hpPrev = 0;
+    let phase = 0;
+
     for (let i = 0; i < sampleLen; i++) {
       const idx = startSample + i;
       if (idx >= totalSamples) break;
@@ -35,12 +52,71 @@ export function synthesizeProceduralSfxWav(sfxEvents, durationSec, outWavPath) {
       let val = 0;
 
       if (sfx.kind === 'swoosh') {
-        lowpass = lowpass * 0.76 + whiteNoise() * 0.24;
-        val = lowpass * Math.sin(Math.pow(u, 0.8) * Math.PI) * 2.2;
+        // Quét tần số lọc gió êm theo hình chuông
+        const cutoff = 0.08 + 0.34 * Math.sin(u * Math.PI);
+        lp1 = lp1 + cutoff * (whiteNoise() - lp1);
+        lp2 = lp2 + cutoff * (lp1 - lp2);
+        const env = Math.sin(Math.pow(u, 0.82) * Math.PI);
+        val = lp2 * env * 2.4;
       } else if (sfx.kind === 'marker') {
-        const stroke = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * 9 * t), 1.4);
-        lowpass = lowpass * 0.78 + whiteNoise() * 0.22;
-        val = lowpass * stroke * Math.sin(u * Math.PI) * 0.85;
+        // Tiếng bút dạ sột soạt mượt nhờ bandpass lọc bớt ù trầm và chói gắt
+        const n = whiteNoise();
+        lp1 = lp1 * 0.72 + n * 0.28;
+        const hp = lp1 - hpPrev * 0.92;
+        hpPrev = lp1;
+        const stroke = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * 8.5 * t + Math.sin(t * 17)), 1.5);
+        const env = Math.sin(u * Math.PI);
+        val = hp * stroke * env * 0.95;
+      } else if (sfx.kind === 'pop') {
+        // Tiếng pop UI nảy nhẹ (tăng tần số nhanh 280Hz -> 620Hz)
+        const freq = 280 + 340 * Math.pow(u, 0.55);
+        phase += (2 * Math.PI * freq) / rate;
+        const env = Math.pow(1 - u, 2.4) * Math.min(1, u * 18);
+        val = Math.sin(phase) * env * 0.85;
+      } else if (sfx.kind === 'stamp') {
+        // Tiếng đóng dấu trầm chắc (pitch drop 155Hz -> 48Hz + tiếng giấy đập ngắn)
+        const freq = 48 + 107 * Math.exp(-u * 14);
+        phase += (2 * Math.PI * freq) / rate;
+        const thump = Math.sin(phase) * Math.exp(-u * 10);
+        const slap = whiteNoise() * Math.exp(-u * 38) * 0.32;
+        val = (thump * 0.9 + slap) * 1.1;
+      } else if (sfx.kind === 'tick') {
+        // Tiếng click nhẹ sắc gọn cho bộ đếm số
+        const freq = 1400 - 450 * u;
+        phase += (2 * Math.PI * freq) / rate;
+        const env = Math.exp(-u * 26);
+        val = Math.sin(phase) * env * 0.65;
+      } else if (sfx.kind === 'confetti') {
+        // Tiếng lấp lánh nhẹ hợp âm major triad mềm + hạt giấy
+        const env = Math.pow(1 - u, 1.8) * Math.min(1, u * 16);
+        const shimmer =
+          Math.sin(2 * Math.PI * 1046.5 * t) * 0.35 +
+          Math.sin(2 * Math.PI * 1318.5 * t) * 0.30 +
+          Math.sin(2 * Math.PI * 1568.0 * t) * 0.25;
+        lp1 = lp1 * 0.85 + whiteNoise() * 0.15;
+        const crackle = lp1 * Math.exp(-u * 12) * 0.35;
+        val = (shimmer * 0.5 + crackle) * env;
+      } else if (sfx.kind === 'heartbeat') {
+        // Hai nhịp tim trầm hồi hộp (lub-dub) khi giá quét sát SL
+        const beat1 = t < 0.22 ? Math.sin(2 * Math.PI * (64 - 22 * (t / 0.22)) * t) * Math.exp(-t * 16) : 0;
+        const t2 = t - 0.24;
+        const beat2 = t2 >= 0 && t2 < 0.26 ? Math.sin(2 * Math.PI * (58 - 20 * (t2 / 0.26)) * t2) * Math.exp(-t2 * 14) * 0.82 : 0;
+        val = (beat1 + beat2) * 1.15;
+      } else if (sfx.kind === 'riser') {
+        // Nhịp tăng tốc mượt trước khi giá lao vào mục tiêu TP
+        const freq = 260 + 620 * (u * u);
+        phase += (2 * Math.PI * freq) / rate;
+        const env = Math.pow(u, 1.5) * Math.min(1, (1 - u) * 14);
+        lp1 = lp1 * 0.86 + whiteNoise() * 0.14;
+        val = (Math.sin(phase) * 0.32 + lp1 * 0.45) * env;
+      } else if (sfx.kind === 'page_turn') {
+        // Tiếng lật giấy bảng trắng gọn gàng khi chuyển lệnh
+        const n = whiteNoise();
+        lp1 = lp1 * 0.65 + n * 0.35;
+        const hp = lp1 - hpPrev * 0.88;
+        hpPrev = lp1;
+        const env = Math.sin(Math.pow(u, 0.7) * Math.PI);
+        val = hp * env * 1.4;
       }
 
       mixBuf[idx] += val * gain;
