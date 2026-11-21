@@ -9,7 +9,15 @@ import { THEME_PRESET_NAMES, loadAndValidateProject } from '../src/core/schema.m
 import { synthesizeProceduralSfxWav } from '../src/engine/audio-sfx.mjs';
 import { createProjectPainter } from '../src/engine/canvas-renderer.mjs';
 import { prepareSketchAsset } from '../src/engine/sketch-tracer.mjs';
-import { buildAnimatedCandles, evaluateLiveTradeMetrics } from '../src/engine/live-charts.mjs';
+import {
+  buildAnimatedCandles,
+  evaluateLiveTradeMetrics,
+  getEventCandleProgress,
+  inverseWarpTradeProgress,
+  warpTradeProgress
+} from '../src/engine/live-charts.mjs';
+import { resolveBotMood } from '../src/engine/bot-mascot.mjs';
+import { generateEpisodeThumbnail } from '../src/engine/thumbnail.mjs';
 import { compileEpisodeToManifest } from '../src/pipeline/episode-compiler.mjs';
 
 test('Contour Stroke Tracer v8 tạo đường nét liên thông (traceMode=contour, strokeBreaks)', async () => {
@@ -268,6 +276,70 @@ test('Quy tắc giao dịch biểu đồ động: lệnh thắng tuyệt đối 
     assert.ok(lossCandles[i].h < lossBuy.tp, `Nến #${i} chạm TP ở lệnh THUA!`);
     assert.ok(lossCandles[i].l > lossBuy.sl, `Nến #${i} chạm SL sớm trước nến thoát lệnh!`);
   }
-  const midPeak = evaluateLiveTradeMetrics(lossBuy, 0.22);
+  const midPeak = evaluateLiveTradeMetrics(lossBuy, 0.34);
   assert.ok(midPeak.liveNet > 0, `Live P&L lúc đỉnh xanh đầu phiên phải dương, nhận được ${midPeak.liveNet}`);
+});
+
+test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đề không spoiler, Bot thoại theo lệnh & Thumbnail 1280x720', () => {
+  // 1. Kiểm tra warpTradeProgress & inverseWarpTradeProgress khép kín
+  const eventP = getEventCandleProgress(16);
+  const dramaRatio = 0.48;
+  assert.ok(Math.abs(warpTradeProgress(dramaRatio, dramaRatio, eventP) - eventP) < 1e-6);
+  assert.ok(Math.abs(inverseWarpTradeProgress(eventP, dramaRatio, eventP) - dramaRatio) < 1e-6);
+
+  // 2. Kiểm tra trên tập mẫu thật với audio/words.json có sẵn
+  const tapDir = path.join(PROJECTS_DIR, 'tap-01-lenh-001-003');
+  const episode = JSON.parse(fs.readFileSync(path.join(tapDir, 'episode.json'), 'utf8'));
+  const mt5Context = JSON.parse(fs.readFileSync(path.join(tapDir, 'mt5-context.json'), 'utf8'));
+  const wordsPath = path.join(tapDir, 'audio', 'words.json');
+  const wordsData = fs.existsSync(wordsPath) ? JSON.parse(fs.readFileSync(wordsPath, 'utf8')) : null;
+
+  const voiceDurationSec = wordsData?.sentences?.at(-1)?.end || 0;
+  const manifest = compileEpisodeToManifest(episode, { mt5Context, wordsData, voiceDurationSec });
+  assert.ok(manifest.accountTimeline?.events?.length === 3, 'Phải có accountTimeline đủ 3 lệnh');
+  assert.ok(manifest.audioCues?.tensionWindows?.length >= 1, 'Phải có tensionWindows cho lệnh quét sát SL');
+
+  // Tiêu đề lệnh #002 ban đầu trung tính không lộ kết quả, chỉ reveal đúng hitLocalSec
+  const shot2 = manifest.shots[2];
+  const heading2 = shot2.layers.find(l => l.type === 'text' && l.handWrite);
+  assert.ok(heading2, 'Shot #002 phải có tiêu đề viết tay');
+  assert.ok(!/CHỐT LỜI|CẮT LỖ/i.test(heading2.text), `Tiêu đề ban đầu không được spoil kết quả: "${heading2.text}"`);
+  assert.ok(typeof heading2.revealAt === 'number' && /CHỐT LỜI/i.test(heading2.revealText), 'Phải có revealText chốt kết quả đúng lúc TP');
+
+  // Lệnh #002 với words.json thật phải có dramaRatio và tại đúng dramaRatio Live P&L đang đỏ + Bot toát mồ hôi + nói đúng 29.5 pip
+  const lc2 = shot2.layers.find(l => l.type === 'live_candlestick');
+  if (wordsData) {
+    assert.ok(typeof lc2.dramaRatio === 'number', 'Lệnh #002 phải bắt được dramaRatio từ cụm "quét ngược"');
+    const atDrama = evaluateLiveTradeMetrics(lc2.trade, lc2.dramaRatio, { dramaRatio: lc2.dramaRatio });
+    assert.ok(atDrama.liveNet < 0, `Tại đúng tiếng "quét ngược", Live P&L phải âm đỏ, nhận được ${atDrama.liveNet}`);
+    const botAtDrama = resolveBotMood(lc2.trade, lc2.dramaRatio, { dramaRatio: lc2.dramaRatio });
+    assert.equal(botAtDrama.mood, 'sweat');
+    assert.ok(botAtDrama.line.includes('29.5'), `Lời thoại Bot phải nhắc đúng 29.5 pip: "${botAtDrama.line}"`);
+  }
+
+  // 3. Thumbnail 1280x720 PNG tự động
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-v4-'));
+  try {
+    const thumbPath = generateEpisodeThumbnail(manifest, path.join(tmpDir, 'thumbnail.png'));
+    assert.ok(fs.existsSync(thumbPath) && fs.statSync(thumbPath).size > 20000);
+    const sig = fs.readFileSync(thumbPath).subarray(0, 8);
+    assert.equal(sig.toString('hex'), '89504e470d0a1a0a', 'Thumbnail phải là file PNG hợp lệ');
+
+    // Kiểm tra thêm các SFX mới click + bell + heartbeat + riser + page_turn
+    const wavPath = path.join(tmpDir, 'sfx-v4.wav');
+    synthesizeProceduralSfxWav(
+      [
+        { time: 0.05, kind: 'click', gain: 0.3 },
+        { time: 0.2, kind: 'bell', gain: 0.25 },
+        { time: 0.5, kind: 'heartbeat', gain: 0.3 },
+        { time: 0.8, kind: 'riser', gain: 0.25 },
+        { time: 1.1, kind: 'page_turn', gain: 0.25 }
+      ],
+      1.6,
+      wavPath
+    );
+    assert.ok(fs.existsSync(wavPath) && fs.statSync(wavPath).size > 44);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

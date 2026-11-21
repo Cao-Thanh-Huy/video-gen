@@ -468,6 +468,7 @@ export function parseProjectManifest(raw) {
     visualStyle,
     ...(typeof raw.hudLabel === 'string' && raw.hudLabel.trim() ? { hudLabel: raw.hudLabel.trim() } : {}),
     ...(isPlainObject(raw.accountTimeline) ? { accountTimeline: raw.accountTimeline } : {}),
+    ...(isPlainObject(raw.audioCues) ? { audioCues: raw.audioCues } : {}),
     voice: {
       ...(voiceRaw.script ? { script: String(voiceRaw.script) } : {}),
       path: optStr(voiceRaw.path, 'audio/narration.wav'),

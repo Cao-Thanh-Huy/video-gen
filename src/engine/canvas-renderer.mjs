@@ -530,7 +530,9 @@ export async function createProjectPainter(project) {
             const p = typeof s.progress === 'number'
               ? s.progress
               : clamp((shotLocalTime - (s.syncFrom ?? from)) / dur, 0, 1);
-            const live = s.trade ? evaluateLiveTradeMetrics(s.trade, p) : { liveR: s.liveR ?? 0 };
+            const live = s.trade
+              ? evaluateLiveTradeMetrics(s.trade, p, { dramaRatio: s.dramaRatio ?? null })
+              : { liveR: s.liveR ?? 0 };
             drawRMeter(ctx, s.w || 414, s.h || 68, {
               liveR: live.liveR,
               minR: s.minR ?? -1.1,
@@ -554,7 +556,9 @@ export async function createProjectPainter(project) {
             const p = typeof s.progress === 'number'
               ? s.progress
               : clamp((shotLocalTime - (s.syncFrom ?? from)) / dur, 0, 1);
-            const liveMetrics = s.trade ? evaluateLiveTradeMetrics(s.trade, p) : null;
+            const liveMetrics = s.trade
+              ? evaluateLiveTradeMetrics(s.trade, p, { dramaRatio: s.dramaRatio ?? null })
+              : null;
             drawRollingCounter(ctx, s.w || 380, s.h || 148, {
               label: s.label,
               startValue: s.startValue ?? 0,
@@ -729,6 +733,8 @@ export async function createProjectPainter(project) {
           break;
         }
         case 'text': {
+          const isRevealed = typeof s.revealAt === 'number' && s.revealText && shotLocalTime >= s.revealAt;
+          const activeText = isRevealed ? s.revealText : s.text;
           const fontFam = FONT_CATALOG[s.font || 'hand']?.family || FONT_CATALOG.hand.family;
           const fontSize = s.size || 52;
           ctx.font = `700 ${fontSize}px "${fontFam}"`;
@@ -740,9 +746,26 @@ export async function createProjectPainter(project) {
                 : clamp((shotLocalTime - from) / dur, 0, 1))
             : (s.progress ?? 1);
           const writeProg = s.handWrite ? applyEasing(rawProg, 'smooth') : rawProg;
-          const allLines = wrapVietnameseLines(ctx, s.text, s.w || 900);
+          const allLines = wrapVietnameseLines(ctx, activeText, s.w || 900);
           const lh = fontSize * 1.32;
-          const textColor = resolveSemanticAccent(s.color || theme.ink, theme);
+          const textColor = resolveSemanticAccent((isRevealed && s.revealColor) ? s.revealColor : (s.color || theme.ink), theme);
+
+          if (isRevealed && shouldPaint) {
+            // Đổi sang tiêu đề chốt kết quả ngay đúng giây chạm TP/SL với hiệu ứng pop bật rõ nét
+            const revU = clamp((shotLocalTime - s.revealAt) / 0.34, 0, 1);
+            const popScale = 0.88 + 0.12 * applyEasing(revU, 'out-back');
+            ctx.save();
+            ctx.translate(0, fontSize * 0.5);
+            ctx.scale(popScale, popScale);
+            ctx.translate(0, -fontSize * 0.5);
+            ctx.fillStyle = textColor;
+            ctx.textAlign = s.align || 'left';
+            allLines.forEach((line, idx) => {
+              ctx.fillText(line, 0, idx * lh);
+            });
+            ctx.restore();
+            break;
+          }
 
           if (s.handWrite) {
             const lineWidths = allLines.map(l => Math.max(1, ctx.measureText(l).width));
@@ -911,9 +934,11 @@ export async function createProjectPainter(project) {
           const w = s.w || 220;
           const pts = [[0, 2], [w * 0.3, -2], [w * 0.65, 3], [w, -1]];
           const p = s.progress ?? 1;
-          const col = resolveSemanticAccent(s.color || theme.accent, theme);
+          const isRev = typeof s.revealAt === 'number' && s.revealColor && shotLocalTime >= s.revealAt;
+          const col = resolveSemanticAccent(isRev ? s.revealColor : (s.color || theme.accent), theme);
+          const flashExtra = isRev ? Math.max(0, 1 - (shotLocalTime - s.revealAt) / 0.35) * 2.5 : 0;
           const curLocal = shouldPaint
-            ? drawProgressivePath(ctx, pts, s.lineWidth || 7, col, p)
+            ? drawProgressivePath(ctx, pts, (s.lineWidth || 7) + flashExtra, col, p)
             : samplePathPoint(pts, p);
           if (penSpans && isHandLayer && curLocal) {
             const [tStart, tEnd] = progressWindow(rawLayer, 0.5);

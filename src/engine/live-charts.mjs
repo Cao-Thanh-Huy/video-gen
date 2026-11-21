@@ -22,6 +22,42 @@ function formatMoveValue(val, moveUnit) {
   return num.toFixed(1);
 }
 
+export const EVENT_CANDLE_INDEX = 5;
+
+export function getEventCandleProgress(candleCount = 16) {
+  return (EVENT_CANDLE_INDEX + 0.85) / Math.max(8, candleCount);
+}
+
+/**
+ * Biến đổi tuyến tính từng đoạn (Piecewise Time-Warp) để khớp CẢ 2 MỐC GIỌNG ĐỌC:
+ * - Mốc 1 (dramaRatio): đúng tiếng "quét ngược" / "xanh nhẹ" -> nến chạm đúng đáy râu / đỉnh xanh (eventPos)
+ * - Mốc 2 (1.0): đúng tiếng "chốt lời" / "cắt lỗ" -> nến cuối chạm đúng TP / SL
+ */
+export function warpTradeProgress(rawP, dramaRatio = null, eventP = getEventCandleProgress(16)) {
+  const p = clamp(rawP, 0, 1);
+  if (typeof dramaRatio !== 'number' || !Number.isFinite(dramaRatio) || dramaRatio <= 0.14 || dramaRatio >= 0.82) {
+    return p;
+  }
+  if (p <= dramaRatio) {
+    return (p / dramaRatio) * eventP;
+  }
+  return eventP + ((p - dramaRatio) / Math.max(0.001, 1 - dramaRatio)) * (1 - eventP);
+}
+
+/**
+ * Ánh xạ ngược từ tiến độ nến (warpedP) về tiến độ thời gian thật (rawP) để bàn tay H3 khoanh đúng giây giọng đọc
+ */
+export function inverseWarpTradeProgress(targetP, dramaRatio = null, eventP = getEventCandleProgress(16)) {
+  const tp = clamp(targetP, 0, 1);
+  if (typeof dramaRatio !== 'number' || !Number.isFinite(dramaRatio) || dramaRatio <= 0.14 || dramaRatio >= 0.82) {
+    return tp;
+  }
+  if (tp <= eventP) {
+    return (tp / Math.max(0.001, eventP)) * dramaRatio;
+  }
+  return dramaRatio + ((tp - eventP) / Math.max(0.001, 1 - eventP)) * (1 - dramaRatio);
+}
+
 /**
  * Tạo chuỗi 16 cây nến OHLC tự nhiên & TUYỆT ĐỐI TÔN TRỌNG QUY TẮC TP/SL:
  * - Lệnh THẮNG (TP): KHÔNG BAO GIỜ có bất kỳ râu/thân nến nào chạm hoặc xuyên qua đường SL!
@@ -99,7 +135,7 @@ export function buildAnimatedCandles(trade, count = 16) {
   }
 
   const n = Math.max(12, Math.min(20, count));
-  const eventPos = 3;
+  const eventPos = Math.min(EVENT_CANDLE_INDEX, n - 4);
   const exitPos = n - 1;
   const seedBase = Number(trade?.tradeNo || 1) * 37 + Math.round(entry * 10);
 
@@ -215,14 +251,15 @@ export function buildAnimatedCandles(trade, count = 16) {
  * - Khi lệnh thắng đang bị quét ngược (MAE), Live P&L hiển thị ĐỎ âm thực tế trước khi lật XANH lên TP.
  * - Khi lệnh thua đang xanh đầu phiên (MFE), Live P&L hiển thị XANH dương trước khi quay đầu về ĐỎ chạm SL.
  */
-export function evaluateLiveTradeMetrics(trade, progress) {
-  const p = clamp(progress, 0, 1);
+export function evaluateLiveTradeMetrics(trade, rawProgress, { dramaRatio = null } = {}) {
+  const candles = buildAnimatedCandles(trade);
+  const eventP = getEventCandleProgress(candles.length);
+  const p = warpTradeProgress(rawProgress, dramaRatio, eventP);
   const netTarget = Number(trade?.netProfit || 0);
   const rTarget = Number(trade?.rMultiple || 0);
   if (p <= 0.001) return { liveNet: 0, liveR: 0, curPrice: Number(trade?.entryPrice || 0) };
   if (p >= 0.995) return { liveNet: netTarget, liveR: rTarget, curPrice: Number(trade?.exitPrice ?? trade?.entryPrice ?? 0) };
 
-  const candles = buildAnimatedCandles(trade);
   const entry = Number(trade?.entryPrice ?? candles[0].c);
   const exit = Number(trade?.exitPrice ?? candles.at(-1).c);
   const exitDelta = exit - entry;
@@ -303,13 +340,17 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
   ctx.font = `700 22px "${FONT_CATALOG.sansBold.family}"`;
   ctx.fillText(titleText, 24, 31);
 
-  const p = clamp(progress, 0, 1);
+  const candles = buildAnimatedCandles(trade);
+  const eventP = getEventCandleProgress(candles.length);
+  const dramaRatio = layer.dramaRatio ?? null;
+  const rawP = clamp(progress, 0, 1);
+  const p = warpTradeProgress(rawP, dramaRatio, eventP);
   const sign = isWin ? '+' : '';
-  const { liveNet } = evaluateLiveTradeMetrics(trade, p);
-  const pillText = p >= 0.98
+  const { liveNet } = evaluateLiveTradeMetrics(trade, rawP, { dramaRatio });
+  const pillText = rawP >= 0.96
     ? `${trade.exitReason || (isWin ? 'TP' : 'SL')} (${sign}${Number(trade.netProfit || 0).toFixed(2)}$)`
     : `${liveNet >= 0 ? '+' : ''}${liveNet.toFixed(2)}$`;
-  const pillCol = p >= 0.98
+  const pillCol = rawP >= 0.96
     ? accent
     : (liveNet >= 0 ? (theme?.green || '#15803D') : (theme?.red || '#DC2626'));
   drawMiniPill(ctx, w - 92, 31, pillText, pillCol, theme, 16);
@@ -322,7 +363,6 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
   ctx.lineTo(w - 18, padT - 6);
   ctx.stroke();
 
-  const candles = buildAnimatedCandles(trade);
   const entryPrice = Number(trade.entryPrice ?? candles[0].c);
   const exitPrice = Number(trade.exitPrice ?? candles.at(-1).c);
   const sl = Number(trade.sl || 0);
@@ -667,14 +707,16 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     }
   }
 
-  // Trả về quỹ đạo ngòi bút khoanh vòng sự kiện trên biểu đồ để bàn tay H3 đưa vào khoanh thực tế!
+  // Trả về quỹ đạo ngòi bút khoanh vòng sự kiện trên biểu đồ khớp chính xác mốc dramaRatio theo giọng đọc!
   if (exc) {
     const drawDur = layer.drawDuration || 3.4;
     const layerFrom = layer.from ?? 0;
     const ex = getCx(exc.idx);
     const ey = mapY(exc.price);
-    const tStart = layerFrom + ((exc.idx + 0.5) / candles.length) * drawDur;
-    const tEnd = layerFrom + ((exc.idx + 1.9) / candles.length) * drawDur;
+    const rawStartU = inverseWarpTradeProgress((exc.idx + 0.5) / candles.length, dramaRatio, eventP);
+    const rawEndU = inverseWarpTradeProgress(Math.min(0.92, (exc.idx + 1.9) / candles.length), dramaRatio, eventP);
+    const tStart = layerFrom + rawStartU * drawDur;
+    const tEnd = layerFrom + Math.max(rawStartU + 0.08, rawEndU) * drawDur;
     const circlePt = (u) => {
       const ang = -Math.PI * 0.6 + clamp(u, 0, 1) * Math.PI * 2.12;
       return { localX: ex + Math.cos(ang) * 24, localY: ey + Math.sin(ang) * 20 };

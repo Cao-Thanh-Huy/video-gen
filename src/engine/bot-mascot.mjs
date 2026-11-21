@@ -12,28 +12,51 @@ import { drawStyledCard } from './themes.mjs';
  * - 'celebrate': Chạm TP -> ăn mừng nhảy lên, mắt sao lấp lánh
  * - 'shield': Chạm SL -> giơ khiên bảo vệ vốn điềm tĩnh
  */
-export function resolveBotMood(trade, progress) {
+function fmtPips(val, unit) {
+  const n = Math.abs(Number(val || 0));
+  if (!n) return '';
+  const numStr = unit === 'giá' ? String(Math.round(n)) : n.toFixed(1);
+  return `${numStr} ${unit || 'pip'}`;
+}
+
+export function resolveBotMood(trade, progress, { dramaRatio = null } = {}) {
   const p = clamp(progress, 0, 1);
   const isWin = Number(trade?.netProfit || 0) >= 0;
+  const sym = trade?.symbol || 'MT5';
+  const side = String(trade?.side || 'BUY').toUpperCase();
+  const unit = trade?.moveUnit || 'pip';
+  const rAbs = Math.abs(Number(trade?.rMultiple || 0)).toFixed(2);
+  const maeStr = fmtPips(trade?.maePips, unit);
+  const mfeStr = fmtPips(trade?.mfePips, unit);
 
   if (p >= 0.95) {
     return isWin
-      ? { mood: 'celebrate', line: 'Chốt lời gọn gàng! Giữ trọn sóng!' }
-      : { mood: 'shield', line: 'Cắt lỗ kỷ luật! Bảo vệ tài khoản!' };
+      ? { mood: 'celebrate', line: `Chạm TP +${rAbs}R! Giữ trọn sóng ${sym}!` }
+      : { mood: 'shield', line: `Cắt lỗ gọn -${rAbs}R — bảo vệ vốn an toàn!` };
   }
 
-  if (p < 0.08) {
-    return { mood: 'curious', line: 'Vào lệnh đúng tín hiệu...' };
+  if (p < 0.07) {
+    return { mood: 'curious', line: `Vào ${side} ${sym} đúng tín hiệu...` };
   }
 
-  const { liveR } = evaluateLiveTradeMetrics(trade, p);
-  if (liveR <= -0.32) {
-    return { mood: 'sweat', line: 'Giá quét sát SL... Không dời tay!' };
+  const { liveR } = evaluateLiveTradeMetrics(trade, p, { dramaRatio });
+  if (liveR <= -0.28) {
+    return {
+      mood: 'sweat',
+      line: isWin && maeStr
+        ? `Quét -${maeStr} sát SL... không dời tay!`
+        : `${sym} gãy cấu trúc... giữ đúng SL!`
+    };
   }
-  if (liveR >= 0.25) {
-    return { mood: 'hopeful', line: 'Giá chạy đúng hướng, giữ vững!' };
+  if (liveR >= 0.20) {
+    return {
+      mood: 'hopeful',
+      line: !isWin && mfeStr
+        ? `Đầu phiên xanh +${mfeStr}, theo sát nến!`
+        : `Bật ngược đẹp! Thẳng tiến mục tiêu TP!`
+    };
   }
-  return { mood: 'curious', line: 'Đang theo dõi sát cấu trúc nến...' };
+  return { mood: 'curious', line: `Đang theo dõi sát nến ${sym}...` };
 }
 
 /**
@@ -44,7 +67,7 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
   const h = layer.h || 176;
   const trade = layer.trade || null;
   const info = trade
-    ? resolveBotMood(trade, progress)
+    ? resolveBotMood(trade, progress, { dramaRatio: layer.dramaRatio ?? null })
     : { mood: layer.mood || 'curious', line: layer.speech || 'Kỷ luật 100 lệnh thật!' };
 
   const { mood, line } = info;
@@ -110,13 +133,24 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
   ctx.fill();
   ctx.stroke();
 
-  // Ăng-ten trên đỉnh đầu
+  // Ăng-ten trên đỉnh đầu + sóng tín hiệu phát ra khi căng thẳng / ăn mừng
   ctx.strokeStyle = ink;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, -34);
   ctx.lineTo(0, -47);
   ctx.stroke();
+  if (mood === 'sweat' || mood === 'celebrate') {
+    const sigPhase = (globalTime * (mood === 'sweat' ? 2.6 : 1.9)) % 1;
+    ctx.save();
+    ctx.strokeStyle = pal.accent;
+    ctx.globalAlpha *= (1 - sigPhase) * 0.72;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, -50, 7 + sigPhase * 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.fillStyle = pal.accent;
   ctx.beginPath();
   ctx.arc(0, -50, 5.5, 0, Math.PI * 2);

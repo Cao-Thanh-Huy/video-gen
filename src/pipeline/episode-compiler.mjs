@@ -11,6 +11,7 @@ const ACCENT_HEX = Object.freeze({
   red: '#DC2626',
   green: '#15803D',
   amber: '#D97706',
+  sky: '#0284C7',
   ink: '#1E1C1A'
 });
 
@@ -241,13 +242,27 @@ function enrichZonesWithMt5Context(zones, mt5Context) {
   });
 }
 
-function pushHeaderLayers(layers, { zone, index, shotDur, isPortrait, cx, topY, accentColor }) {
+function pushHeaderLayers(
+  layers,
+  {
+    zone,
+    index,
+    shotDur,
+    isPortrait,
+    cx,
+    topY,
+    accentColor,
+    initialHeading = null,
+    revealAt = null,
+    revealAccentColor = null
+  }
+) {
   const kickerH = zone.kicker ? (isPortrait ? 44 : 26) : 0;
   const underOffset = isPortrait ? 70 : 48;
-  const seqHeadingFrom = index === 0 ? 0.18 : 0.44;
-  const headWriteDur = Number(Math.min(0.88, Math.max(0.62, shotDur * 0.085)).toFixed(2));
-  const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + 0.14).toFixed(2));
-  const underDur = 0.42;
+  const seqHeadingFrom = index === 0 ? 0.12 : 0.24;
+  const headWriteDur = Number(Math.min(0.68, Math.max(0.48, shotDur * 0.068)).toFixed(2));
+  const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + 0.06).toFixed(2));
+  const underDur = 0.34;
 
   let headerCurY = topY;
   if (zone.kicker) {
@@ -263,32 +278,36 @@ function pushHeaderLayers(layers, { zone, index, shotDur, isPortrait, cx, topY, 
       align: 'center',
       from: seqHeadingFrom,
       enter: 'fade',
-      enterDuration: 0.25
+      enterDuration: 0.22
     });
     headerCurY += kickerH;
   }
 
-  const titleSize = isPortrait ? (zone.heading.length > 28 ? 44 : 48) : (zone.heading.length > 34 ? 34 : 38);
+  const displayHeading = initialHeading || zone.heading;
+  const hasRevealSwap = Boolean(initialHeading && typeof revealAt === 'number' && initialHeading !== zone.heading);
+  const longestLen = Math.max(displayHeading.length, zone.heading.length);
+  const titleSize = isPortrait ? (longestLen > 28 ? 44 : 48) : (longestLen > 34 ? 34 : 38);
   const underW = isPortrait
-    ? Math.min(820, Math.max(460, Math.round(zone.heading.length * 22)))
-    : Math.min(700, Math.max(380, Math.round(zone.heading.length * 18)));
+    ? Math.min(820, Math.max(460, Math.round(longestLen * 22)))
+    : Math.min(700, Math.max(380, Math.round(longestLen * 18)));
 
-  // Vệt bút dạ quang quét nhẹ phía sau nửa sau tiêu đề tạo điểm nhấn thị giác
-  const hlW = Math.min(340, Math.max(180, Math.round(underW * 0.44)));
+  // Vệt bút dạ quang: nếu có chống spoiler thì quét đúng khoảnh khắc chốt kết quả (revealAt)
+  const hlW = Math.min(360, Math.max(190, Math.round(underW * 0.48)));
   layers.push({
     type: 'highlighter',
-    x: Math.round(cx + underW * 0.04),
+    x: Math.round(cx + underW * 0.02),
     y: headerCurY + 4,
     w: hlW,
     h: Math.round(titleSize * 1.06),
-    from: Number((seqHeadingFrom + headWriteDur * 0.55).toFixed(2)),
-    drawDuration: 0.44
+    from: hasRevealSwap ? Number(revealAt.toFixed(2)) : Number((seqHeadingFrom + headWriteDur * 0.55).toFixed(2)),
+    drawDuration: 0.42
   });
 
   layers.push(
     {
       type: 'text',
-      text: zone.heading,
+      text: displayHeading,
+      ...(hasRevealSwap ? { revealAt: Number(revealAt.toFixed(2)), revealText: zone.heading } : {}),
       font: 'hand',
       size: titleSize,
       color: 'ink',
@@ -305,7 +324,8 @@ function pushHeaderLayers(layers, { zone, index, shotDur, isPortrait, cx, topY, 
       x: cx - underW / 2,
       y: headerCurY + underOffset,
       w: underW,
-      color: accentColor,
+      color: hasRevealSwap ? ACCENT_HEX.sky : accentColor,
+      ...(hasRevealSwap && revealAccentColor ? { revealAt: Number(revealAt.toFixed(2)), revealColor: revealAccentColor } : {}),
       lineWidth: isPortrait ? 7 : 5.5,
       from: seqUnderFrom,
       keys: [
@@ -317,11 +337,12 @@ function pushHeaderLayers(layers, { zone, index, shotDur, isPortrait, cx, topY, 
 
   return {
     contentTopY: headerCurY + underOffset + (isPortrait ? 28 : 22),
-    afterHeaderSec: Number((seqUnderFrom + underDur + 0.14).toFixed(2))
+    afterHeaderSec: Number((seqUnderFrom + underDur + 0.08).toFixed(2)),
+    earlyContentSec: Number((seqHeadingFrom + headWriteDur - 0.04).toFixed(2))
   };
 }
 
-function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal = null, accentColor, extraSfx, vfxEvents }) {
+function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, accentColor, extraSfx, vfxEvents }) {
   const isPortrait = plane.isPortrait;
   const cx = 640;
   const layers = [];
@@ -329,43 +350,65 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
   const isWin = Number(trade.netProfit || 0) >= 0;
   const accentKey = isWin ? 'green' : 'red';
 
-  const { contentTopY, afterHeaderSec } = pushHeaderLayers(layers, {
+  // Tính mốc thời gian nội dung & mốc chốt kết quả TRƯỚC để đồng bộ tiêu đề không spoiler + nhịp nến
+  const seqHeadingFrom = index === 0 ? 0.12 : 0.24;
+  const headWriteDur = Number(Math.min(0.68, Math.max(0.48, shotDur * 0.068)).toFixed(2));
+  const chartFrom = Number(Math.max(0.56, seqHeadingFrom + headWriteDur - 0.04).toFixed(2));
+
+  // Khóa chính xác thời điểm nến cuối chạm TP/SL trùng khớp 100% lúc giọng đọc nói "chốt lời" / "cắt lỗ"
+  const fallbackHit = Math.min(shotDur - 1.15, Math.max(chartFrom + 2.2, shotDur * 0.64));
+  const targetHitLocal = verdictCueLocal !== null
+    ? Math.min(shotDur - 0.72, Math.max(chartFrom + 1.8, verdictCueLocal))
+    : fallbackHit;
+  const chartDur = Number(Math.max(1.8, (targetHitLocal - chartFrom) / 0.96).toFixed(2));
+  const hitLocalSec = Number((chartFrom + chartDur * 0.96).toFixed(2));
+
+  // Tính dramaRatio để khóa cây nến quét sát SL / đỉnh xanh trùng khớp đúng lúc giọng đọc kể "quét ngược" / "xanh nhẹ"
+  let dramaRatio = null;
+  if (dramaCueLocal !== null && dramaCueLocal > chartFrom + 0.45 && dramaCueLocal < hitLocalSec - 0.65) {
+    dramaRatio = Number(Math.min(0.68, Math.max(0.24, (dramaCueLocal - chartFrom) / chartDur)).toFixed(3));
+  }
+
+  // Tiêu đề trung tính không lộ kết quả (No-Spoiler): chỉ tiết lộ tiêu đề chốt thắng/thua đúng giây hitLocalSec!
+  const tradeNoPad = String(trade.tradeNo || index).padStart(3, '0');
+  const lotDisp = Number(trade.volume ?? trade.lot ?? 0.01).toFixed(2);
+  const neutralHeading = trade.symbol
+    ? `LỆNH #${tradeNoPad} · ${trade.symbol} ${String(trade.side || 'BUY').toUpperCase()} (${lotDisp} LOT)`
+    : null;
+
+  const { contentTopY } = pushHeaderLayers(layers, {
     zone,
     index,
     shotDur,
     isPortrait,
     cx,
     topY: isPortrait ? 136 : 42,
-    accentColor
+    accentColor,
+    initialHeading: neutralHeading,
+    revealAt: neutralHeading ? hitLocalSec : null,
+    revealAccentColor: accentColor
   });
 
-  const chartFrom = Number(Math.max(0.55, afterHeaderSec - 0.12).toFixed(2));
-  // Khóa chính xác thời điểm nến cuối chạm TP/SL trùng khớp 100% lúc giọng đọc nói "chốt lời" / "cắt lỗ"
-  const fallbackHit = Math.min(shotDur - 1.15, Math.max(chartFrom + 2.2, shotDur * 0.62));
-  const targetHitLocal = verdictCueLocal !== null
-    ? Math.min(shotDur - 0.75, Math.max(chartFrom + 1.8, verdictCueLocal))
-    : fallbackHit;
-  const chartDur = Number(Math.max(1.8, (targetHitLocal - chartFrom) / 0.96).toFixed(2));
-  const hitLocalSec = Number((chartFrom + chartDur * 0.96).toFixed(2));
-
-  // Đảo bố cục trái/phải xen kẽ giữa các lệnh để phá vỡ sự lặp đơn điệu
+  // Đảo bố cục trái/phải xen kẽ + đổi nhẹ kiểu vào khung giữa các lệnh để nhịp xem luôn mới mẻ
   const chartOnRight = !isPortrait && (zone.imageSide === 'right' || (!zone.imageSide && index % 2 === 0));
   const chartW = isPortrait ? 1140 : 736;
   const chartH = isPortrait ? 720 : 482;
   const chartX = isPortrait ? 70 : (chartOnRight ? 490 : 52);
   const chartY = contentTopY;
+  const chartEnter = index % 3 === 1 ? 'slide-up' : (index % 3 === 2 ? (chartOnRight ? 'slide-left' : 'slide-right') : 'pop');
 
   layers.push({
     type: 'live_candlestick',
     trade,
+    ...(dramaRatio !== null ? { dramaRatio } : {}),
     x: chartX,
     y: chartY,
     w: chartW,
     h: chartH,
     from: chartFrom,
     drawDuration: chartDur,
-    enter: 'pop',
-    enterDuration: 0.45
+    enter: chartEnter,
+    enterDuration: 0.42
   });
 
   const colW = isPortrait ? 1100 : 414;
@@ -380,6 +423,7 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     type: 'rolling_counter',
     label: 'TRẠNG THÁI LỆNH (LIVE)',
     trade,
+    ...(dramaRatio !== null ? { dramaRatio } : {}),
     syncFrom: chartFrom,
     startValue: 0,
     endValue: Number(trade.netProfit || 0),
@@ -395,12 +439,12 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     y: curY,
     w: colW,
     h: counterH,
-    from: Number((chartFrom + 0.12).toFixed(2)),
+    from: Number((chartFrom + 0.08).toFixed(2)),
     countDuration: chartDur,
     enter: sideEnter,
-    enterDuration: 0.44
+    enterDuration: 0.40
   });
-  extraSfx.push({ timeOffset: Number((chartFrom + 0.12).toFixed(2)), kind: 'pop', gain: 0.14 });
+  extraSfx.push({ timeOffset: Number((chartFrom + 0.08).toFixed(2)), kind: 'pop', gain: 0.14 });
   curY += counterH + (isPortrait ? 18 : 12);
 
   // 2. Thước đo cảm xúc Risk-Reward (R-Meter) trượt sống từ SL -> Entry -> TP
@@ -409,6 +453,7 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
   layers.push({
     type: 'r_meter',
     trade,
+    ...(dramaRatio !== null ? { dramaRatio } : {}),
     syncFrom: chartFrom,
     syncDuration: chartDur,
     minR: -1.1,
@@ -417,28 +462,29 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     y: curY,
     w: colW,
     h: meterH,
-    from: Number((chartFrom + 0.24).toFixed(2)),
+    from: Number((chartFrom + 0.18).toFixed(2)),
     enter: sideEnter,
-    enterDuration: 0.42
+    enterDuration: 0.38
   });
   curY += meterH + (isPortrait ? 18 : 12);
 
-  // 3. Nhân vật Bot MT5 hoạt hình phản ứng cảm xúc thật theo diễn biến giá (toát mồ hôi / ăn mừng / giơ khiên)
+  // 3. Nhân vật Bot MT5 hoạt hình phản ứng cảm xúc thật theo diễn biến giá (thoại theo đúng thông số từng lệnh!)
   const botH = isPortrait ? 210 : 164;
   layers.push({
     type: 'bot_mascot',
     trade,
+    ...(dramaRatio !== null ? { dramaRatio } : {}),
     syncFrom: chartFrom,
     syncDuration: chartDur,
     x: colX,
     y: curY,
     w: colW,
     h: botH,
-    from: Number((chartFrom + 0.36).toFixed(2)),
+    from: Number((chartFrom + 0.28).toFixed(2)),
     enter: 'pop',
-    enterDuration: 0.46
+    enterDuration: 0.42
   });
-  extraSfx.push({ timeOffset: Number((chartFrom + 0.36).toFixed(2)), kind: 'pop', gain: 0.12 });
+  extraSfx.push({ timeOffset: Number((chartFrom + 0.28).toFixed(2)), kind: 'pop', gain: 0.12 });
   curY += botH + (isPortrait ? 20 : 14);
 
   // 4. Con dấu đóng mạnh TP HIT / SL CUT khớp 100% khoảnh khắc nến chạm TP/SL & giọng đọc
@@ -465,13 +511,14 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     stampDuration: 0.48
   });
 
-  // Âm thanh kể chuyện theo kịch tính biểu đồ
+  // Âm thanh kể chuyện khóa khớp đúng mốc kịch tính thực tế của giọng đọc
+  const hbTime = dramaCueLocal !== null
+    ? Number(Math.max(chartFrom + 0.3, dramaCueLocal - 0.12).toFixed(2))
+    : Number((chartFrom + chartDur * 0.32).toFixed(2));
   if (isWin && Number(trade.maePips || 0) > 0) {
-    // Tiếng tim đập hồi hộp khi giá quét sát SL
-    extraSfx.push({ timeOffset: Number((chartFrom + chartDur * 0.22).toFixed(2)), kind: 'heartbeat', gain: 0.24 });
+    extraSfx.push({ timeOffset: hbTime, kind: 'heartbeat', gain: 0.26 });
   }
   if (isWin && hitLocalSec - 0.85 > chartFrom + 0.6) {
-    // Nhịp riser tăng tốc ngay trước khi chạm TP
     extraSfx.push({ timeOffset: Number((hitLocalSec - 0.82).toFixed(2)), kind: 'riser', gain: 0.16 });
   }
 
@@ -491,7 +538,7 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLoc
   const layers = [];
   const eq = zone.equityData || {};
 
-  const { contentTopY, afterHeaderSec } = pushHeaderLayers(layers, {
+  const { contentTopY, earlyContentSec } = pushHeaderLayers(layers, {
     zone,
     index,
     shotDur,
@@ -501,7 +548,7 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLoc
     accentColor
   });
 
-  const eqFrom = Number(Math.max(0.55, afterHeaderSec - 0.12).toFixed(2));
+  const eqFrom = Number(Math.max(0.55, earlyContentSec).toFixed(2));
   const eqDur = Number(Math.min(3.4, Math.max(1.8, shotDur * 0.42)).toFixed(2));
 
   const eqX = isPortrait ? 70 : 52;
@@ -898,12 +945,12 @@ function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, ex
   return layers;
 }
 
-function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, verdictCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
+function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
   const accentColor = ACCENT_HEX[zone.accent || 'red'] || '#DC2626';
   const layout = resolveEffectiveLayout(zone);
 
   if (layout === 'chart-focus' && zone.tradeData) {
-    return buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal, accentColor, extraSfx, vfxEvents });
+    return buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal, dramaCueLocal, accentColor, extraSfx, vfxEvents });
   }
   if (layout === 'equity-scoreboard' && zone.equityData) {
     return buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLocal, accentColor, extraSfx });
@@ -1298,6 +1345,19 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       }
     }
 
+    // Tìm chính xác giây giọng đọc nhắc điểm kịch tính ("quét ngược", "xanh nhẹ", "quét râu"...) để khóa cây nến MAE/MFE
+    let dramaCueLocal = null;
+    if (zone.tradeData && words.length > 0) {
+      const dramaPhrases = ['quét ngược', 'xanh nhẹ', 'quét râu', 'quét sát', 'đảo chiều', 'đầu phiên', 'đầu sóng'];
+      for (const phrase of dramaPhrases) {
+        const hitSec = findPhraseTimeInWindow(words, phrase, lead, start, end);
+        if (hitSec !== null) {
+          dramaCueLocal = Number((hitSec - start).toFixed(2));
+          break;
+        }
+      }
+    }
+
     const followPhraseSec = zone.cta ? findPhraseTimeInWindow(words, 'follow', lead, start, end) : null;
     const followCueLocal = followPhraseSec !== null ? Number((followPhraseSec - start).toFixed(2)) : null;
 
@@ -1311,6 +1371,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       plane,
       badgeFromLocal,
       verdictCueLocal,
+      dramaCueLocal,
       followCueLocal,
       extraSfx,
       vfxEvents
@@ -1335,17 +1396,20 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
         { t: Number((dur * 0.94).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
       ];
     } else if (liveChartLayer) {
-      // Director Cut êm mượt: zoom nhẹ 1.045x giữ trọn 100% khung thẻ & Bot không bị cắt mép, kéo về 1.0 khi chạm TP/SL
-      const cFrom = liveChartLayer.from ?? 1.2;
+      // Director Cut khóa khớp cao trào kịch tính: đẩy nhẹ 1.055x đúng lúc quét sát SL / đỉnh xanh (không cắt mép), kéo về 1.0 khi chạm TP/SL
+      const cFrom = liveChartLayer.from ?? 0.8;
       const cDur = liveChartLayer.drawDuration ?? 4.5;
-      const sweepT = Number((cFrom + cDur * 0.26).toFixed(2));
-      const holdSweepT = Number((cFrom + cDur * 0.50).toFixed(2));
+      const dRatio = liveChartLayer.dramaRatio ?? 0.34;
+      const isDramaticMae = Number(liveChartLayer.trade?.netProfit || 0) >= 0 && Number(liveChartLayer.trade?.maePips || 0) > 0;
+      const sweepT = Number(Math.max(cFrom + 0.35, cFrom + cDur * dRatio).toFixed(2));
+      const holdSweepT = Number(Math.min(dur - 0.85, sweepT + 0.75).toFixed(2));
       const hitT = Number(Math.min(dur - 0.3, cFrom + cDur * 0.94).toFixed(2));
+      const peakZoom = isDramaticMae ? 1.055 : 1.042;
       cameraKeys = [
         { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
-        { t: sweepT, x: 0, y: 8, zoom: 1.045, easing: 'smooth' },
-        { t: holdSweepT, x: 0, y: 6, zoom: 1.04, easing: 'smooth' },
-        { t: hitT, x: 0, y: 0, zoom: 1.008, easing: 'out' },
+        { t: sweepT, x: 0, y: 10, zoom: peakZoom, easing: 'smooth' },
+        { t: Math.max(sweepT + 0.15, holdSweepT), x: 0, y: 8, zoom: peakZoom - 0.008, easing: 'smooth' },
+        { t: Math.max(holdSweepT + 0.2, hitT), x: 0, y: 0, zoom: 1.006, easing: 'out' },
         { t: Number(Math.max(hitT + 0.2, dur - 0.1).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
       ];
     } else if (isLiveChartShot) {
@@ -1445,6 +1509,23 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     }
   }
 
+  // Thu thập các khoảng căng thẳng (quét sát SL) để mixer FFmpeg tự hạ nhẹ nhạc nền tạo điểm nhấn kịch tính
+  const tensionWindows = [];
+  for (const sh of shots) {
+    const lc = sh.layers.find(l => l.type === 'live_candlestick' && l.trade);
+    if (!lc) continue;
+    const isMaeDrama = Number(lc.trade.netProfit || 0) >= 0 && Number(lc.trade.maePips || 0) > 0;
+    if (!isMaeDrama) continue;
+    const cFrom = lc.from ?? 0.6;
+    const cDur = lc.drawDuration ?? 4.0;
+    const dRatio = lc.dramaRatio ?? 0.36;
+    const center = sh.start + cFrom + cDur * dRatio;
+    tensionWindows.push({
+      start: Number(Math.max(sh.start + 0.3, center - 0.35).toFixed(2)),
+      end: Number(Math.min(sh.end - 0.5, center + 1.35).toFixed(2))
+    });
+  }
+
   let bgm;
   if (ep.bgm?.preset !== 'none') {
     const bgmPath = ep.bgm?.path || BGM_PRESET_MAP[ep.bgm?.preset || 'B1'];
@@ -1467,6 +1548,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     visualStyle: ep.visualStyle,
     hudLabel,
     ...(accountTimeline ? { accountTimeline } : {}),
+    ...(tensionWindows.length ? { audioCues: { tensionWindows } } : {}),
     handConfig: {
       style: ep.hand.style,
       scale: ep.hand.scale,

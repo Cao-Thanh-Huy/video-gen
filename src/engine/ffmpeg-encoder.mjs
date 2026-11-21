@@ -18,6 +18,7 @@ import {
 import { createProjectPainter, prepareProjectSketches } from './canvas-renderer.mjs';
 import { synthesizeProceduralSfxWav } from './audio-sfx.mjs';
 import { exportSrt, exportVtt } from './captions.mjs';
+import { generateEpisodeThumbnail } from './thumbnail.mjs';
 
 function buildVideoCodecArgs() {
   if (supportsIntelQsv()) {
@@ -147,8 +148,12 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpeg
     const inIdx = inputs.filter(x => x === '-i').length;
     inputs.push('-stream_loop', '-1', '-i', bgmFile);
     const bgmGain = (project.bgm.gain ?? 0.42).toFixed(3);
+    const tWindows = (project.audioCues?.tensionWindows || []).filter(w => w && w.end > w.start && w.start < duration);
+    const tensionFilter = tWindows.length > 0
+      ? `,volume='if(${tWindows.map(w => `between(t,${w.start.toFixed(2)},${w.end.toFixed(2)})`).join('+')},0.64,1)':eval=frame`
+      : '';
     filters.push(
-      `[${inIdx}:a]atrim=0:${duration.toFixed(3)},aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${bgmGain},afade=t=in:st=0:d=0.45,afade=t=out:st=${Math.max(0, duration - 0.75).toFixed(2)}:d=0.75[bgm_raw]`
+      `[${inIdx}:a]atrim=0:${duration.toFixed(3)},aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${bgmGain}${tensionFilter},afade=t=in:st=0:d=0.45,afade=t=out:st=${Math.max(0, duration - 0.75).toFixed(2)}:d=0.75[bgm_raw]`
     );
 
     if (hasVoice && project.bgm.ducking !== false) {
@@ -167,8 +172,10 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpeg
     mixNodes.push('[voice]');
   }
 
+  // Chuẩn hóa âm lượng -14 LUFS chuẩn YouTube cho video đầy đủ (>= 3 giây)
+  const loudnormStep = duration >= 3.0 ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : '';
   filters.push(
-    `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length},alimiter=limit=0.95[aout]`
+    `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length}${loudnormStep},alimiter=limit=0.95[aout]`
   );
 
   runCmd(ffmpeg, [
@@ -193,7 +200,7 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resolution }) {
+function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resolution, hasThumbnail = false }) {
   const playerFile = path.join(outputDir, baseName === 'preview' ? 'preview-player.html' : 'player.html');
   const html = `<!DOCTYPE html>
 <html lang="vi">
@@ -211,14 +218,14 @@ function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resol
     video { max-width: 100%; max-height: 76vh; width: auto; margin: 0 auto; border-radius: 12px; background: #000; box-shadow: 0 12px 32px rgba(0,0,0,0.45); display: block; }
     .links { margin: 12px 0 24px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
     .links a { color: #fbbf24; text-decoration: none; border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; background: #1e293b; }
-    h2 { font-size: 15px; margin: 0 0 10px; color: #cbd5e1; }
+    h2 { font-size: 15px; margin: 18px 0 10px; color: #cbd5e1; }
     img { width: 100%; border-radius: 10px; border: 1px solid #334155; display: block; }
   </style>
 </head>
 <body>
   <main>
     <h1>${escapeHtml(title)}</h1>
-    <div class="meta">${escapeHtml(resolution)} · ${Number(durationSec).toFixed(2)}s · Hai Dang + H3 + I1 + L1</div>
+    <div class="meta">${escapeHtml(resolution)} · ${Number(durationSec).toFixed(2)}s · Hai Dang + H3 + I1 + L1 · -14 LUFS</div>
     <video controls preload="metadata" src="./${baseName}.mp4">
       <track kind="subtitles" srclang="vi" label="Tiếng Việt" src="./${baseName}.vtt" />
     </video>
@@ -226,7 +233,9 @@ function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resol
       <a href="./${baseName}.mp4" download>Tải Video MP4</a>
       <a href="./${baseName}.srt" download>Tải Phụ đề .SRT</a>
       <a href="./${baseName}.vtt" download>Tải Phụ đề .VTT</a>
+      ${hasThumbnail ? '<a href="./thumbnail.png" download>Tải Thumbnail YouTube</a>' : ''}
     </div>
+    ${hasThumbnail ? '<h2>Thumbnail YouTube Tự Động (1280×720)</h2><img src="./thumbnail.png" alt="YouTube Thumbnail" />' : ''}
     <h2>Contact Sheet Kiểm Tra Nhanh</h2>
     <img src="./${baseName}-contact-sheet.jpg" alt="Contact sheet" />
   </main>
@@ -445,6 +454,11 @@ export async function renderProjectVideo(project, { isPreview = false, maxSecond
   const contactSheetPath = path.join(outputDir, `${baseName}-contact-sheet.jpg`);
   generateContactSheet(project, sharedPainter, contactSheetPath);
 
+  let thumbnailPath = null;
+  if (!isPreview) {
+    thumbnailPath = generateEpisodeThumbnail(project, path.join(outputDir, 'thumbnail.png'));
+  }
+
   const probeResult = probeMedia(finalMp4);
   const durationSec = Number(probeResult.format?.duration || targetDuration);
   const resolution = `${project.width}x${project.height}`;
@@ -453,7 +467,8 @@ export async function renderProjectVideo(project, { isPreview = false, maxSecond
     baseName,
     title: project.title,
     durationSec,
-    resolution
+    resolution,
+    hasThumbnail: Boolean(thumbnailPath)
   });
 
   const report = {
@@ -465,6 +480,7 @@ export async function renderProjectVideo(project, { isPreview = false, maxSecond
     srtPath,
     vttPath,
     contactSheetPath,
+    ...(thumbnailPath ? { thumbnailPath } : {}),
     durationSec,
     resolution,
     fps: project.fps,
