@@ -6,16 +6,16 @@ description: "Đạo diễn và sản xuất tự động video bảng trắng W
 # MT5 Whiteboard Video Studio — Quy Trình Đạo Diễn Chuỗi 100 Lệnh (`16:9`)
 
 ## 1. Cấu Hình Kênh & Server Laptop Cũ Đã Khóa Mặc Định
-- **Khung hình chuỗi 100 lệnh:** Ngang **`16:9` (`1920x1080`, 45–60 giây)** chuẩn Web5Ngay đa nền tảng TikTok / Facebook Reels / YouTube (tự căn tâm dọc & đối xứng lề trái/phải `56` DP trên Design Plane `1280x720`, biểu đồ nến OHLC & đường cong vốn `1026x768` cột trái `684x512` + cột phân tích phải `456`, `zoomOutAtEnd: false` kèm thẻ Follow CTA cuối video).
+- **Khung hình chuỗi 100 lệnh:** Hỗ trợ cả **`16:9` (`1920x1080`)** cho YouTube/Facebook Watch và **`9:16` (`1080x1920`)** chuẩn Safe-Zone cho Facebook Reels / YouTube Shorts / TikTok (`--ratio 16:9|9:16`), tự xuất chuẩn HD `BT.709`, âm thanh `AAC 48 kHz`, `-14 LUFS`, True Peak `<= -1.0 dBFS`.
 - **Tài nguyên Laptop Server (`config/resources.json`):** Mặc định khóa `profile: "eco"`, `maxCpuPercent: 25`, `maxRamMB: 1400`, `workers: 1`, `ttsThreads: 1`, `lowRam: true`, `priority: "idle"` để máy chạy mát và ưu tiên tuyệt đối cho Bot MT5 Live.
-- **Giọng đọc:** `Hải Đăng` (`vieneu` Local CPU ONNX FP32 48kHz — không dùng int8 trên CPU Intel thế hệ 10).
-- **Bàn tay (`H3`) & Tranh (`I1`):** Tay vẽ minh họa `scale: 0.92`, lướt êm 3 nhịp mỗi cảnh (tiêu đề, lướt ngang qua biểu đồ/tranh từ trái sang phải, kết quả), nền trắng `#FFFFFF` nét mực `#1E1C1A` + `colorReveal: 'brush'`. Kho sẵn: `@assets/illustrations/trading/` (`bot-mt5-desk.png`, `sl-scissors-cut.png`, `tp-breakout-chest.png`, `wick-sweep-lens.png`, `maxdd-risk-shield.png`, `vps-single-chart.png`) kết hợp ảnh sóng thực tế tự vẽ (`images/trade-wave-XXX.png`, `images/equity-100.png`).
-- **Phụ đề:** Xuất `.srt` / `.vtt` rời (không đốt cứng vào video).
+- **Giọng đọc & Nhạc nền:** `Hải Đăng` (`vieneu` Local CPU ONNX FP32 48kHz — đã chuẩn hóa đọc `R` thành `"e rờ"`, `M5`/`M15`/`H1` tự nhiên). Toàn bộ 8 preset nhạc nền `B1–B8` và `sl2` là **nhạc nguyên bản CC0** (`src/tools/generate-original-bgm.py`) — 0% rủi ro bản quyền Content ID trên YouTube/Facebook.
+- **Biểu đồ Nến thật MT5 & Bàn tay (`H3`):** Giữ nguyên sóng OHLC thật từ MT5 (`inTradeWave` / `wave`, `waveTimeframe`, `inTradeCandleCount`, mặc định tự chọn TF theo thời gian giữ lệnh hoặc `--timeframe M5|M15|H1` để gọn `<= 20` nến), thanh R-Meter tính đúng khoảng cách SL/TP thật, nền trắng `#FFFFFF` nét mực `#1E1C1A` + `colorReveal: 'brush'`.
+- **Phụ đề:** Hỗ trợ phụ đề Karaoke đốt cứng (ngắt đúng mệnh đề không cắt đôi từ ghép Tiếng Việt, chừa Safe-Zone 20% đáy cho `9:16`) kèm xuất `.srt` / `.vtt` rời (nếu dùng phụ đề đốt cứng thì không bật đè `.srt` khi đăng YouTube/FB).
 
 ## 2. Nhịp Sản Xuất Xen Kẽ (~65–80 Video Cho 100 Lệnh)
 1. **Đồng bộ & kiểm tra sổ cái MT5:**
    ```powershell
-   npm run mt5:sync
+   npm run mt5:sync -- [--timeframe auto|M1|M5|M15|M30|H1|H4]
    ```
    - Chỉ lấy **lệnh đã đóng** xuất hiện sau con trỏ `cursor` trong `data/ledger-100.json` (bỏ qua lệnh đang chạy).
    - Tự tính `Net Profit`, `R-Multiple`, `Slippage`, `MAE/MFE` và lưu sóng nến `Entry -> Exit`.

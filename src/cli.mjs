@@ -81,6 +81,7 @@ const { values: flags, positionals } = parseArgs({
     'max-trades': { type: 'string' },
     symbol: { type: 'string' },
     magic: { type: 'string' },
+    timeframe: { type: 'string' },
     'terminal-path': { type: 'string' },
     'no-mark': { type: 'boolean', default: false }
   }
@@ -476,6 +477,7 @@ async function cmdMt5Sync() {
     maxTrades: flags['max-trades'] ? Number(flags['max-trades']) : 100,
     symbol: flags.symbol,
     magic: flags.magic !== undefined ? Number(flags.magic) : undefined,
+    timeframe: flags.timeframe,
     terminalPath: flags['terminal-path'],
     demo: Boolean(flags.demo)
   });

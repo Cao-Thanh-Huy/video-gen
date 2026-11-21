@@ -21,10 +21,17 @@ import { exportSrt, exportVtt } from './captions.mjs';
 import { generateEpisodeThumbnail } from './thumbnail.mjs';
 
 function buildVideoCodecArgs() {
+  const colorFlags = [
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+    '-colorspace', 'bt709',
+    '-color_primaries', 'bt709',
+    '-color_trc', 'bt709',
+    '-color_range', 'tv'
+  ];
   if (supportsIntelQsv()) {
-    return ['-c:v', 'h264_qsv', '-global_quality', '21', '-pix_fmt', 'nv12'];
+    return [...colorFlags, '-c:v', 'h264_qsv', '-global_quality', '20', '-pix_fmt', 'nv12'];
   }
-  return ['-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p'];
+  return [...colorFlags, '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p'];
 }
 
 /**
@@ -172,10 +179,10 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpeg
     mixNodes.push('[voice]');
   }
 
-  // Chuẩn hóa âm lượng -14 LUFS chuẩn YouTube cho video đầy đủ (>= 3 giây)
+  // Chuẩn hóa âm lượng -14 LUFS chuẩn YouTube/Facebook, resample chuẩn 48 kHz & khóa True Peak <= -1.0 dBTP (tắt auto-gain của alimiter)
   const loudnormStep = duration >= 3.0 ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : '';
   filters.push(
-    `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length}${loudnormStep},alimiter=limit=0.95[aout]`
+    `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length}${loudnormStep},aresample=48000,alimiter=limit=0.88:level=disabled:attack=3:release=50[aout]`
   );
 
   runCmd(ffmpeg, [
@@ -185,6 +192,7 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpeg
     '-filter_complex', filters.join(';'),
     '-map', '[aout]',
     '-t', duration.toFixed(3),
+    '-ar', '48000', '-ac', '2',
     '-c:a', 'aac', '-b:a', '192k',
     outMasterM4a
   ]);

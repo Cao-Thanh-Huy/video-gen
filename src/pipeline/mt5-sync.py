@@ -7,6 +7,7 @@ vào file sổ cái JSON append-only theo cơ chế con trỏ (cursor) an toàn.
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -107,14 +108,54 @@ def format_move(value, decimals):
     return val
 
 
-def pick_wave_timeframe(hold_sec):
-    if hold_sec <= 2 * 3600:
+TF_SECONDS = {
+    "M1": 60,
+    "M2": 120,
+    "M3": 180,
+    "M5": 300,
+    "M10": 600,
+    "M15": 900,
+    "M30": 1800,
+    "H1": 3600,
+    "H4": 14400,
+    "D1": 86400,
+}
+TF_COMMENT_RE = re.compile(r"(?:^|[^A-Za-z0-9])(M1|M2|M3|M5|M10|M15|M30|H1|H4|D1)(?:$|[^A-Za-z0-9])", re.IGNORECASE)
+
+
+def detect_timeframe_from_comment(comment):
+    if not comment:
+        return None
+    m = TF_COMMENT_RE.search(str(comment))
+    if not m:
+        return None
+    tf = m.group(1).upper()
+    return tf if tf in TF_SECONDS else None
+
+
+def pick_wave_timeframe(hold_sec, override_tf=None, comment=None):
+    """Chọn khung thời gian MT5 khớp lệnh thực tế (ưu tiên override -> comment EA -> tự chọn sao cho <= 20 nến)."""
+    if override_tf and str(override_tf).strip().lower() != "auto":
+        tf = str(override_tf).strip().upper()
+        if tf in TF_SECONDS:
+            return tf, TF_SECONDS[tf]
+    from_comment = detect_timeframe_from_comment(comment)
+    if from_comment:
+        return from_comment, TF_SECONDS[from_comment]
+    sec = max(1, int(hold_sec))
+    if sec <= 20 * 60:
         return "M1", 60
-    if hold_sec <= 12 * 3600:
+    if sec <= 20 * 300:
         return "M5", 300
-    if hold_sec <= 72 * 3600:
+    if sec <= 20 * 900:
         return "M15", 900
-    return "H1", 3600
+    if sec <= 20 * 1800:
+        return "M30", 1800
+    if sec <= 20 * 3600:
+        return "H1", 3600
+    if sec <= 20 * 14400:
+        return "H4", 14400
+    return "D1", 86400
 
 
 def downsample_candles(candles, max_points=64, key_times=()):
@@ -593,16 +634,26 @@ def extract_closed_trades(client, ledger, args):
         r_multiple = round(net_profit / risk_usd, 2)
         running_balance_ref += net_profit
 
-        # Sóng nến nội lệnh (Entry -> Exit) + MAE / MFE
-        tf_name, tf_sec = pick_wave_timeframe(exit_sec - entry_sec)
+        # Sóng nến nội lệnh thực tế từ MT5 (Entry -> Exit, giữ nguyên OHLC gốc, thường <= 20 nến)
+        trade_comment = (
+            getattr(first_in, "comment", "")
+            or (getattr(pos_orders[0], "comment", "") if pos_orders else "")
+            or getattr(last_out, "comment", "")
+        )
+        tf_name, tf_sec = pick_wave_timeframe(
+            exit_sec - entry_sec,
+            override_tf=getattr(args, "timeframe", None),
+            comment=trade_comment,
+        )
         raw_rates = client.copy_rates_range(
             symbol,
             client.tf_const(tf_name),
-            datetime.fromtimestamp(entry_sec - 3 * tf_sec, tz=timezone.utc),
+            datetime.fromtimestamp(entry_sec - 2 * tf_sec, tz=timezone.utc),
             datetime.fromtimestamp(exit_sec + 2 * tf_sec, tz=timezone.utc),
         )
 
-        in_trade_rates = [r for r in raw_rates if entry_sec <= r["time"] <= exit_sec]
+        entry_bar_sec = (entry_sec // tf_sec) * tf_sec
+        in_trade_rates = [r for r in raw_rates if entry_bar_sec <= r["time"] <= exit_sec]
         if not in_trade_rates:
             in_trade_rates = [r for r in raw_rates if (entry_sec - tf_sec) <= r["time"] <= (exit_sec + tf_sec)]
         if not in_trade_rates:
@@ -630,17 +681,23 @@ def extract_closed_trades(client, ledger, args):
         mfe_pips = format_move(max(0.0, ((mfe_price - entry_price) * direction) / pip_size), move_decimals) if pip_size > 0 else 0
         mae_pips = format_move(max(0.0, ((entry_price - mae_price) * direction) / pip_size), move_decimals) if pip_size > 0 else 0
 
-        compact_rates = [
-            {
-                "t": int(r["time"]),
-                "o": round(float(r["open"]), digits),
-                "h": round(float(r["high"]), digits),
-                "l": round(float(r["low"]), digits),
-                "c": round(float(r["close"]), digits),
-            }
-            for r in raw_rates
-        ]
+        def _compact(bars):
+            return [
+                {
+                    "t": int(r["time"]),
+                    "o": round(float(r["open"]), digits),
+                    "h": round(float(r["high"]), digits),
+                    "l": round(float(r["low"]), digits),
+                    "c": round(float(r["close"]), digits),
+                }
+                for r in bars
+            ]
+
+        compact_rates = _compact(raw_rates)
+        compact_in_trade = _compact(in_trade_rates)
         wave = downsample_candles(compact_rates, max_points=64, key_times=(entry_sec, exit_sec, mfe_t, mae_t))
+        in_trade_wave = downsample_candles(compact_in_trade, max_points=24, key_times=(entry_sec, exit_sec, mfe_t, mae_t))
+        in_trade_candle_count = len(in_trade_rates)
 
         trade_rec = {
             "tradeNo": 0,
@@ -672,11 +729,13 @@ def extract_closed_trades(client, ledger, args):
             "rMultiple": r_multiple,
             "rEstimated": r_estimated,
             "waveTimeframe": tf_name,
+            "inTradeCandleCount": in_trade_candle_count,
             "mfePrice": round(mfe_price, digits),
             "maePrice": round(mae_price, digits),
             "mfePips": mfe_pips,
             "maePips": mae_pips,
             "wave": wave,
+            "inTradeWave": in_trade_wave,
             "featuredIn": None,
             "featuredAt": None,
         }
@@ -706,6 +765,7 @@ def main():
     parser.add_argument("--max-trades", type=int, default=100, help="Mục tiêu tổng số lệnh (mặc định 100)")
     parser.add_argument("--symbol", default=None, help="Lọc theo 1 mã cụ thể")
     parser.add_argument("--magic", type=int, default=None, help="Lọc theo Magic Number")
+    parser.add_argument("--timeframe", default="auto", help="Khung thời gian nến xuất từ MT5 (auto, M1, M5, M15, M30, H1, H4, D1)")
     parser.add_argument("--terminal-path", default=None, help="Đường dẫn terminal64.exe nếu có nhiều MT5")
     parser.add_argument("--mock-fixture", default=None, help="File JSON giả lập MT5 phục vụ kiểm thử")
     parser.add_argument("--demo", action="store_true", help="Chạy dữ liệu mẫu 3 lệnh đóng để xem thử pipeline")

@@ -357,6 +357,8 @@ export function parseEpisode(raw) {
       ducking: bgmRaw.ducking ?? true
     },
     ...(seriesMeta ? { seriesMeta } : {}),
+    ...(typeof raw.channelBrand === 'string' && raw.channelBrand.trim() ? { channelBrand: raw.channelBrand.trim() } : {}),
+    ...(typeof raw.disclaimer === 'string' ? { disclaimer: raw.disclaimer } : {}),
     ...(raw.resources !== undefined ? { resources: parseResourceConfig(raw.resources, 'episode.resources') } : {}),
     zones
   };
@@ -467,6 +469,8 @@ export function parseProjectManifest(raw) {
     ...(themeField !== undefined ? { theme: themeField } : {}),
     visualStyle,
     ...(typeof raw.hudLabel === 'string' && raw.hudLabel.trim() ? { hudLabel: raw.hudLabel.trim() } : {}),
+    ...(typeof raw.channelBrand === 'string' && raw.channelBrand.trim() ? { channelBrand: raw.channelBrand.trim() } : {}),
+    ...(typeof raw.disclaimer === 'string' ? { disclaimer: raw.disclaimer } : {}),
     ...(isPlainObject(raw.accountTimeline) ? { accountTimeline: raw.accountTimeline } : {}),
     ...(isPlainObject(raw.audioCues) ? { audioCues: raw.audioCues } : {}),
     voice: {

@@ -11,14 +11,19 @@ import { createProjectPainter } from '../src/engine/canvas-renderer.mjs';
 import { prepareSketchAsset } from '../src/engine/sketch-tracer.mjs';
 import {
   buildAnimatedCandles,
+  computeTradeRMeterBounds,
   evaluateLiveTradeMetrics,
+  findTradeEventIndex,
   getEventCandleProgress,
   inverseWarpTradeProgress,
   warpTradeProgress
 } from '../src/engine/live-charts.mjs';
+import { buildKaraokeChunks } from '../src/engine/overlays.mjs';
 import { resolveBotMood } from '../src/engine/bot-mascot.mjs';
 import { generateEpisodeThumbnail } from '../src/engine/thumbnail.mjs';
 import { compileEpisodeToManifest } from '../src/pipeline/episode-compiler.mjs';
+import { spawnSync } from 'node:child_process';
+import { getPythonBinary, STUDIO_ROOT } from '../src/core/config.mjs';
 
 test('Contour Stroke Tracer v8 tạo đường nét liên thông (traceMode=contour, strokeBreaks)', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'contour-v8-'));
@@ -342,4 +347,88 @@ test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đ
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('Nâng cấp v5 Broadcast & Real-MT5: phát âm "e rờ", R-Meter thật, nến MT5 <=20 cây, phụ đề không cắt từ ghép & Bot không spoil sớm', () => {
+  // 1. Phát âm Tiếng Việt "R" -> "e rờ" (không đọc thành "rờ"/"giờ") + hỗ trợ khung TF M5/M15/H1
+  const py = getPythonBinary();
+  const pyRes = spawnSync(
+    py,
+    [
+      '-c',
+      `import sys; sys.path.insert(0, ${JSON.stringify(path.join(STUDIO_ROOT, 'src', 'pipeline'))}); ` +
+      'import importlib.util; ' +
+      `spec = importlib.util.spec_from_file_location("vt", ${JSON.stringify(path.join(STUDIO_ROOT, 'src', 'pipeline', 'vieneu-tts.py'))}); ` +
+      'vt = importlib.util.module_from_spec(spec); spec.loader.exec_module(vt); ' +
+      'print(vt.normalize_vi_spoken("Cắt lỗ -1,05R và chốt lời +2,48R trên khung M15 tỷ lệ R:R 1:2"))'
+    ],
+    { encoding: 'utf8' }
+  );
+  assert.equal(pyRes.status, 0, pyRes.stderr);
+  const spoken = pyRes.stdout.trim();
+  assert.ok(spoken.includes('e rờ'), `Phải phiên âm R thành "e rờ": ${spoken}`);
+  assert.ok(spoken.includes('mờ mười lăm'), `Phải phiên âm M15 thành "mờ mười lăm": ${spoken}`);
+  assert.ok(spoken.includes('e rờ trên e rờ'), `Phải phiên âm R:R thành "e rờ trên e rờ": ${spoken}`);
+
+  // 2. R-Meter tính chuẩn từ khoảng cách SL/TP thật
+  const b1 = computeTradeRMeterBounds({ entryPrice: 82450, sl: 82250, tp: 82950, netProfit: -6.3, rMultiple: -1.05, exitReason: 'SL' });
+  assert.equal(b1.minR, -1.05);
+  assert.equal(b1.maxR, 2.5);
+  const b2 = computeTradeRMeterBounds({ entryPrice: 2632, sl: 2629, tp: 2639.5, netProfit: 14.86, rMultiple: 2.48, exitReason: 'TP' });
+  assert.equal(b2.maxR, 2.48);
+  const b3 = computeTradeRMeterBounds({ entryPrice: 154.28, sl: 154.465, tp: 153.99, netProfit: 9.12, rMultiple: 1.52, exitReason: 'TP' });
+  assert.equal(b3.maxR, 1.52);
+
+  // 3. Nến MT5 thật (9 cây nến trên M5, quét sâu nhất ở cây #2) phải giữ nguyên không bị giả lập 16 cây
+  const realWave = [
+    { t: 1, o: 2632.0, h: 2632.4, l: 2631.4, c: 2631.6 },
+    { t: 2, o: 2631.6, h: 2631.8, l: 2630.2, c: 2630.5 },
+    { t: 3, o: 2630.5, h: 2631.2, l: 2629.1, c: 2631.0 },
+    { t: 4, o: 2631.0, h: 2633.1, l: 2630.8, c: 2632.8 },
+    { t: 5, o: 2632.8, h: 2634.5, l: 2632.4, c: 2634.0 },
+    { t: 6, o: 2634.0, h: 2634.3, l: 2633.0, c: 2633.3 },
+    { t: 7, o: 2633.3, h: 2636.2, l: 2633.2, c: 2635.9 },
+    { t: 8, o: 2635.9, h: 2638.1, l: 2635.5, c: 2637.8 },
+    { t: 9, o: 2637.8, h: 2639.6, l: 2637.6, c: 2639.5 }
+  ];
+  const realTrade = {
+    tradeNo: 2, symbol: 'XAUUSD', side: 'BUY', digits: 2, waveTimeframe: 'M5',
+    entryPrice: 2632, exitPrice: 2639.5, sl: 2629, tp: 2639.5,
+    netProfit: 14.86, rMultiple: 2.48, maePips: 29.0, moveUnit: 'pip', wave: realWave
+  };
+  const outCandles = buildAnimatedCandles(realTrade);
+  assert.equal(outCandles.length, 9, 'Phải giữ nguyên 9 cây nến thật từ MT5');
+  assert.equal(findTradeEventIndex(outCandles, realTrade), 2, 'Phải tự tìm đúng nến quét MAE ở index 2');
+
+  // 4. Bot Mascot không spoil con số -29.0 pip khi nến mới ở đầu nhịp giảm (progress sớm)
+  const earlyBot = resolveBotMood(realTrade, 0.16, { dramaRatio: 0.48 });
+  assert.ok(!earlyBot.line.includes('29.0'), `Không được spoil -29.0 pip sớm: "${earlyBot.line}"`);
+  const atDramaBot = resolveBotMood(realTrade, 0.48, { dramaRatio: 0.48 });
+  assert.equal(atDramaBot.mood, 'sweat');
+  assert.ok(atDramaBot.line.includes('29.0'), `Tại đúng mốc quét phải báo 29.0 pip: "${atDramaBot.line}"`);
+
+  // 5. Phụ đề karaoke không cắt đôi từ ghép "ổn định,"
+  const sampleWords = [
+    { word: 'Muốn', start: 0.0, end: 0.25 },
+    { word: 'biết', start: 0.25, end: 0.5 },
+    { word: 'Bot', start: 0.5, end: 0.75 },
+    { word: 'MT5', start: 0.75, end: 1.05 },
+    { word: 'có', start: 1.05, end: 1.25 },
+    { word: 'thật', start: 1.25, end: 1.5 },
+    { word: 'sự', start: 1.5, end: 1.75 },
+    { word: 'ổn', start: 1.75, end: 2.0 },
+    { word: 'định,', start: 2.0, end: 2.3 },
+    { word: 'phải', start: 2.35, end: 2.6 },
+    { word: 'đo', start: 2.6, end: 2.85 },
+    { word: 'trọn', start: 2.85, end: 3.1 },
+    { word: '100', start: 3.1, end: 3.4 },
+    { word: 'lệnh', start: 3.4, end: 3.65 },
+    { word: 'đóng', start: 3.65, end: 3.9 },
+    { word: 'thật...', start: 3.9, end: 4.2 }
+  ];
+  const chunks = buildKaraokeChunks(sampleWords, 0.15, { start: 0, end: 6 }, 8);
+  const line1 = chunks[0].map(w => w.text).join(' ');
+  const line2 = chunks[1].map(w => w.text).join(' ');
+  assert.ok(line1.includes('ổn định,'), `Không được cắt đôi từ ghép "ổn định," ở dòng 1: "${line1}"`);
+  assert.ok(!line2.startsWith('định'), `Dòng 2 không được mở đầu bằng âm tiết rơi "định": "${line2}"`);
 });

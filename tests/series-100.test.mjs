@@ -210,6 +210,11 @@ test('prepareMt5Episode + markEpisodeTradesFeatured + recommendNextEpisode hoạ
     assert.ok(fs.existsSync(path.join(prep.baseDir, 'images', 'trade-wave-002.png')));
     assert.ok(fs.existsSync(prep.equityFile));
 
+    const ctxObj = JSON.parse(fs.readFileSync(prep.contextFile, 'utf8'));
+    assert.ok(Array.isArray(ctxObj.trades[0].wave) && ctxObj.trades[0].wave.length >= 2, 'mt5-context.json phải giữ lại mảng wave OHLC thật từ MT5');
+    assert.ok(ctxObj.trades[0].inTradeCandleCount > 0, 'mt5-context.json phải có inTradeCandleCount');
+    assert.equal(ctxObj.trades[0].waveTimeframe, 'M5', 'Lệnh giữ 40 phút phải chọn khung M5 (<= 20 nến)');
+
     const loaded = loadAndValidateProject(prep.projectFile, { requireAudio: false });
     assert.equal(loaded.width, 1920);
     assert.equal(loaded.height, 1080);

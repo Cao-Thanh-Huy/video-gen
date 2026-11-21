@@ -41,7 +41,7 @@
       ],
       "card": {
         "label": "TIẾN ĐỘ 003 / 100",
-        "value": "+17.68$ (+2.95R)",
+        "value": "+$17.68 (+2.95R)",
         "subtext": "Số dư MT5: $1017.68"
       },
       "callout": {
@@ -58,10 +58,10 @@
       "image": "images/trade-wave-001.png",
       "narration": [
         "Lệnh #1, Bot mua Bitcoin tại vùng 82450.",
-        "Đầu phiên xanh nhẹ... rồi quay đầu gãy cấu trúc, Bot giữ nguyên *cắt lỗ* -1,05R, lỗ 6,30$."
+        "Đầu phiên xanh nhẹ... rồi quay đầu gãy cấu trúc, Bot giữ nguyên *cắt lỗ* -1,05R, lỗ $6,30."
       ],
       "badge": {
-        "text": "-6.30$ (-1.05R)",
+        "text": "-$6.30 (-1.05R)",
         "color": "red",
         "style": "circle"
       },
@@ -87,10 +87,10 @@
       "image": "images/trade-wave-002.png",
       "narration": [
         "Lệnh #2, Bot mua XAUUSD ở 2632.",
-        "Vừa khớp giá quét ngược 29,5 pip... rồi bật mạnh 75 pip chạm *chốt lời* +2,48R, lãi 14,86$."
+        "Vừa khớp giá quét ngược 29,5 pip... rồi bật mạnh 75 pip chạm *chốt lời* +2,48R, lãi $14,86."
       ],
       "badge": {
-        "text": "+14.86$ (+2.48R)",
+        "text": "+$14.86 (+2.48R)",
         "color": "green",
         "style": "circle"
       },
@@ -116,10 +116,10 @@
       "image": "images/trade-wave-003.png",
       "narration": [
         "Tiếp lệnh #3, Bot bán USDJPY tại 154,28.",
-        "Dù đầu sóng quét ngược 13,8 pip... giá vẫn rơi thẳng về *chốt lời* +1,52R, thu thêm 9,12$."
+        "Dù đầu sóng quét ngược 13,8 pip... giá vẫn rơi thẳng về *chốt lời* +1,52R, thu thêm $9,12."
       ],
       "badge": {
-        "text": "+9.12$ (+1.52R)",
+        "text": "+$9.12 (+1.52R)",
         "color": "green",
         "style": "circle"
       },
@@ -144,7 +144,7 @@
       "accent": "green",
       "image": "images/equity-100.png",
       "narration": [
-        "Cộng dồn 3 lệnh đầu, tài khoản +2,95R, số dư 1017,68$, sụt giảm chỉ 0,6%... [ngắt 0.45s] Bấm follow kênh để xem tới lệnh #100 nhé!"
+        "Cộng dồn 3 lệnh đầu, tài khoản +2,95R, số dư $1017,68, sụt giảm chỉ 0,6%... [ngắt 0.45s] Bấm theo dõi kênh để xem tới lệnh #100 nhé!"
       ],
       "badge": {
         "text": "SỐ DƯ $1017.68",
@@ -157,7 +157,7 @@
       "cta": {
         "title": "Theo dõi hành trình tới lệnh #100",
         "subtext": "Cập nhật mỗi ngày · Dữ liệu thật MT5",
-        "buttonText": "Follow kênh",
+        "buttonText": "Theo dõi kênh",
         "accent": "red"
       }
     }

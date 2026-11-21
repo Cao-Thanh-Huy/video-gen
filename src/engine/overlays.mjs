@@ -127,6 +127,37 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     }
   }
 
+  // Dòng miễn trừ trách nhiệm siêu mảnh ở đáy màn hình cuối (chuẩn chính sách tài chính YouTube & Facebook)
+  const disclaimerText = typeof project.disclaimer === 'string'
+    ? project.disclaimer
+    : (shot && project.shots && shot === project.shots[project.shots.length - 1]
+        ? 'Nhật ký kiểm chứng hệ thống MT5 cá nhân · Không phải lời khuyên đầu tư tài chính'
+        : '');
+  if (disclaimerText) {
+    ctx.save();
+    ctx.globalAlpha *= 0.62;
+    ctx.fillStyle = theme?.muted || '#64748B';
+    ctx.font = `600 ${plane.isPortrait ? 16 : 11.5}px "${FONT_CATALOG.sans.family}"`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const discY = plane.isPortrait ? plane.height - 395 : plane.height - 6;
+    ctx.fillText(disclaimerText, plane.width / 2, discY, plane.width - 80);
+    ctx.restore();
+  }
+
+  // Watermark thương hiệu kênh tinh tế (nếu có cấu hình channelBrand)
+  if (typeof project.channelBrand === 'string' && project.channelBrand.trim()) {
+    ctx.save();
+    ctx.globalAlpha *= 0.42;
+    ctx.fillStyle = theme?.muted || '#64748B';
+    ctx.font = `700 ${plane.isPortrait ? 18 : 12.5}px "${FONT_CATALOG.sansBold.family}"`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    const wmY = plane.isPortrait ? plane.height - 420 : plane.height - 8;
+    ctx.fillText(project.channelBrand.trim(), plane.width - 24, wmY);
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
@@ -192,7 +223,11 @@ export function drawChapterBumper(ctx, plane, shot, globalTime, theme) {
   ctx.fillText(text, px + pw / 2, py + ph / 2 + 0.5);
   ctx.restore();
 }
-function buildKaraokeChunks(words, lead, shot, maxWordsPerChunk) {
+/**
+ * Chia phụ đề karaoke ưu tiên ngắt đúng mệnh đề (dấu phẩy/chấm/khoảng nghỉ)
+ * để KHÔNG cắt đôi từ ghép Tiếng Việt (như "ổn | định,") hay rơi 1 từ mồ côi.
+ */
+export function buildKaraokeChunks(words, lead, shot, maxWordsPerChunk) {
   const shotStart = shot ? shot.start : 0;
   const shotEnd = shot ? shot.end : Infinity;
   // Lọc đúng các từ thuộc phân cảnh hiện tại (có đệm nhẹ 0.08s)
@@ -202,28 +237,73 @@ function buildKaraokeChunks(words, lead, shot, maxWordsPerChunk) {
   });
   if (!scoped.length) return [];
 
-  const chunks = [];
-  let cur = [];
+  const maxChars = maxWordsPerChunk <= 5 ? 32 : 52;
+
+  // Bước 1: Gom các từ thành từng mệnh đề tự nhiên theo dấu câu & khoảng nghỉ hơi
+  const clauses = [];
+  let curClause = [];
   for (let i = 0; i < scoped.length; i++) {
     const item = scoped[i];
     const clean = cleanWordToken(item.word);
-    const prev = cur.length ? cur[cur.length - 1] : null;
+    if (!clean) continue;
+    const prev = curClause.length ? curClause[curClause.length - 1] : null;
     const pauseBefore = prev ? Number(item.start) - Number(prev.end) : 0;
-    const curChars = cur.map(x => x.text).join(' ').length;
 
-    if (cur.length > 0 && (cur.length >= maxWordsPerChunk || curChars + 1 + clean.length > 48 || pauseBefore > 0.42)) {
-      chunks.push(cur);
-      cur = [];
+    if (curClause.length > 0 && pauseBefore > 0.34) {
+      clauses.push(curClause);
+      curClause = [];
     }
-
-    cur.push({ text: clean, start: Number(item.start), end: Number(item.end) });
-
-    if (/[.?!…]$/.test(clean) || (cur.length >= 4 && /[,;:]$/.test(clean))) {
-      chunks.push(cur);
-      cur = [];
+    curClause.push({ text: clean, start: Number(item.start), end: Number(item.end) });
+    if (/[.,;:?!…]$/.test(clean)) {
+      clauses.push(curClause);
+      curClause = [];
     }
   }
-  if (cur.length) chunks.push(cur);
+  if (curClause.length) clauses.push(curClause);
+
+  // Bước 2: Gộp 2 mệnh đề siêu ngắn cạnh nhau (<= 2 từ như "Lệnh #1," + "Bot mua Bitcoin...") nếu vẫn gọn trong 1 dòng
+  const mergedClauses = [];
+  for (const cl of clauses) {
+    const prev = mergedClauses.length ? mergedClauses[mergedClauses.length - 1] : null;
+    if (
+      prev &&
+      prev.length <= 3 &&
+      !/[.?!…]$/.test(prev[prev.length - 1].text) &&
+      (cl[0].start - prev[prev.length - 1].end) <= 0.36
+    ) {
+      const combined = [...prev, ...cl];
+      const combinedChars = combined.map(x => x.text).join(' ').length;
+      if (combined.length <= maxWordsPerChunk + 1 && combinedChars <= maxChars) {
+        mergedClauses[mergedClauses.length - 1] = combined;
+        continue;
+      }
+    }
+    mergedClauses.push(cl);
+  }
+
+  // Bước 3: Chỉ tách mệnh đề khi thật sự vượt quá độ dài hiển thị — chia cân đối, không để rơi 1 từ mồ côi
+  const chunks = [];
+  for (const cl of mergedClauses) {
+    const clChars = cl.map(x => x.text).join(' ').length;
+    if (cl.length <= maxWordsPerChunk + 1 && clChars <= maxChars) {
+      chunks.push(cl);
+      continue;
+    }
+
+    const numParts = Math.max(2, Math.ceil(Math.max(cl.length / maxWordsPerChunk, clChars / maxChars)));
+    const targetPerPart = Math.ceil(cl.length / numParts);
+    let idx = 0;
+    while (idx < cl.length) {
+      let endIdx = Math.min(cl.length, idx + targetPerPart);
+      // Không bao giờ để phần còn lại chỉ có đúng 1 từ mồ côi
+      if (cl.length - endIdx === 1) {
+        endIdx = (endIdx - idx > 2) ? endIdx - 1 : cl.length;
+      }
+      chunks.push(cl.slice(idx, endIdx));
+      idx = endIdx;
+    }
+  }
+
   return chunks;
 }
 
@@ -273,7 +353,10 @@ export function drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme
   const scaleFit = totalTextW + padX * 2 > maxBoxW ? maxBoxW / (totalTextW + padX * 2) : 1;
   const boxW = Math.min(maxBoxW, totalTextW + padX * 2);
   const bx = (plane.width - boxW) / 2;
-  const by = plane.height - boxH - (plane.isPortrait ? 54 : 16);
+  // Safe-zone: 16:9 thoáng trên thanh tua YT/FB, 9:16 nằm trên vùng UI đáy ~20% của FB Reels / YT Shorts
+  const by = plane.isPortrait
+    ? Math.round(plane.height - boxH - 460)
+    : (plane.height - boxH - 26);
 
   ctx.fillStyle = theme?.captionBg || 'rgba(15, 23, 42, 0.86)';
   ctx.beginPath();

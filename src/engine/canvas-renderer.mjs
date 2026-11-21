@@ -14,7 +14,13 @@ import {
   pseudoRand
 } from './motion-fx.mjs';
 import { drawBotMascotCard } from './bot-mascot.mjs';
-import { drawLiveCandlestick, drawLiveEquity, drawTradeGrid100, evaluateLiveTradeMetrics } from './live-charts.mjs';
+import {
+  computeTradeRMeterBounds,
+  drawLiveCandlestick,
+  drawLiveEquity,
+  drawTradeGrid100,
+  evaluateLiveTradeMetrics
+} from './live-charts.mjs';
 import { drawChapterBumper, drawKaraokeCaptions, drawPersistentHud } from './overlays.mjs';
 import { prepareSketchAsset } from './sketch-tracer.mjs';
 import { drawSceneTransitionOverlay } from './transitions.mjs';
@@ -533,10 +539,11 @@ export async function createProjectPainter(project) {
             const live = s.trade
               ? evaluateLiveTradeMetrics(s.trade, p, { dramaRatio: s.dramaRatio ?? null })
               : { liveR: s.liveR ?? 0 };
+            const bounds = s.trade ? computeTradeRMeterBounds(s.trade) : { minR: -1.0, maxR: 2.0 };
             drawRMeter(ctx, s.w || 414, s.h || 68, {
               liveR: live.liveR,
-              minR: s.minR ?? -1.1,
-              maxR: s.maxR ?? Math.max(2.0, Math.abs(Number(s.trade?.rMultiple || 2.5)) + 0.2),
+              minR: s.minR ?? bounds.minR,
+              maxR: s.maxR ?? bounds.maxR,
               globalTime,
               theme,
               boil: curBoil + layerIdx * 5
@@ -1161,7 +1168,11 @@ export async function createProjectPainter(project) {
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
             ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
-            ctx.fillText(isClicked ? 'Đã Follow!' : (s.buttonText || 'Follow kênh'), iconCx + iconR + 12, iconCy + 1);
+            const rawBtn = s.buttonText || 'Theo dõi kênh';
+            const clickedLabel = /đăng\s*ký/i.test(rawBtn)
+              ? 'Đã đăng ký!'
+              : (/theo\s*dõi/i.test(rawBtn) ? 'Đã theo dõi!' : 'Đã Follow!');
+            ctx.fillText(isClicked ? clickedLabel : rawBtn, iconCx + iconR + 12, iconCy + 1);
             ctx.restore();
 
             // Con trỏ chuột trượt từ góc dưới phải vào bấm nút Follow đúng lời đọc!

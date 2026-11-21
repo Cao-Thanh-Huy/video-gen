@@ -288,12 +288,17 @@ export function drawRMeter(ctx, w, h, {
   const zeroX = toX(0);
   const curX = toX(liveR);
 
-  // Nhãn 3 mốc SL / 0R / TP phía trên
+  const fmtR = (val) => {
+    const fixed2 = Number(val).toFixed(2);
+    return fixed2.endsWith('0') ? Number(val).toFixed(1) : fixed2;
+  };
+
+  // Nhãn 3 mốc SL / 0R / TP phía trên (khớp đúng tỷ lệ R thực tế của lệnh)
   ctx.textBaseline = 'top';
   ctx.font = `700 13px "${FONT_CATALOG.sansBold.family}"`;
   ctx.textAlign = 'left';
   ctx.fillStyle = red;
-  ctx.fillText(`SL ${minR.toFixed(1)}R`, barX, 11);
+  ctx.fillText(`SL ${fmtR(minR)}R`, barX, 11);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = muted;
@@ -301,7 +306,7 @@ export function drawRMeter(ctx, w, h, {
 
   ctx.textAlign = 'right';
   ctx.fillStyle = green;
-  ctx.fillText(`TP +${maxR.toFixed(1)}R`, barX + barW, 11);
+  ctx.fillText(`TP +${fmtR(maxR)}R`, barX + barW, 11);
 
   // Rãnh nền chia 2 vùng đỏ / xanh dịu
   ctx.fillStyle = theme?.redSoft || 'rgba(239, 68, 68, 0.16)';

@@ -198,7 +198,8 @@ export function renderTradeWavePng(trade, outPath, { width = 1026, height = 768 
   const sign = isWin ? '+' : '';
   const isBuy = String(trade.side || 'BUY').toUpperCase() === 'BUY';
   const title = `${trade.symbol} · ${trade.side} ${Number(trade.volume ?? trade.lot ?? 0.01).toFixed(2)} lot`;
-  const reasonLabel = `${trade.exitReason || (isWin ? 'TP' : 'SL')} (${sign}${Number(trade.netProfit || 0).toFixed(2)}$)`;
+  const usdSign = Number(trade.netProfit || 0) < 0 ? '-' : '+';
+  const reasonLabel = `${trade.exitReason || (isWin ? 'TP' : 'SL')} (${usdSign}$${Math.abs(Number(trade.netProfit || 0)).toFixed(2)})`;
 
   return withChartCard(
     width,
@@ -444,12 +445,14 @@ export function renderTradeWavePng(trade, outPath, { width = 1026, height = 768 
   const outTagY = clamp(yExit + (exitAtTop ? -36 : 36), plotY + 24, plotY + plotH - 24);
   drawTag(ctx, clamp(xOut, plotX + 80, plotX + plotW - 80), outTagY, 'THOÁT', accent, { align: 'center', fontSize: 21 });
 
-  // Dòng thông tin trục X đáy biểu đồ
+  // Dòng thông tin trục X đáy biểu đồ (đúng khung TF & số cây nến thực tế từ MT5)
+  const tfLabel = trade.waveTimeframe || trade.timeframe || trade.tf || 'M5';
+  const candleCnt = Number(trade.inTradeCandleCount || trade.candleCount || pts.length);
   const tInStr = formatTimeShort(trade.entryTimeIso);
   const tOutStr = formatTimeShort(trade.exitTimeIso);
   const timeInfo = tInStr && tOutStr
-    ? `Nến M1 · Giữ ${formatHold(trade.holdMinutes)} (${tInStr} – ${tOutStr})`
-    : `Nến M1 · Giữ ${formatHold(trade.holdMinutes)}`;
+    ? `Khung ${tfLabel} · ${candleCnt} nến · Giữ ${formatHold(trade.holdMinutes)} (${tInStr}–${tOutStr})`
+    : `Khung ${tfLabel} · ${candleCnt} nến · Giữ ${formatHold(trade.holdMinutes)}`;
   ctx.fillStyle = '#64748B';
   ctx.font = '600 21px "StickmanSans"';
   ctx.textAlign = 'left';
@@ -487,12 +490,13 @@ export function renderEquityCurvePng(ledger, outPath, { width = 1026, height = 7
   const sign = isUp ? '+' : '';
   const pct = initBal > 0 ? ((netDelta / initBal) * 100).toFixed(2) : '0.00';
 
+  const usdSign = netDelta < 0 ? '-' : '+';
   return withChartCard(
     width,
     height,
     `ĐƯỜNG CONG VỐN · ${trades.length}/${targetTrades} LỆNH`,
     '700 32px "StickmanSansBold"',
-    { text: `${sign}${netDelta.toFixed(2)}$ (${sign}${pct}%)`, color: accent, fontSize: 24, fill: isUp ? '#F0FDF4' : '#FEF2F2' },
+    { text: `${usdSign}$${Math.abs(netDelta).toFixed(2)} (${sign}${pct}%)`, color: accent, fontSize: 24, fill: isUp ? '#F0FDF4' : '#FEF2F2' },
     outPath,
     (ctx, { padX, padY, cardW, cardH, headerBottom }) => {
 

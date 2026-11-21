@@ -74,7 +74,15 @@ VI_TERMS = (
     (re.compile(r"\bMaxDD\b", re.IGNORECASE), "mắc đê đê"),
     (re.compile(r"\bWinrate\b", re.IGNORECASE), "tỷ lệ thắng"),
     (re.compile(r"\bfollow\b", re.IGNORECASE), "phô lâu"),
+    (re.compile(r"\bsubscribe\b", re.IGNORECASE), "đăng ký"),
     (re.compile(r"\bFOMO\b", re.IGNORECASE), "phô mô"),
+    (re.compile(r"\bM1\b"), "mờ một"),
+    (re.compile(r"\bM5\b"), "mờ năm"),
+    (re.compile(r"\bM15\b"), "mờ mười lăm"),
+    (re.compile(r"\bM30\b"), "mờ ba mươi"),
+    (re.compile(r"\bH1\b"), "hát một"),
+    (re.compile(r"\bH4\b"), "hát bốn"),
+    (re.compile(r"\bD1\b"), "đê một"),
     (re.compile(r"\bspread\b", re.IGNORECASE), "sờ rét"),
     (re.compile(r"\bdrawdown\b", re.IGNORECASE), "sụt giảm"),
     (re.compile(r"\bbreakout\b", re.IGNORECASE), "phá vỡ"),
@@ -137,15 +145,15 @@ def normalize_vi_spoken(text: str) -> str:
     txt = PAUSE_TAG_RE.sub(" ", text or "")
     txt = re.sub(r"\*([^*]+)\*", r"\1", txt)
     txt = re.sub(r"\.{2,}|…", ".", txt)
-    txt = re.sub(r"\bR:R\b", "rờ trên rờ", txt, flags=re.IGNORECASE)
-    txt = re.sub(r"\bRờ\b", "rờ", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\bR:R\b", "e rờ trên e rờ", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"(?<!e\s)\bRờ\b", "e rờ", txt, flags=re.IGNORECASE)
 
     def _sign(s):
         return "dương " if s == "+" else ("âm " if s == "-" else "")
 
     txt = re.sub(
         r"(?<![\wÀ-ỹ])([+-])?(\d+(?:[.,]\d+)?)R\b",
-        lambda m: f"{_sign(m.group(1))}{vi_num_str(m.group(2))} rờ",
+        lambda m: f"{_sign(m.group(1))}{vi_num_str(m.group(2))} e rờ",
         txt,
         flags=re.IGNORECASE,
     )

@@ -6,6 +6,7 @@ import {
 } from '../core/schema.mjs';
 import { sha256 } from '../core/cache.mjs';
 import { buildCaptionsFromWords } from '../engine/captions.mjs';
+import { computeTradeRMeterBounds } from '../engine/live-charts.mjs';
 
 const ACCENT_HEX = Object.freeze({
   red: '#DC2626',
@@ -82,7 +83,7 @@ export function extractEpisodeZonesPayload(episode) {
 
 export function computeTtsSignature(voiceCfg = {}, script = '', zonesPayload = null) {
   return sha256(JSON.stringify({
-    version: 'v5-normalized',
+    version: 'v6-er-phonetics',
     script,
     zonesPayload,
     provider: 'vieneu',
@@ -447,16 +448,16 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
   extraSfx.push({ timeOffset: Number((chartFrom + 0.08).toFixed(2)), kind: 'pop', gain: 0.14 });
   curY += counterH + (isPortrait ? 18 : 12);
 
-  // 2. Thước đo cảm xúc Risk-Reward (R-Meter) trượt sống từ SL -> Entry -> TP
+  // 2. Thước đo cảm xúc Risk-Reward (R-Meter) tính chuẩn theo khoảng cách Entry -> SL / TP thực tế
   const meterH = isPortrait ? 86 : 66;
-  const maxR = Math.max(2.0, Number(Math.abs(trade.rMultiple || 2.5).toFixed(1)) + 0.2);
+  const { minR, maxR } = computeTradeRMeterBounds(trade);
   layers.push({
     type: 'r_meter',
     trade,
     ...(dramaRatio !== null ? { dramaRatio } : {}),
     syncFrom: chartFrom,
     syncDuration: chartDur,
-    minR: -1.1,
+    minR,
     maxR,
     x: colX,
     y: curY,
@@ -532,7 +533,7 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
   return layers;
 }
 
-function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLocal, accentColor, extraSfx }) {
+function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLocal, followCueLocal, accentColor, extraSfx }) {
   const isPortrait = plane.isPortrait;
   const cx = 640;
   const layers = [];
@@ -548,8 +549,12 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLoc
     accentColor
   });
 
-  const eqFrom = Number(Math.max(0.55, earlyContentSec).toFixed(2));
-  const eqDur = Number(Math.min(3.4, Math.max(1.8, shotDur * 0.42)).toFixed(2));
+  const eqFrom = Number(Math.max(0.45, Math.min(earlyContentSec, 0.72)).toFixed(2));
+  // Khóa đường cong vốn cán đích đúng khoảnh khắc giọng đọc công bố số dư (không bị trễ nhịp!)
+  const targetEqEnd = typeof balanceCueLocal === 'number'
+    ? Math.max(eqFrom + 1.15, Math.min(shotDur - 2.2, balanceCueLocal + 0.25))
+    : Math.min(eqFrom + 2.15, shotDur * 0.32);
+  const eqDur = Number(Math.max(1.15, Math.min(2.4, targetEqEnd - eqFrom)).toFixed(2));
 
   const eqX = isPortrait ? 70 : 52;
   const eqY = contentTopY;
@@ -945,7 +950,7 @@ function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, ex
   return layers;
 }
 
-function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
+function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, balanceCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
   const accentColor = ACCENT_HEX[zone.accent || 'red'] || '#DC2626';
   const layout = resolveEffectiveLayout(zone);
 
@@ -953,7 +958,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     return buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal, dramaCueLocal, accentColor, extraSfx, vfxEvents });
   }
   if (layout === 'equity-scoreboard' && zone.equityData) {
-    return buildEquityScoreboardLayout({ zone, index, shotDur, plane, followCueLocal, accentColor, extraSfx });
+    return buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLocal, followCueLocal, accentColor, extraSfx });
   }
   if (layout === 'hero-hook' && Array.isArray(zone.kpis) && zone.kpis.length >= 2) {
     return buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSfx });
@@ -1031,10 +1036,12 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
   const bodyH = isPortrait ? imgH : Math.max(imgH, totalBlockH);
   const topY = isPortrait ? 148 : Math.max(34, Math.min(92, Math.round((plane.height - (headerH + bodyH)) / 2)));
 
-  const seqHeadingFrom = index === 0 ? 0.20 : 0.48;
-  const headWriteDur = Number(Math.min(0.95, Math.max(0.68, shotDur * 0.088)).toFixed(2));
-  const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + 0.18).toFixed(2));
-  const underDur = 0.44;
+  const seqHeadingFrom = index === 0 ? 0.08 : 0.42;
+  const headWriteDur = index === 0
+    ? Number(Math.min(0.66, Math.max(0.48, shotDur * 0.085)).toFixed(2))
+    : Number(Math.min(0.95, Math.max(0.68, shotDur * 0.088)).toFixed(2));
+  const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + (index === 0 ? 0.08 : 0.16)).toFixed(2));
+  const underDur = index === 0 ? 0.34 : 0.44;
 
   let headerCurY = topY;
   if (zone.kicker) {
@@ -1060,7 +1067,9 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     : Math.min(720, Math.max(400, Math.round(zone.heading.length * 19)));
   const imgY = isPortrait ? (headerCurY + underOffset + 30) : (topY + headerH + Math.round((bodyH - imgH) / 2));
 
-  const chartFrom = Number((seqUnderFrom + underDur + 0.20).toFixed(2));
+  const chartFrom = index === 0
+    ? Number(Math.min(0.62, seqHeadingFrom + headWriteDur * 0.72).toFixed(2))
+    : Number((seqUnderFrom + underDur + 0.20).toFixed(2));
   const baseChartDur = isPortrait
     ? Math.min(2.80, Math.max(1.75, shotDur * 0.28))
     : (isChartZone
@@ -1117,7 +1126,8 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     } else if (block.kind === 'card') {
       const cardFrom = Number(Math.min(shotDur - 1.4, Math.max(lastHandEnd + 0.12, isPortrait ? 2.95 : 2.55)).toFixed(2));
       if (zone.mysteryTrades && zone.mysteryTrades.length > 0) {
-        // Hook gây tò mò (?/?/?) thay vì lộ kết quả tổng ngay 3 giây đầu
+        // Hook gây tò mò (?/?/?) bung ngay trong 1.5 giây đầu để tối ưu giữ chân FB/YouTube!
+        const mysteryFrom = Number(Math.min(1.05, Math.max(0.75, chartFrom + 0.30)).toFixed(2));
         layers.push({
           type: 'mystery_hook',
           trades: zone.mysteryTrades,
@@ -1125,9 +1135,9 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
           y: cursorY,
           w: isPortrait ? colW : Math.min(colW, 596),
           h: Math.max(176, block.h),
-          from: Number(Math.max(1.2, cardFrom - 1.1).toFixed(2))
+          from: mysteryFrom
         });
-        extraSfx.push({ timeOffset: Number(Math.max(1.2, cardFrom - 1.1).toFixed(2)), kind: 'pop', gain: 0.14 });
+        extraSfx.push({ timeOffset: mysteryFrom, kind: 'pop', gain: 0.14 });
       } else {
         layers.push({
           type: 'stat_card',
@@ -1358,7 +1368,27 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       }
     }
 
-    const followPhraseSec = zone.cta ? findPhraseTimeInWindow(words, 'follow', lead, start, end) : null;
+    let balanceCueLocal = null;
+    if (zone.equityData && words.length > 0) {
+      for (const phrase of ['số dư', 'tài khoản', 'tổng hiệu suất']) {
+        const hitSec = findPhraseTimeInWindow(words, phrase, lead, start, end);
+        if (hitSec !== null) {
+          balanceCueLocal = Number((hitSec - start).toFixed(2));
+          break;
+        }
+      }
+    }
+
+    let followPhraseSec = null;
+    if (zone.cta && words.length > 0) {
+      for (const phrase of ['follow', 'theo dõi', 'đăng ký', 'subscribe']) {
+        const hitSec = findPhraseTimeInWindow(words, phrase, lead, start, end);
+        if (hitSec !== null) {
+          followPhraseSec = hitSec;
+          break;
+        }
+      }
+    }
     const followCueLocal = followPhraseSec !== null ? Number((followPhraseSec - start).toFixed(2)) : null;
 
     const extraSfx = [];
@@ -1372,6 +1402,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       badgeFromLocal,
       verdictCueLocal,
       dramaCueLocal,
+      balanceCueLocal,
       followCueLocal,
       extraSfx,
       vfxEvents
@@ -1547,6 +1578,8 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     theme: ep.theme || 'whiteboard-pro',
     visualStyle: ep.visualStyle,
     hudLabel,
+    ...(ep.channelBrand ? { channelBrand: ep.channelBrand } : {}),
+    ...(ep.disclaimer !== undefined ? { disclaimer: ep.disclaimer } : {}),
     ...(accountTimeline ? { accountTimeline } : {}),
     ...(tensionWindows.length ? { audioCues: { tensionWindows } } : {}),
     handConfig: {
@@ -1577,7 +1610,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
 export const followCta = (title, subtext) => ({
   title,
   subtext,
-  buttonText: 'Follow kênh',
+  buttonText: 'Theo dõi kênh',
   accent: 'red'
 });
 

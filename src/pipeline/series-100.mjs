@@ -116,6 +116,7 @@ export function syncMt5Ledger({
   maxTrades = 100,
   symbol,
   magic,
+  timeframe,
   terminalPath,
   mockFixture,
   demo = false,
@@ -130,6 +131,7 @@ export function syncMt5Ledger({
   if (since) args.push('--since', String(since));
   if (symbol) args.push('--symbol', String(symbol));
   if (magic !== undefined && magic !== null) args.push('--magic', String(magic));
+  if (timeframe) args.push('--timeframe', String(timeframe));
   if (terminalPath) args.push('--terminal-path', String(terminalPath));
   if (mockFixture) args.push('--mock-fixture', path.resolve(mockFixture));
   if (demo) args.push('--demo');
@@ -153,30 +155,84 @@ export function syncMt5Ledger({
   };
 }
 
-function compactTradeData(trade) {
-  const rawWave = Array.isArray(trade.wave) ? trade.wave : [];
-  let wave = rawWave;
-  if (rawWave.length > 20) {
-    wave = Array.from({ length: 20 }, (_, i) => rawWave[Math.round((i / 19) * (rawWave.length - 1))]);
+function formatUsdSigned(val) {
+  const n = Number(val || 0);
+  const sign = n >= 0 ? '+' : '-';
+  return `${sign}$${Math.abs(n).toFixed(2)}`;
+}
+
+function downsampleWavePreservingExtrema(bars, side = 'BUY', maxPoints = 24) {
+  if (!Array.isArray(bars) || bars.length <= maxPoints) return bars || [];
+  const isBuy = String(side || 'BUY').toUpperCase() === 'BUY';
+  let maeIdx = 0;
+  let mfeIdx = 0;
+  for (let i = 1; i < bars.length - 1; i++) {
+    const h = Number(bars[i].h ?? bars[i].high ?? bars[i].c ?? bars[i].close);
+    const l = Number(bars[i].l ?? bars[i].low ?? bars[i].c ?? bars[i].close);
+    const curMae = isBuy ? Number(bars[maeIdx].l ?? bars[maeIdx].low ?? bars[maeIdx].c) : Number(bars[maeIdx].h ?? bars[maeIdx].high ?? bars[maeIdx].c);
+    const curMfe = isBuy ? Number(bars[mfeIdx].h ?? bars[mfeIdx].high ?? bars[mfeIdx].c) : Number(bars[mfeIdx].l ?? bars[mfeIdx].low ?? bars[mfeIdx].c);
+    if ((isBuy && l < curMae) || (!isBuy && h > curMae)) maeIdx = i;
+    if ((isBuy && h > curMfe) || (!isBuy && l < curMfe)) mfeIdx = i;
   }
+  const keep = new Set([0, bars.length - 1, maeIdx, mfeIdx]);
+  const others = [];
+  for (let i = 0; i < bars.length; i++) {
+    if (!keep.has(i)) others.push(i);
+  }
+  const room = Math.max(0, maxPoints - keep.size);
+  for (let k = 0; k < room && others.length > 0; k++) {
+    const pick = others[Math.min(others.length - 1, Math.floor((k * others.length) / room))];
+    keep.add(pick);
+  }
+  return [...keep].sort((a, b) => a - b).map(i => bars[i]);
+}
+
+function extractInTradeWave(trade) {
+  if (Array.isArray(trade.inTradeWave) && trade.inTradeWave.length >= 2) {
+    return downsampleWavePreservingExtrema(trade.inTradeWave, trade.side, 24);
+  }
+  const rawWave = Array.isArray(trade.wave) ? trade.wave : (Array.isArray(trade.candles) ? trade.candles : []);
+  if (!rawWave.length) return [];
+
+  const entrySec = trade.entryTimeMsc ? Math.floor(Number(trade.entryTimeMsc) / 1000) : null;
+  const exitSec = trade.exitTimeMsc ? Math.ceil(Number(trade.exitTimeMsc) / 1000) : null;
+  let filtered = rawWave;
+  if (entrySec && exitSec && rawWave.every(b => typeof (b.t ?? b.time) === 'number' && Number(b.t ?? b.time) > 1e8)) {
+    const inside = rawWave.filter(b => {
+      const ts = Number(b.t ?? b.time);
+      return ts >= entrySec - 60 && ts <= exitSec + 60;
+    });
+    if (inside.length >= 2) filtered = inside;
+  }
+  return downsampleWavePreservingExtrema(filtered, trade.side, 24);
+}
+
+function compactTradeData(trade) {
+  const wave = extractInTradeWave(trade);
+  const candleCount = Number(trade.inTradeCandleCount || trade.candleCount || wave.length || 0);
   return {
     tradeNo: trade.tradeNo,
     symbol: trade.symbol,
     side: trade.side,
     volume: trade.volume,
     digits: trade.digits,
+    entryTimeMsc: trade.entryTimeMsc,
+    exitTimeMsc: trade.exitTimeMsc,
     holdMinutes: trade.holdMinutes,
     entryPrice: trade.entryPrice,
     exitPrice: trade.exitPrice,
     sl: trade.sl,
     tp: trade.tp,
+    initialSl: trade.initialSl,
     netProfit: trade.netProfit,
+    balanceAfter: trade.balanceAfter,
     exitReason: trade.exitReason,
     pipsMoved: trade.pipsMoved,
     moveUnit: trade.moveUnit,
     slippagePips: trade.slippagePips,
     rMultiple: trade.rMultiple,
-    waveTimeframe: trade.waveTimeframe || 'M1',
+    waveTimeframe: trade.waveTimeframe || trade.timeframe || trade.tf || 'M5',
+    ...(candleCount > 0 ? { inTradeCandleCount: candleCount } : {}),
     mfePrice: trade.mfePrice,
     maePrice: trade.maePrice,
     mfePips: trade.mfePips,
@@ -258,7 +314,7 @@ function buildTradeZone(trade, waveRelPath, idx) {
       secondLine
     ],
     badge: {
-      text: `${sign}${Number(trade.netProfit).toFixed(2)}$ (${rSign}${rFixed}R)`,
+      text: `${formatUsdSigned(trade.netProfit)} (${rSign}${rFixed}R)`,
       color: isWin ? 'green' : 'red',
       style: 'circle'
     },
@@ -396,12 +452,12 @@ export function prepareMt5Episode({
         ],
         kpis: [
           { label: 'TIẾN ĐỘ CHUỖI', value: `${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`, subtext: 'Lệnh đóng thật trên MT5', accent: 'sky' },
-          { label: 'KẾT QUẢ TUẦN', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${batchNet >= 0 ? '+' : ''}${batchNet}$ ròng`, accent: isBatchUp ? 'green' : 'red' },
+          { label: 'KẾT QUẢ TUẦN', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${formatUsdSigned(batchNet)} ròng`, accent: isBatchUp ? 'green' : 'red' },
           { label: 'TỶ LỆ THẮNG', value: `${snapWinRatePct}%`, subtext: `MaxDD -${snapMaxDdPct}%`, accent: 'amber' }
         ],
         card: {
           label: 'KẾT QUẢ CỤM TUẦN',
-          value: `${batchNet >= 0 ? '+' : ''}${batchNet}$ (${batchR >= 0 ? '+' : ''}${batchR}R)`,
+          value: `${formatUsdSigned(batchNet)} (${batchR >= 0 ? '+' : ''}${batchR}R)`,
           subtext: `Số dư tại lệnh #${String(maxTradeNo).padStart(3, '0')}: $${snapBalance.toFixed(2)}`
         },
         callout: {
@@ -446,12 +502,12 @@ export function prepareMt5Episode({
         ],
         kpis: [
           { label: 'TIẾN ĐỘ CHUỖI', value: `${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`, subtext: 'Lệnh đóng thật MT5', accent: 'sky' },
-          { label: 'HIỆU SUẤT CỤM', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${batchNet >= 0 ? '+' : ''}${batchNet}$ · Số dư $${snapBalance.toFixed(2)}`, accent: isBatchUp ? 'green' : 'red' },
+          { label: 'HIỆU SUẤT CỤM', value: `${batchR >= 0 ? '+' : ''}${batchR}R`, subtext: `${formatUsdSigned(batchNet)} · Số dư $${snapBalance.toFixed(2)}`, accent: isBatchUp ? 'green' : 'red' },
           { label: 'SỤT GIẢM TỐI ĐA', value: `-${snapMaxDdPct}%`, subtext: `Winrate ${snapWinRatePct}%`, accent: 'amber' }
         ],
         card: {
           label: `TIẾN ĐỘ ${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`,
-          value: `${batchNet >= 0 ? '+' : ''}${batchNet}$ (${batchR >= 0 ? '+' : ''}${batchR}R)`,
+          value: `${formatUsdSigned(batchNet)} (${batchR >= 0 ? '+' : ''}${batchR}R)`,
           subtext: `Số dư MT5: $${snapBalance.toFixed(2)}`
         },
         callout: {
@@ -508,13 +564,19 @@ export function prepareMt5Episode({
     generatedAt: new Date().toISOString(),
     ledgerPath: resolvedLedger,
     ledgerStats: ledger.stats,
-    trades: selectedTrades.map(t => ({
-      ...t,
-      waveCount: (t.wave || []).length,
-      wave: undefined,
-      speechHints: toVietnameseSpeechHints(t),
-      chartImage: waveRelByTradeNo.get(t.tradeNo)
-    })),
+    trades: selectedTrades.map(t => {
+      const compactWave = extractInTradeWave(t);
+      const candleCount = Number(t.inTradeCandleCount || t.candleCount || compactWave.length || 0);
+      return {
+        ...t,
+        waveCount: (t.wave || []).length,
+        inTradeCandleCount: candleCount,
+        wave: compactWave,
+        inTradeWave: compactWave,
+        speechHints: toVietnameseSpeechHints(t),
+        chartImage: waveRelByTradeNo.get(t.tradeNo)
+      };
+    }),
     equityImage: 'images/equity-100.png'
   });
 

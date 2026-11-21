@@ -161,12 +161,14 @@ function drawThumbnailChartCard(ctx, trade, x, y, w, h, theme) {
     pseudoRand
   });
 
-  // Header
+  // Header (hiển thị cặp tiền, chiều lệnh và khung TF thực tế)
   ctx.fillStyle = '#1E1C1A';
   ctx.font = `700 26px "${FONT_CATALOG.sansBold.family}"`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`${trade.symbol || 'MT5'} · ${trade.side || 'BUY'}`, 26, 38);
+  const tfTag = trade.waveTimeframe || trade.timeframe || trade.tf;
+  const headerStr = tfTag ? `${trade.symbol || 'MT5'} · ${trade.side || 'BUY'} · ${tfTag}` : `${trade.symbol || 'MT5'} · ${trade.side || 'BUY'}`;
+  ctx.fillText(headerStr, 26, 38);
 
   const rVal = Number(trade.rMultiple || 0);
   const rTag = `${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R`;

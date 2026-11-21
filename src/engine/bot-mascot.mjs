@@ -39,12 +39,19 @@ export function resolveBotMood(trade, progress, { dramaRatio = null } = {}) {
     return { mood: 'curious', line: `Vào ${side} ${sym} đúng tín hiệu...` };
   }
 
-  const { liveR } = evaluateLiveTradeMetrics(trade, p, { dramaRatio });
+  const { liveR, livePips, eventP, warpedP } = evaluateLiveTradeMetrics(trade, p, { dramaRatio });
+  const reachedEvent = typeof eventP === 'number' && typeof warpedP === 'number' ? warpedP >= eventP - 0.06 : true;
+  const livePipStr = fmtPips(livePips, unit);
+
   if (liveR <= -0.28) {
     return {
       mood: 'sweat',
       line: isWin && maeStr
-        ? `Quét -${maeStr} sát SL... không dời tay!`
+        ? (reachedEvent
+            ? `Quét -${maeStr} sát SL... không dời tay!`
+            : (livePipStr
+                ? `Đang quét ngược -${livePipStr}... giữ đúng SL!`
+                : `Đang chịu rung lắc... giữ nguyên SL!`))
         : `${sym} gãy cấu trúc... giữ đúng SL!`
     };
   }
@@ -52,7 +59,11 @@ export function resolveBotMood(trade, progress, { dramaRatio = null } = {}) {
     return {
       mood: 'hopeful',
       line: !isWin && mfeStr
-        ? `Đầu phiên xanh +${mfeStr}, theo sát nến!`
+        ? (reachedEvent
+            ? `Đầu phiên xanh +${mfeStr}, theo sát nến!`
+            : (livePipStr
+                ? `Đang xanh +${livePipStr}, theo sát cấu trúc!`
+                : `Đầu phiên xanh nhẹ, đang theo sát!`))
         : `Bật ngược đẹp! Thẳng tiến mục tiêu TP!`
     };
   }

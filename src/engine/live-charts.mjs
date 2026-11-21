@@ -22,10 +22,76 @@ function formatMoveValue(val, moveUnit) {
   return num.toFixed(1);
 }
 
+function formatSignedUsd(val) {
+  const n = Number(val || 0);
+  const sign = n < 0 ? '-' : '+';
+  return `${sign}$${Math.abs(n).toFixed(2)}`;
+}
+
 export const EVENT_CANDLE_INDEX = 5;
 
-export function getEventCandleProgress(candleCount = 16) {
-  return (EVENT_CANDLE_INDEX + 0.85) / Math.max(8, candleCount);
+export function getEventCandleProgress(candleCount = 16, eventIdx = EVENT_CANDLE_INDEX) {
+  const safeCount = Math.max(2, candleCount);
+  const safeIdx = clamp(eventIdx, 0, safeCount - 1);
+  return (safeIdx + 0.85) / safeCount;
+}
+
+/**
+ * Tính dải [minR, maxR] thật của thước đo R-Meter dựa trên khoảng cách Entry -> SL và Entry -> TP.
+ */
+export function computeTradeRMeterBounds(trade) {
+  const entry = Number(trade?.entryPrice || 0);
+  const slRef = Number(trade?.initialSl || trade?.sl || 0);
+  const tp = Number(trade?.tp || 0);
+  const actualR = Number(trade?.rMultiple || 0);
+  const isWin = Number(trade?.netProfit || 0) >= 0;
+  const exitReason = String(trade?.exitReason || '').toUpperCase();
+
+  const riskDist = (slRef > 0 && entry > 0) ? Math.abs(entry - slRef) : 0;
+  const plannedTpR = (tp > 0 && riskDist > 1e-9) ? Math.abs(tp - entry) / riskDist : null;
+
+  const minR = Number((-Math.max(1.0, actualR < 0 ? Math.abs(actualR) : 1.0)).toFixed(2));
+  let maxR;
+  if (isWin && exitReason === 'TP' && actualR > 0) {
+    // Khớp khít đích TP theo R ròng thực tế khi chạm TP để chấm xanh chạm đúng 100% đầu TP
+    maxR = Number(actualR.toFixed(2));
+  } else if (plannedTpR !== null && plannedTpR >= 0.4) {
+    maxR = Number(Math.max(plannedTpR, actualR > 0 ? actualR : 0).toFixed(2));
+  } else {
+    maxR = Number(Math.max(1.5, actualR > 0 ? actualR : 2.0).toFixed(2));
+  }
+  return { minR, maxR };
+}
+
+/**
+ * Tìm chỉ số cây nến sự kiện thực tế (quét MAE sâu nhất cho lệnh thắng, hoặc đỉnh MFE cao nhất cho lệnh thua)
+ */
+export function findTradeEventIndex(candles, trade) {
+  if (!Array.isArray(candles) || candles.length < 3) return 0;
+  const isWin = Number(trade?.netProfit || 0) >= 0;
+  const isBuy = String(trade?.side || 'BUY').toUpperCase() === 'BUY';
+  let bestIdx = 1;
+  let extremeVal = isWin
+    ? (isBuy ? Infinity : -Infinity)
+    : (isBuy ? -Infinity : Infinity);
+
+  for (let i = 1; i < candles.length - 1; i++) {
+    const c = candles[i];
+    if (isWin) {
+      const adv = isBuy ? c.l : c.h;
+      if ((isBuy && adv < extremeVal) || (!isBuy && adv > extremeVal)) {
+        extremeVal = adv;
+        bestIdx = i;
+      }
+    } else {
+      const fav = isBuy ? c.h : c.l;
+      if ((isBuy && fav > extremeVal) || (!isBuy && fav < extremeVal)) {
+        extremeVal = fav;
+        bestIdx = i;
+      }
+    }
+  }
+  return bestIdx;
 }
 
 /**
@@ -65,8 +131,13 @@ export function inverseWarpTradeProgress(targetP, dramaRatio = null, eventP = ge
  * - Lệnh THUA (SL): KHÔNG có nến nào chạm TP và chỉ duy nhất nến cuối (exitIdx) mới chạm SL.
  */
 export function buildAnimatedCandles(trade, count = 16) {
-  const rawWave = Array.isArray(trade?.wave) ? trade.wave : [];
-  const valid = rawWave
+  const rawWave = Array.isArray(trade?.inTradeWave) && trade.inTradeWave.length >= 2
+    ? trade.inTradeWave
+    : (Array.isArray(trade?.wave) && trade.wave.length >= 2
+        ? trade.wave
+        : (Array.isArray(trade?.candles) ? trade.candles : []));
+
+  let valid = rawWave
     .filter(pt => pt && Number.isFinite(Number(pt.c ?? pt.close)))
     .map((pt, idx) => {
       const c = Number(pt.c ?? pt.close);
@@ -76,15 +147,32 @@ export function buildAnimatedCandles(trade, count = 16) {
       return { t: Number(pt.t ?? pt.time ?? idx), o, h, l, c };
     });
 
-  if (valid.length >= 6) {
+  // Nếu dữ liệu MT5 có mốc thời gian vào/thoát lệnh, cắt đúng đoạn nến nằm trong lệnh
+  if (valid.length >= 4 && trade?.entryTimeMsc && trade?.exitTimeMsc && valid.every(b => b.t > 1e8)) {
+    const entrySec = Math.floor(Number(trade.entryTimeMsc) / 1000);
+    const exitSec = Math.ceil(Number(trade.exitTimeMsc) / 1000);
+    const inside = valid.filter(b => b.t >= entrySec - 60 && b.t <= exitSec + 60);
+    if (inside.length >= 2) valid = inside;
+  }
+
+  // Ưu tiên 100% dữ liệu nến OHLC thật từ MT5 (thường <= 20 nến)
+  if (valid.length >= 2) {
     if (valid.length <= 24) return valid;
-    const out = [];
-    const target = 20;
-    for (let i = 0; i < target; i++) {
-      const idx = Math.round((i / (target - 1)) * (valid.length - 1));
-      out.push(valid[idx]);
+    const isBuy = String(trade?.side || 'BUY').toUpperCase() === 'BUY';
+    let maeIdx = 0;
+    let mfeIdx = 0;
+    for (let i = 1; i < valid.length - 1; i++) {
+      if ((isBuy && valid[i].l < valid[maeIdx].l) || (!isBuy && valid[i].h > valid[maeIdx].h)) maeIdx = i;
+      if ((isBuy && valid[i].h > valid[mfeIdx].h) || (!isBuy && valid[i].l < valid[mfeIdx].l)) mfeIdx = i;
     }
-    return out;
+    const keep = new Set([0, valid.length - 1, maeIdx, mfeIdx]);
+    const others = [];
+    for (let i = 0; i < valid.length; i++) if (!keep.has(i)) others.push(i);
+    const room = Math.max(0, 20 - keep.size);
+    for (let k = 0; k < room && others.length > 0; k++) {
+      keep.add(others[Math.min(others.length - 1, Math.floor((k * others.length) / room))]);
+    }
+    return [...keep].sort((a, b) => a - b).map(i => valid[i]);
   }
 
   const entry = Number(trade?.entryPrice || 100);
@@ -134,8 +222,11 @@ export function buildAnimatedCandles(trade, count = 16) {
     }
   }
 
-  const n = Math.max(12, Math.min(20, count));
-  const eventPos = Math.min(EVENT_CANDLE_INDEX, n - 4);
+  const requestedCount = Number(trade?.inTradeCandleCount || trade?.candleCount || 0);
+  const n = requestedCount >= 6 && requestedCount <= 22
+    ? Math.round(requestedCount)
+    : Math.max(8, Math.min(20, count));
+  const eventPos = Math.max(2, Math.min(Math.round(n * 0.34), n - 3));
   const exitPos = n - 1;
   const seedBase = Number(trade?.tradeNo || 1) * 37 + Math.round(entry * 10);
 
@@ -146,11 +237,17 @@ export function buildAnimatedCandles(trade, count = 16) {
       val = entry;
     } else if (i <= eventPos) {
       const u = i / eventPos;
-      val = lerp(entry, midAnchor, Math.pow(u, 0.92));
+      // Thêm 1 nhịp dừng/hồi nhẹ tự nhiên giữa đường thay vì đi thẳng tắp
+      const microWave = i === Math.floor(eventPos * 0.5)
+        ? (entry - midAnchor) * 0.16
+        : (pseudoRand(seedBase + i * 13) - 0.5) * span * 0.08 * Math.sin(u * Math.PI);
+      val = lerp(entry, midAnchor, Math.pow(u, 0.94)) + microWave;
     } else {
       const u = (i - eventPos) / Math.max(1, exitPos - eventPos);
-      const jitter = (pseudoRand(seedBase + i * 11) - 0.5) * span * 0.12 * Math.sin(u * Math.PI);
-      val = lerp(midAnchor, exit, u) + jitter;
+      // Thêm 2 nhịp tích lũy/pullback nhẹ giống cấu trúc sóng thị trường thật
+      const pullback = Math.sin(u * Math.PI * 3.0) * span * 0.075 * Math.sin(u * Math.PI);
+      const jitter = (pseudoRand(seedBase + i * 11) - 0.5) * span * 0.14 * Math.sin(u * Math.PI);
+      val = lerp(midAnchor, exit, u) + pullback + jitter;
     }
     closes.push(val);
   }
@@ -253,12 +350,23 @@ export function buildAnimatedCandles(trade, count = 16) {
  */
 export function evaluateLiveTradeMetrics(trade, rawProgress, { dramaRatio = null } = {}) {
   const candles = buildAnimatedCandles(trade);
-  const eventP = getEventCandleProgress(candles.length);
+  const eventIdx = findTradeEventIndex(candles, trade);
+  const eventP = getEventCandleProgress(candles.length, eventIdx);
   const p = warpTradeProgress(rawProgress, dramaRatio, eventP);
   const netTarget = Number(trade?.netProfit || 0);
   const rTarget = Number(trade?.rMultiple || 0);
-  if (p <= 0.001) return { liveNet: 0, liveR: 0, curPrice: Number(trade?.entryPrice || 0) };
-  if (p >= 0.995) return { liveNet: netTarget, liveR: rTarget, curPrice: Number(trade?.exitPrice ?? trade?.entryPrice ?? 0) };
+  const pipsTarget = Number(trade?.pipsMoved || 0);
+  if (p <= 0.001) return { liveNet: 0, liveR: 0, livePips: 0, curPrice: Number(trade?.entryPrice || 0), eventP, warpedP: p };
+  if (p >= 0.995) {
+    return {
+      liveNet: netTarget,
+      liveR: rTarget,
+      livePips: pipsTarget,
+      curPrice: Number(trade?.exitPrice ?? trade?.entryPrice ?? 0),
+      eventP,
+      warpedP: p
+    };
+  }
 
   const entry = Number(trade?.entryPrice ?? candles[0].c);
   const exit = Number(trade?.exitPrice ?? candles.at(-1).c);
@@ -271,14 +379,15 @@ export function evaluateLiveTradeMetrics(trade, rawProgress, { dramaRatio = null
   const curPrice = lerp(curCandle.o, curCandle.c, frac);
 
   if (Math.abs(exitDelta) < 1e-9) {
-    return { liveNet: netTarget * p, liveR: rTarget * p, curPrice };
+    return { liveNet: netTarget * p, liveR: rTarget * p, livePips: pipsTarget * p, curPrice, eventP, warpedP: p };
   }
 
   // Tỷ lệ chuyển động thực tế so với quãng đường Entry -> Exit (có dấu âm khi đi ngược hướng exit)
   const ratio = (curPrice - entry) / exitDelta;
   const liveNet = netTarget * ratio;
   const liveR = rTarget * ratio;
-  return { liveNet, liveR, curPrice };
+  const livePips = pipsTarget * ratio;
+  return { liveNet, liveR, livePips, curPrice, eventP, warpedP: p };
 }
 
 function drawMiniPill(ctx, cx, cy, text, color, theme, fontSize = 15) {
@@ -341,15 +450,15 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
   ctx.fillText(titleText, 24, 31);
 
   const candles = buildAnimatedCandles(trade);
-  const eventP = getEventCandleProgress(candles.length);
+  const eventIdx = findTradeEventIndex(candles, trade);
+  const eventP = getEventCandleProgress(candles.length, eventIdx);
   const dramaRatio = layer.dramaRatio ?? null;
   const rawP = clamp(progress, 0, 1);
   const p = warpTradeProgress(rawP, dramaRatio, eventP);
-  const sign = isWin ? '+' : '';
   const { liveNet } = evaluateLiveTradeMetrics(trade, rawP, { dramaRatio });
   const pillText = rawP >= 0.96
-    ? `${trade.exitReason || (isWin ? 'TP' : 'SL')} (${sign}${Number(trade.netProfit || 0).toFixed(2)}$)`
-    : `${liveNet >= 0 ? '+' : ''}${liveNet.toFixed(2)}$`;
+    ? `${trade.exitReason || (isWin ? 'TP' : 'SL')} (${formatSignedUsd(trade.netProfit)})`
+    : formatSignedUsd(liveNet);
   const pillCol = rawP >= 0.96
     ? accent
     : (liveNet >= 0 ? (theme?.green || '#15803D') : (theme?.red || '#DC2626'));
@@ -683,12 +792,14 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     drawMiniPill(ctx, clamp(xOut - 18, plotX + 54, plotX + plotW - 54), outTagY, 'THOÁT', accent, theme, 14);
   }
 
-  // Dòng metadata chân biểu đồ
+  // Dòng metadata chân biểu đồ (hiển thị đúng khung TF, số cây nến thực tế & thời gian giữ lệnh)
+  const tfLabel = trade.waveTimeframe || trade.timeframe || trade.tf || 'M5';
+  const shownCandles = Number(trade.inTradeCandleCount || trade.candleCount || candles.length);
   ctx.fillStyle = theme?.muted || '#64748B';
   ctx.font = `600 15px "${FONT_CATALOG.sans.family}"`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`Nến ${trade.waveTimeframe || 'M1'} · Giữ ${formatHold(trade.holdMinutes)}`, plotX, h - 20);
+  ctx.fillText(`Khung ${tfLabel} · ${shownCandles} nến · Giữ ${formatHold(trade.holdMinutes)}`, plotX, h - 20);
 
   ctx.textAlign = 'right';
   ctx.fillText(
@@ -776,7 +887,7 @@ export function drawLiveEquity(ctx, layer, progress, globalTime, theme) {
 
   const pct = initBal > 0 ? ((netDelta / initBal) * 100).toFixed(2) : '0.00';
   const sign = isUp ? '+' : '';
-  drawMiniPill(ctx, w - 110, 31, `${sign}${netDelta.toFixed(2)}$ (${sign}${pct}%)`, accent, theme, 16);
+  drawMiniPill(ctx, w - 114, 31, `${formatSignedUsd(netDelta)} (${sign}${pct}%)`, accent, theme, 16);
 
   ctx.strokeStyle = theme?.gridLine || '#E2E8F0';
   ctx.lineWidth = 1.6;
