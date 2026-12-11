@@ -1,0 +1,26 @@
+{
+  "name": "trading-remotion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Studio hoạt hình 2D SVG Trading Storytelling bằng Remotion + VieNeu-TTS (100% Free & Local)",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render src/index.ts BullBearTrading out/bull-bear-trading.mp4 --codec=h264 --crf=18 --concurrency=4",
+    "render:clay": "remotion render src/index.ts TakashiClaymation out/takashi-claymation-9x16.mp4 --codec=h264 --crf=18 --concurrency=4",
+    "render:tap8": "remotion render src/index.ts Tap8Claymation out/tap8-usdjpy-claymation-9x16.mp4 --codec=h264 --crf=18 --concurrency=4",
+    "render:fomo": "remotion render src/index.ts TradingFomoDemo out/trading-fomo-demo.mp4 --codec=h264 --crf=18 --concurrency=4",
+    "still": "remotion still src/index.ts BullBearTrading"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/transitions": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}
