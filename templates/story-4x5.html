@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading · Visual Storytelling 4:5 Template (1080×1350)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090D;
+  --pill: rgba(22, 27, 36, 0.94);
+  --white: #F5F7FA;
+  --muted: #8C98A9;
+  --dim: #5A6577;
+  --gold: #E5C16B;
+  --green: #2DD4A0;
+  --red: #F44E6B;
+  --sans: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+  --mono: 'Consolas', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html {
+  background: #12161E;
+  color: var(--white);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  padding: 28px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Preview Toolbar */
+.toolbar {
+  width: min(100%, 1080px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #0C1017;
+  border: 1px solid #222B38;
+  border-radius: 12px;
+  font: 600 13px/1 var(--sans);
+  color: var(--muted);
+}
+.toolbar strong { color: var(--gold); }
+.tb-group { display: flex; gap: 10px; }
+.tb-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid #2C3748;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: 600 12px/1 var(--sans);
+  cursor: pointer;
+}
+.tb-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(229,193,107,0.10); }
+
+/* Stage */
+.slides {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+}
+body.grid-mode .slides {
+  display: grid;
+  grid-template-columns: repeat(2, 540px);
+  gap: 28px;
+}
+body.grid-mode .slide-shell { width: 540px; height: 675px; overflow: hidden; }
+body.grid-mode .slide { transform: scale(0.5); transform-origin: top left; }
+
+.slide-shell {
+  width: 1080px;
+  height: 1350px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+}
+
+/* =====================================================
+   4:5 VISUAL STORYTELLING FRAME (1080 x 1350)
+   ONLY 3 LAYERS:
+   1. Giant Centered Headline (3-6 words)
+   2. Single Floating Visual Focal Stage (NO borders/tables!)
+   3. Clean Watermark + Bold Subtitle Pill + Tiny Disclaimer
+   ===================================================== */
+.slide {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background: var(--bg);
+  padding: 96px 76px 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+}
+
+/* Subtle ambient spotlight behind the visual center */
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 440px at 50% 47%, var(--spot, rgba(229, 193, 107, 0.11)), transparent 74%),
+    radial-gradient(2px 2px at 14% 22%, rgba(255,255,255,0.18), transparent),
+    radial-gradient(2px 2px at 84% 18%, rgba(255,255,255,0.14), transparent),
+    radial-gradient(2px 2px at 22% 76%, rgba(255,255,255,0.12), transparent),
+    radial-gradient(2px 2px at 88% 72%, rgba(255,255,255,0.16), transparent);
+}
+.slide.mood-green { --spot: rgba(45, 212, 160, 0.14); }
+.slide.mood-red { --spot: rgba(244, 78, 107, 0.15); }
+.slide.mood-gold { --spot: rgba(229, 193, 107, 0.14); }
+
+/* Thin top progress hairline */
+.top-prog {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.top-prog > i { display: block; height: 100%; background: var(--gold); }
+
+/* LAYER 1: GIANT CENTERED HEADLINE (3-6 WORDS MAX!) */
+.story-head {
+  text-align: center;
+  max-width: 920px;
+  min-height: 162px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.story-title {
+  margin: 0;
+  font: 800 62px/1.16 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+.story-title .c-gold { color: var(--gold); }
+.story-title .c-green { color: var(--green); }
+.story-title .c-red { color: var(--red); }
+
+.story-sub {
+  margin: 16px 0 0;
+  font: 500 28px/1.3 var(--sans);
+  color: var(--muted);
+}
+
+/* LAYER 2: FLOATING VISUAL FOCAL STAGE */
+.visual-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Floating Stage Badge (like "• #23 · GOLD M5" top-right) */
+.stage-tag {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(16, 22, 32, 0.90);
+  border: 1.5px solid var(--tag-col, var(--gold));
+  color: var(--white);
+  font: 700 22px/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.stage-tag i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tag-col, var(--gold));
+  display: inline-block;
+}
+
+/* Account Health Bar (exact visual clarity of "TÀI KHOẢN 75%") */
+.hp-wrap {
+  width: 100%;
+  margin-top: 26px;
+}
+.hp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.hp-label {
+  font: 700 24px/1 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.hp-val {
+  font: 800 34px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.hp-delta {
+  font: 700 24px/1 var(--sans);
+}
+.hp-track {
+  width: 100%;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  display: flex;
+}
+.hp-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.hp-fill.base { background: #3B495E; }
+.hp-fill.green { background: var(--green); box-shadow: 0 0 22px rgba(45, 212, 160, 0.45); }
+.hp-fill.red { background: var(--red); box-shadow: 0 0 22px rgba(244, 78, 107, 0.40); }
+.hp-fill.gold { background: var(--gold); box-shadow: 0 0 22px rgba(229, 193, 107, 0.45); }
+
+/* LAYER 3: WATERMARK + SUBTITLE PILL + DISCLAIMER */
+.bottom-dock {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+}
+.watermark {
+  font: 600 22px/1 var(--sans);
+  color: #6B7788;
+  margin-bottom: 16px;
+  letter-spacing: 0.01em;
+}
+.sub-pill {
+  max-width: 928px;
+  padding: 20px 34px;
+  border-radius: 20px;
+  background: var(--pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+  font: 700 32px/1.34 var(--sans);
+  color: var(--white);
+}
+.sub-pill .hl-gold { color: var(--gold); }
+.sub-pill .hl-green { color: var(--green); }
+.sub-pill .hl-red { color: var(--red); }
+
+.disclaimer {
+  margin-top: 18px;
+  font: 500 18px/1 var(--sans);
+  color: #535E6E;
+}
+
+/* =====================================================
+   BEAT-SPECIFIC VISUAL COMPONENTS (LARGE & ZERO CLUTTER!)
+   ===================================================== */
+
+/* Beat 1: Hook 5 Floating Chips + Giant #23 Mystery Focus */
+.hook-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 34px;
+}
+.h-chip {
+  padding: 22px 10px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(255,255,255,0.03);
+  border: 2px solid rgba(255,255,255,0.10);
+}
+.h-chip.win { background: rgba(45,212,160,0.10); border-color: rgba(45,212,160,0.55); }
+.h-chip.loss { background: rgba(244,78,107,0.10); border-color: rgba(244,78,107,0.48); }
+.h-chip.mys {
+  background: rgba(229,193,107,0.16);
+  border-color: var(--gold);
+  box-shadow: 0 0 36px rgba(229,193,107,0.22);
+  transform: scale(1.06);
+}
+.h-chip .hc-no { font: 700 18px/1 var(--mono); color: var(--muted); }
+.h-chip .hc-sym { margin-top: 10px; font: 800 24px/1 var(--sans); color: var(--white); }
+.h-chip .hc-pnl { margin-top: 14px; font: 800 26px/1 var(--sans); font-variant-numeric: tabular-nums; }
+
+.hook-hero-box {
+  width: 100%;
+  padding: 36px 40px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(229,193,107,0.12), rgba(45,212,160,0.08));
+  border: 2px solid rgba(229,193,107,0.50);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hh-left .hh-tag { font: 700 22px/1 var(--sans); color: var(--gold); letter-spacing: 0.04em; text-transform: uppercase; }
+.hh-left .hh-big { margin-top: 14px; font: 800 50px/1.1 var(--sans); color: var(--white); }
+.hh-left .hh-sub { margin-top: 12px; font: 600 26px/1 var(--sans); color: var(--green); }
+.hh-q {
+  width: 148px;
+  height: 148px;
+  border-radius: 28px;
+  background: rgba(7, 9, 13, 0.72);
+  border: 2px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font: 800 92px/1 var(--sans);
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(229,193,107,0.55);
+}
+
+/* Beat 2: 3 Giant Horizontal Bars (inspired by "Nhớ 3 nguyên tắc") */
+.bar-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.trade-bar {
+  width: 100%;
+  padding: 28px 34px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2px solid transparent;
+}
+.trade-bar.loss {
+  background: linear-gradient(90deg, rgba(244,78,107,0.14), rgba(244,78,107,0.03));
+  border-color: rgba(244,78,107,0.62);
+}
+.trade-bar.win {
+  background: linear-gradient(90deg, rgba(45,212,160,0.14), rgba(45,212,160,0.03));
+  border-color: rgba(45,212,160,0.68);
+}
+.tb-left { display: flex; align-items: center; gap: 22px; }
+.tb-num {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 24px/1 var(--sans);
+  color: #07090D;
+  flex-shrink: 0;
+}
+.trade-bar.loss .tb-num { background: var(--red); }
+.trade-bar.win .tb-num { background: var(--green); }
+.tb-sym { font: 800 34px/1.1 var(--sans); color: var(--white); }
+.tb-side { margin-top: 6px; font: 600 22px/1 var(--sans); color: var(--muted); }
+.tb-pnl { font: 800 42px/1 var(--sans); font-variant-numeric: tabular-nums; }
+
+/* Beat 3-6: Floating Chart SVG */
+.float-chart {
+  width: 100%;
+  height: 560px;
+  display: block;
+  overflow: visible;
+}
+
+/* Beat 7: Big Equity + 2 Clean Stat Pills */
+.eq-svg {
+  width: 100%;
+  height: 460px;
+  display: block;
+  overflow: visible;
+}
+.stat-pair {
+  width: 100%;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.stat-pill {
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.stat-pill span { font: 600 24px/1 var(--sans); color: var(--muted); }
+.stat-pill strong { font: 800 36px/1 var(--sans); }
+
+/* Beat 8: Giant A/B Choice Bars + Clean XM CTA */
+.choice-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.choice-bar {
+  width: 100%;
+  padding: 34px 36px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  border: 2.5px solid transparent;
+}
+.choice-bar.opt-a {
+  background: linear-gradient(90deg, rgba(45,212,160,0.16), rgba(45,212,160,0.04));
+  border-color: var(--green);
+  box-shadow: 0 0 36px rgba(45,212,160,0.15);
+}
+.choice-bar.opt-b {
+  background: linear-gradient(90deg, rgba(244,78,107,0.14), rgba(244,78,107,0.03));
+  border-color: rgba(244,78,107,0.65);
+}
+.cb-badge {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 34px/1 var(--sans);
+  color: #07090D;
+  flex-shrink: 0;
+}
+.choice-bar.opt-a .cb-badge { background: var(--green); }
+.choice-bar.opt-b .cb-badge { background: var(--red); }
+.cb-text { font: 800 34px/1.25 var(--sans); color: var(--white); }
+
+.xm-cta {
+  width: 100%;
+  margin-top: 34px;
+  padding: 24px 30px;
+  border-radius: 18px;
+  background: rgba(229,193,107,0.12);
+  border: 2px solid rgba(229,193,107,0.65);
+  text-align: center;
+  font: 700 25px/1.3 var(--sans);
+  color: var(--gold);
+}
+
+/* Single-slide export mode */
+body.export-single { background: #07090D; padding: 0; gap: 0; overflow: hidden; }
+body.export-single .toolbar { display: none; }
+body.export-single .slides { gap: 0; }
+body.export-single .slide-shell { box-shadow: none; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>VISUAL STORYTELLING 4:5</strong> &nbsp;·&nbsp; 8 NHỊP TẬP 06 THẬT MT5 (CHỮ TO · KHÔNG BẢNG BIỂU · SPOTLIGHT NẾN)</div>
+    <div class="tb-group">
+      <button class="tb-btn active" id="btnSingle" type="button">Xem 1 cột (100%)</button>
+      <button class="tb-btn" id="btnGrid" type="button">Xem lưới 2 cột</button>
+    </div>
+  </div>
+
+  <main class="slides" id="root"></main>
+
+<script id="storyJson" type="application/json">{"brandWater":"Trading · Hành Trình 100 Lệnh MT5","disclaimer":"Dữ liệu thật MT5 · Không phải lời khuyên đầu tư","initialBalance":1000.02,"trades":{"t20":{"no":20,"sym":"ETHUSD","side":"SELL","net":-3.39},"t21":{"no":21,"sym":"US500","side":"BUY","net":5.92},"t22":{"no":22,"sym":"ETHUSD","side":"SELL","net":-3.26},"t23":{"no":23,"sym":"GOLDmicro","side":"SELL","vol":"1.40 LOT","tf":"M5","entry":3679.27,"exit":3643.5,"net":50.08,"balAfter":887.77,"candles":[{"t":1796366700,"o":3684.41,"h":3684.41,"l":3680.12,"c":3680.85},{"t":1796367000,"o":3680.88,"h":3681.03,"l":3674.48,"c":3677.55},{"t":1796367300,"o":3677.53,"h":3678.22,"l":3673.09,"c":3673.4},{"t":1796367600,"o":3673.32,"h":3673.53,"l":3668.38,"c":3668.72},{"t":1796367900,"o":3668.74,"h":3675.83,"l":3668.42,"c":3670.56},{"t":1796368200,"o":3670.63,"h":3671.76,"l":3668.96,"c":3670.16},{"t":1796368500,"o":3670.08,"h":3670.67,"l":3665.55,"c":3665.7},{"t":1796368800,"o":3665.68,"h":3667.64,"l":3665.33,"c":3666.49},{"t":1796369100,"o":3666.51,"h":3667.4,"l":3665.35,"c":3665.57},{"t":1796369400,"o":3665.56,"h":3666.75,"l":3654.61,"c":3656.1},{"t":1796369700,"o":3656.17,"h":3659.07,"l":3646.9,"c":3654.24},{"t":1796370000,"o":3654.23,"h":3654.23,"l":3645.21,"c":3651.63},{"t":1796370300,"o":3651.72,"h":3654.61,"l":3648.02,"c":3649.17},{"t":1796370600,"o":3649.24,"h":3651.58,"l":3645.13,"c":3645.81},{"t":1796370900,"o":3645.76,"h":3647.7,"l":3643.83,"c":3645.03},{"t":1796371200,"o":3644.93,"h":3649.05,"l":3644.26,"c":3647.64},{"t":1796371500,"o":3647.66,"h":3648.88,"l":3642.75,"c":3644.47}]},"t24":{"no":24,"sym":"US500","side":"BUY","vol":"0.10 LOT","tf":"H2","entry":7332.28,"exit":7362.47,"sl":7293.71,"net":2.89,"balAfter":890.66,"candles":[{"t":1796299200,"o":7350.23,"h":7366.98,"l":7322.85,"c":7331.48},{"t":1796306400,"o":7331.47,"h":7349.98,"l":7304.48,"c":7349.72},{"t":1796313600,"o":7349.47,"h":7385.99,"l":7343.35,"c":7381.83},{"t":1796320800,"o":7381.7,"h":7421.4,"l":7379.83,"c":7410.43},{"t":1796328000,"o":7410.32,"h":7416.36,"l":7383.86,"c":7388.97},{"t":1796335200,"o":7389.22,"h":7412.46,"l":7388.98,"c":7401.26},{"t":1796342400,"o":7403.8,"h":7411.35,"l":7391.97,"c":7394.35},{"t":1796349600,"o":7394.47,"h":7405.6,"l":7385.97,"c":7399.23},{"t":1796356800,"o":7398.85,"h":7401.35,"l":7329.72,"c":7332.73},{"t":1796364000,"o":7332.98,"h":7344.98,"l":7308.97,"c":7309.22},{"t":1796371200,"o":7309.1,"h":7335.1,"l":7307.72,"c":7324.1},{"t":1796378400,"o":7323.85,"h":7339.98,"l":7316.47,"c":7335.6},{"t":1796385600,"o":7335.23,"h":7367.22,"l":7335.1,"c":7362.35},{"t":1796392800,"o":7361.98,"h":7369.98,"l":7361.85,"c":7367.35}]}},"equitySeries":[1000.02,995.47,967.44,905.44,899.08,892.27,890.81,890.86,897.08,901.57,900.83,901.84,896.17,897.55,892.27,842.99,841.9,842.75,841.78,838.42,835.03,840.95,837.69,887.77,890.66]}</script>
+<script>
+const D = JSON.parse(document.getElementById('storyJson').textContent);
+
+function dockHtml(subHtml) {
+  return `
+    <div class="bottom-dock">
+      <div class="watermark">${D.brandWater}</div>
+      <div class="sub-pill">${subHtml}</div>
+      <div class="disclaimer">${D.disclaimer}</div>
+    </div>`;
+}
+
+function hpBarHtml({ label, valText, deltaText, deltaCol, pct, fillCls }) {
+  return `
+    <div class="hp-wrap">
+      <div class="hp-top">
+        <span class="hp-label">${label}</span>
+        <span class="hp-val" style="color:${deltaCol || '#F5F7FA'}">
+          ${valText}
+          ${deltaText ? `<span class="hp-delta" style="color:${deltaCol}">${deltaText}</span>` : ''}
+        </span>
+      </div>
+      <div class="hp-track">
+        <div class="hp-fill ${fillCls}" style="width:${Math.max(8, Math.min(100, pct))}%"></div>
+      </div>
+    </div>`;
+}
+
+function slideWrap(mood, pct, titleHtml, subLine, bodyHtml, subHtml) {
+  return `
+    <div class="slide-shell">
+      <section class="slide ${mood}">
+        <div class="top-prog"><i style="width:${pct}%"></i></div>
+        <div class="story-head">
+          <h1 class="story-title">${titleHtml}</h1>
+          ${subLine ? `<p class="story-sub">${subLine}</p>` : ''}
+        </div>
+        <div class="visual-stage">${bodyHtml}</div>
+        ${dockHtml(subHtml)}
+      </section>
+    </div>`;
+}
+
+/**
+ * Floating Real MT5 Candlesticks with Dim & Spotlight (Nú Học Trade style + Midnight Capital palette!)
+ */
+function buildSpotlightCandles({ candles, visibleCount, focusFrom, entry, exit, sl, lines = [], pills = [], height = 500 }) {
+  const W = 928, H = height;
+  const padL = 24, padR = 24, padT = 64, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const shown = candles.slice(0, visibleCount);
+  const allP = [
+    ...candles.flatMap(c => [c.h, c.l]),
+    ...(entry ? [entry] : []),
+    ...(exit ? [exit] : []),
+    ...(sl ? [sl] : [])
+  ];
+  const minP = Math.min(...allP), maxP = Math.max(...allP);
+  const span = Math.max(1e-5, maxP - minP);
+  const hi = maxP + span * 0.12, lo = minP - span * 0.12;
+  const toY = p => padT + ((hi - p) / (hi - lo)) * plotH;
+
+  // Layout across total candles so position stays rock-steady between Setup & Climax beats!
+  const step = plotW / Math.max(1, candles.length);
+  const bodyW = Math.max(18, Math.min(34, step * 0.56));
+  const cxOf = i => padL + i * step + step * 0.5;
+
+  let linesSvg = '';
+  for (const ln of lines) {
+    const ly = toY(ln.price);
+    const dash = ln.dashed ? 'stroke-dasharray="10 8"' : '';
+    linesSvg += `<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="${ln.col}" stroke-width="${ln.w || 2.5}" ${dash} opacity="${ln.op ?? 0.85}"/>`;
+    if (ln.rightLabel) {
+      linesSvg += `<text x="${W - padR}" y="${(ly - 12).toFixed(1)}" text-anchor="end" fill="${ln.col}" font-family="Montserrat,sans-serif" font-size="22" font-weight="700">${ln.rightLabel}</text>`;
+    }
+    if (ln.leftLabel) {
+      linesSvg += `<text x="${padL}" y="${(ly - 12).toFixed(1)}" text-anchor="start" fill="${ln.col}" font-family="Montserrat,sans-serif" font-size="22" font-weight="700">${ln.leftLabel}</text>`;
+    }
+  }
+
+  let candlesSvg = '';
+  shown.forEach((c, i) => {
+    const cx = cxOf(i);
+    const bull = c.c >= c.o;
+    const col = bull ? '#2DD4A0' : '#F44E6B';
+    const isFocus = i >= focusFrom;
+    const op = isFocus ? 1 : 0.24;
+    const yH = toY(c.h), yL = toY(c.l);
+    const yTop = toY(Math.max(c.o, c.c)), yBot = toY(Math.min(c.o, c.c));
+    const bh = Math.max(7, yBot - yTop);
+    const glow = isFocus ? `filter="drop-shadow(0 0 10px ${bull ? 'rgba(45,212,160,0.45)' : 'rgba(244,78,107,0.45)'})"` : '';
+    candlesSvg += `
+      <g opacity="${op}" ${glow}>
+        <line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>
+        <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${col}"/>
+      </g>`;
+  });
+
+  // High-contrast BIG callout pills (24-28px bold!)
+  let pillsSvg = '';
+  for (const p of pills) {
+    const c = candles[p.idx];
+    if (!c) continue;
+    const ax = cxOf(p.idx);
+    const ay = toY(p.anchor === 'high' ? c.h : (p.anchor === 'close' ? c.c : c.l));
+    const bw = p.w || Math.max(210, p.text.length * 16 + 44);
+    const bh = 54;
+    let bx = p.align === 'left' ? ax - bw - 18 : (p.align === 'right' ? ax + 18 : ax - bw / 2);
+    bx = Math.max(8, Math.min(W - bw - 8, bx));
+    let by = p.dy != null ? ay + p.dy : (p.place === 'below' ? ay + 42 : ay - bh - 44);
+    by = Math.max(6, Math.min(H - bh - 6, by));
+    const bg = p.bg || '#F5F7FA';
+    const fg = p.fg || '#07090D';
+    const stemCol = p.stemCol || bg;
+    const stemX = Math.max(bx + 24, Math.min(bx + bw - 24, ax));
+    const stemY = by > ay ? by : by + bh;
+    const op = p.dim ? 0.45 : 1;
+
+    pillsSvg += `
+      <g opacity="${op}">
+        <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${stemY.toFixed(1)}" stroke="${stemCol}" stroke-width="2.6"/>
+        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="7" fill="${stemCol}"/>
+        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="14" fill="${bg}" ${p.border ? `stroke="${p.border}" stroke-width="2"` : ''}/>
+        <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + bh / 2 + 9).toFixed(1)}" text-anchor="middle" fill="${fg}" font-family="Montserrat,sans-serif" font-size="25" font-weight="800">${p.text}</text>
+      </g>`;
+  }
+
+  return `<svg class="float-chart" style="height:${H}px" viewBox="0 0 ${W} ${H}">${linesSvg}${candlesSvg}${pillsSvg}</svg>`;
+}
+
+function buildSpotlightEquity(series) {
+  const W = 928, H = 450;
+  const padL = 24, padR = 24, padT = 68, padB = 64;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minV = Math.min(...series) - 18;
+  const maxV = Math.max(...series) + 18;
+  const toX = i => padL + (i / (series.length - 1)) * plotW;
+  const toY = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+  // Dimmed early curve (0..20) + GLOWING EMERALD recovery (20..24)
+  let segs = '';
+  for (let i = 1; i < series.length; i++) {
+    const isFocus = i >= 21;
+    const col = isFocus ? '#2DD4A0' : (series[i] >= series[i - 1] ? '#2DD4A0' : '#F44E6B');
+    const op = isFocus ? 1 : 0.30;
+    const w = isFocus ? 6.5 : 4;
+    const glow = isFocus ? 'filter="drop-shadow(0 0 14px rgba(45,212,160,0.65))"' : '';
+    segs += `<line x1="${toX(i - 1).toFixed(1)}" y1="${toY(series[i - 1]).toFixed(1)}" x2="${toX(i).toFixed(1)}" y2="${toY(series[i]).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${glow}/>`;
+  }
+
+  const baseY = toY(series[0]);
+  const x20 = toX(20), y20 = toY(series[20]);
+  const x24 = toX(24), y24 = toY(series[24]);
+
+  return `
+    <svg class="eq-svg" viewBox="0 0 ${W} ${H}">
+      <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="rgba(229,193,107,0.35)" stroke-dasharray="10 8" stroke-width="2"/>
+      <text x="${W - padR}" y="${(baseY - 12).toFixed(1)}" text-anchor="end" fill="#E5C16B" font-family="Montserrat,sans-serif" font-size="22" font-weight="700" opacity="0.75">Vốn gốc $1.000</text>
+      ${segs}
+      <!-- Bottom #20 pill -->
+      <circle cx="${x20.toFixed(1)}" cy="${y20.toFixed(1)}" r="9" fill="#F44E6B"/>
+      <rect x="${(x20 - 115).toFixed(1)}" y="${(y20 + 22).toFixed(1)}" width="230" height="48" rx="14" fill="rgba(244,78,107,0.18)" stroke="#F44E6B" stroke-width="2"/>
+      <text x="${x20.toFixed(1)}" y="${(y20 + 54).toFixed(1)}" text-anchor="middle" fill="#F5F7FA" font-family="Montserrat,sans-serif" font-size="24" font-weight="800">Đáy $835</text>
+
+      <!-- Surge #24 pill -->
+      <circle cx="${x24.toFixed(1)}" cy="${y24.toFixed(1)}" r="11" fill="#2DD4A0" filter="drop-shadow(0 0 14px #2DD4A0)"/>
+      <rect x="${(x24 - 270).toFixed(1)}" y="${(y24 - 84).toFixed(1)}" width="270" height="54" rx="14" fill="#2DD4A0"/>
+      <text x="${(x24 - 135).toFixed(1)}" y="${(y24 - 48).toFixed(1)}" text-anchor="middle" fill="#07090D" font-family="Montserrat,sans-serif" font-size="26" font-weight="800">Bật lên $890,66</text>
+    </svg>`;
+}
+
+function renderAll() {
+  const { t23, t24 } = D.trades;
+  const beats = [];
+
+  // BEAT 1: Hook
+  beats.push(slideWrap(
+    'mood-gold', 8,
+    'Bỏ cuộc ở lệnh 19,<br><span class="c-gold">bạn mất gì?</span>',
+    null,
+    `
+      <div class="hook-row">
+        <div class="h-chip loss"><div class="hc-no">#20</div><div class="hc-sym">ETH</div><div class="hc-pnl" style="color:var(--red)">-$3.39</div></div>
+        <div class="h-chip win"><div class="hc-no">#21</div><div class="hc-sym">US500</div><div class="hc-pnl" style="color:var(--green)">+$5.92</div></div>
+        <div class="h-chip loss"><div class="hc-no">#22</div><div class="hc-sym">ETH</div><div class="hc-pnl" style="color:var(--red)">-$3.26</div></div>
+        <div class="h-chip mys"><div class="hc-no" style="color:var(--gold)">#23</div><div class="hc-sym" style="color:var(--gold)">GOLD</div><div class="hc-pnl" style="color:var(--gold)">???</div></div>
+        <div class="h-chip win"><div class="hc-no">#24</div><div class="hc-sym">US500</div><div class="hc-pnl" style="color:var(--green)">+$2.89</div></div>
+      </div>
+      <div class="hook-hero-box">
+        <div class="hh-left">
+          <div class="hh-tag">Lệnh #23 · Bán Vàng</div>
+          <div class="hh-big">Rơi thẳng -36 giá</div>
+          <div class="hh-sub">Có gỡ sạch cú sốc Tập 4?</div>
+        </div>
+        <div class="hh-q">?</div>
+      </div>
+      ${hpBarHtml({ label: 'TÀI KHOẢN MT5', valText: '$835 → ???', deltaText: '', deltaCol: '#E5C16B', pct: 83.5, fillCls: 'gold' })}
+    `,
+    'Nếu ở tập 5 bạn bỏ cuộc giữa <span class="hl-red">13 lệnh đỏ</span>,'
+  ));
+
+  // BEAT 2: Rapid 3 Opening Trades (Giant Clean Horizontal Bars!)
+  beats.push(slideWrap(
+    'mood-red', 26,
+    'Ba kèo giằng co<br><span class="c-red">thử thách thần kinh</span>',
+    null,
+    `
+      <div class="bar-stack">
+        <div class="trade-bar loss">
+          <div class="tb-left"><div class="tb-num">20</div><div><div class="tb-sym">ETHUSD SELL</div><div class="tb-side">Khớp cắt lỗ · Đáy $835</div></div></div>
+          <div class="tb-pnl" style="color:var(--red)">-$3.39</div>
+        </div>
+        <div class="trade-bar win">
+          <div class="tb-left"><div class="tb-num">21</div><div><div class="tb-sym">US500 BUY</div><div class="tb-side">Cách SL 6đ rồi bật mạnh</div></div></div>
+          <div class="tb-pnl" style="color:var(--green)">+$5.92</div>
+        </div>
+        <div class="trade-bar loss">
+          <div class="tb-left"><div class="tb-num">22</div><div><div class="tb-sym">ETHUSD SELL</div><div class="tb-side">Dính cắt lỗ kỷ luật</div></div></div>
+          <div class="tb-pnl" style="color:var(--red)">-$3.26</div>
+        </div>
+      </div>
+      ${hpBarHtml({ label: 'VỐN MT5 HIỆN TẠI', valText: '$837,69', deltaText: '-16,2%', deltaCol: '#F44E6B', pct: 83.8, fillCls: 'red' })}
+    `,
+    'kéo số dư lùi về <span class="hl-gold">837,69$.</span>'
+  ));
+
+  // BEAT 3: Gold #023 Setup (Spotlight First Half of Real M5 Candles)
+  beats.push(slideWrap(
+    'mood-gold', 42,
+    'Lệnh #23 bán Vàng<br><span class="c-gold">quanh 3.679$</span>',
+    'Đúng lúc áp lực nhất, con sóng lớn bắt đầu.',
+    `
+      <div class="stage-tag" style="--tag-col:#E5C16B"><i></i>#23 · GOLD M5</div>
+      ${buildSpotlightCandles({
+        candles: t23.candles,
+        visibleCount: 9,
+        focusFrom: 0,
+        entry: t23.entry,
+        exit: t23.exit,
+        height: 490,
+        lines: [
+          { price: t23.entry, col: '#E5C16B', dashed: true, rightLabel: 'AVG 3.679$' }
+        ],
+        pills: [
+          { idx: 1, anchor: 'high', text: 'Bán quanh 3.679$', place: 'below', dy: 115, align: 'right', bg: '#E5C16B', fg: '#07090D', w: 280 }
+        ]
+      })}
+    `,
+    'Mình bán Vàng quanh giá trung bình <span class="hl-gold">3.679$.</span>'
+  ));
+
+  // BEAT 4: Gold #023 Waterfall Climax (Dim early bars -> GLOW drop + HP bar surge!)
+  beats.push(slideWrap(
+    'mood-green', 56,
+    'Vàng rơi như thác<br><span class="c-green">chốt lời +50,08$</span>',
+    null,
+    `
+      <div class="stage-tag" style="--tag-col:#2DD4A0"><i></i>#23 · +1.00R</div>
+      ${buildSpotlightCandles({
+        candles: t23.candles,
+        visibleCount: t23.candles.length,
+        focusFrom: 9,
+        entry: t23.entry,
+        exit: t23.exit,
+        height: 455,
+        lines: [
+          { price: t23.entry, col: '#E5C16B', dashed: true, op: 0.45, rightLabel: 'AVG 3.679$' },
+          { price: t23.exit, col: '#2DD4A0', dashed: true, op: 0.9, leftLabel: 'TP 3.643$' }
+        ],
+        pills: [
+          { idx: 14, anchor: 'low', text: 'rơi -36 giá · +50,08$', dy: -215, align: 'left', bg: '#2DD4A0', fg: '#07090D', w: 326 }
+        ]
+      })}
+      ${hpBarHtml({ label: 'VỐN MT5 BẬT MẠNH', valText: '$887,77', deltaText: '+$50,08', deltaCol: '#2DD4A0', pct: 88.8, fillCls: 'green' })}
+    `,
+    '<span class="hl-green">chốt lời gọn 50,08$,</span> gỡ sạch cú sốc Tập 4!'
+  ));
+
+  // BEAT 5: US500 #024 Dump Test (Dim peak -> GLOW violent dump near SL!)
+  beats.push(slideWrap(
+    'mood-red', 68,
+    'Xanh gần 90 điểm rồi<br><span class="c-red">bị xả sát cắt lỗ</span>',
+    null,
+    `
+      <div class="stage-tag" style="--tag-col:#F44E6B"><i></i>#24 · US500 H2</div>
+      ${buildSpotlightCandles({
+        candles: t24.candles,
+        visibleCount: 11,
+        focusFrom: 8,
+        entry: t24.entry,
+        exit: t24.exit,
+        sl: t24.sl,
+        height: 495,
+        lines: [
+          { price: t24.sl, col: '#F44E6B', dashed: false, w: 3, rightLabel: 'Cắt lỗ 7.294' }
+        ],
+        pills: [
+          { idx: 3, anchor: 'high', text: 'từng xanh +89đ', dy: -46, align: 'right', bg: 'rgba(45,212,160,0.22)', fg: '#2DD4A0', border: '#2DD4A0', dim: true, w: 245 },
+          { idx: 10, anchor: 'low', text: 'cách SL 14 điểm!', dy: -115, align: 'right', bg: '#F44E6B', fg: '#FFFFFF', w: 270 }
+        ]
+      })}
+    `,
+    'rồi bị xả ngược về sát <span class="hl-red">cắt lỗ 7.308.</span>'
+  ));
+
+  // BEAT 6: US500 #024 Calm Recovery (Dim dump -> GLOW green recovery!)
+  beats.push(slideWrap(
+    'mood-green', 78,
+    'Giữ vững kỷ luật<br><span class="c-green">hồi chốt +2,89$</span>',
+    null,
+    `
+      <div class="stage-tag" style="--tag-col:#2DD4A0"><i></i>#24 · +0.75R</div>
+      ${buildSpotlightCandles({
+        candles: t24.candles,
+        visibleCount: t24.candles.length,
+        focusFrom: 11,
+        entry: t24.entry,
+        exit: t24.exit,
+        sl: t24.sl,
+        height: 455,
+        lines: [
+          { price: t24.entry, col: '#E5C16B', dashed: true, op: 0.40 },
+          { price: t24.exit, col: '#2DD4A0', dashed: true, op: 0.85, leftLabel: 'Chốt 7.362' }
+        ],
+        pills: [
+          { idx: 13, anchor: 'high', text: 'hồi chốt +2,89$', dy: -118, align: 'left', bg: '#2DD4A0', fg: '#07090D', w: 268 }
+        ]
+      })}
+      ${hpBarHtml({ label: 'VỐN MT5 HIỆN TẠI', valText: '$890,66', deltaText: '+$2,89', deltaCol: '#2DD4A0', pct: 89.1, fillCls: 'green' })}
+    `,
+    'giá hồi lại chốt lời thêm <span class="hl-green">2,89$,</span> đẩy số dư lên <span class="hl-gold">890,66$.</span>'
+  ));
+
+  // BEAT 7: Clean Spotlight Equity Surge
+  beats.push(slideWrap(
+    'mood-green', 90,
+    'Khép lại Tập 6<br><span class="c-green">cả cụm lãi +52,24$</span>',
+    null,
+    `
+      ${buildSpotlightEquity(D.equitySeries)}
+      <div class="stat-pair">
+        <div class="stat-pill"><span>Hành trình</span><strong style="color:var(--gold)">24 / 100</strong></div>
+        <div class="stat-pill"><span>Tỷ lệ thắng</span><strong style="color:var(--green)">37,5%</strong></div>
+      </div>
+    `,
+    'cả cụm lãi lớn <span class="hl-green">52,24$,</span> tỷ lệ thắng bật lên <span class="hl-green">37,5%.</span>'
+  ));
+
+  // BEAT 8: Anti-Euphoria Poll + XM Copy Trading CTA
+  beats.push(slideWrap(
+    'mood-gold', 100,
+    'Sau cú hồi +52$<br><span class="c-gold">bạn chọn A hay B?</span>',
+    'Chuỗi thua không đáng sợ — sự hưng phấn mới giết chết trader.',
+    `
+      <div class="choice-stack">
+        <div class="choice-bar opt-a">
+          <div class="cb-badge">A</div>
+          <div class="cb-text">Giữ nguyên khối lượng nhỏ kỷ luật</div>
+        </div>
+        <div class="choice-bar opt-b">
+          <div class="cb-badge">B</div>
+          <div class="cb-text">Tăng khối lượng đẩy nhanh về bờ</div>
+        </div>
+      </div>
+      <div class="xm-cta">Theo dõi kênh  ·  Copy Trade XM ở phần mô tả</div>
+    `,
+    'theo dõi mình trên kênh và qua <span class="hl-gold">Copy Trade XM</span> nhé!'
+  ));
+
+  document.getElementById('root').innerHTML = beats.join('');
+}
+
+renderAll();
+
+// Query param ?slide=1..8 for clean 1080x1350 capture
+const q = new URLSearchParams(window.location.search);
+const sNo = Number(q.get('slide') || 0);
+if (sNo >= 1 && sNo <= 8) {
+  document.body.classList.add('export-single');
+  document.querySelectorAll('.slide-shell').forEach((el, idx) => {
+    if (idx + 1 !== sNo) el.style.display = 'none';
+  });
+}
+
+document.getElementById('btnSingle').addEventListener('click', () => {
+  document.body.classList.remove('grid-mode');
+  document.getElementById('btnSingle').classList.add('active');
+  document.getElementById('btnGrid').classList.remove('active');
+});
+document.getElementById('btnGrid').addEventListener('click', () => {
+  document.body.classList.add('grid-mode');
+  document.getElementById('btnGrid').classList.add('active');
+  document.getElementById('btnSingle').classList.remove('active');
+});
+</script>
+</body>
+</html>

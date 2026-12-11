@@ -1,0 +1,754 @@
+{
+  "version": 1,
+  "title": "Sóng Black Friday Phá Chuỗi Thua · Vốn $1,000",
+  "publishTitle": "Tập 3 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Sóng Black Friday Phá Chuỗi Thua (+$9.30)",
+  "publishDescription": "Sau chuỗi 6 lệnh thua liên tiếp đầy áp lực từ đầu hành trình 100 lệnh thực chiến MT5 vốn $1,000, tài khoản chính thức bật xanh trở lại trong phiên Black Friday ngày 27/11. Không đổi chiến lược, không nhồi gấp thếp — chỉ giữ đúng kỷ luật phân tích kỹ thuật và quản trị rủi ro.\n\nPhiên lễ Tạ Ơn 26/11 chứng kiến Bitcoin rung lắc hai đầu hơn 1.100 giá quanh mốc $60,000-$61,000 do thanh khoản mỏng. Sang phiên Black Friday 27/11, lực cầu bắt đáy công nghệ kéo chỉ số S&P 500 (US500) bật tăng 1,6% lên mốc 7.297 điểm, còn chỉ số CPI lõi Tokyo công bố 2,9% (thấp hơn nhẹ dự báo 3,0%) giúp tỷ giá USDJPY hồi phục vững chắc lên 159.55. Kết quả cụm lệnh Tập 3 (#006-#009):\n- Lệnh #006 | BTCUSD BUY 0.01 lot (M15, 2 giờ): -$1.46 (-0.16R, rung lắc hai đầu hơn 1.100 giá ngày lễ Tạ Ơn, thấy xung lực yếu nên chủ động thoát sớm tại 60830.75)\n- Lệnh #007 | USDJPY BUY 0.04 lot (M30, 7 giờ 41 phút): +$0.05 (+0.01R, chủ động đóng hòa vốn tại 159.249 khi chuyển tài khoản)\n- Lệnh #008 | US500Cash BUY 0.10 lot (M15, 2 giờ): +$6.22 (+1.20R, bắt sóng Black Friday từ 7216.83, biên độ +62.2 điểm, chủ động chốt lời tại 7279.03 trước giờ đóng cửa sớm)\n- Lệnh #009 | USDJPY BUY 0.04 lot (H1, 13 giờ): +$4.49 (+1.16R, vào mua tại 159.372, vượt nhịp rung lắc -9.9 pip và chủ động chốt lời tại 159.551 trước phiên cuối tuần)\n\nTổng kết Tập 3 (#006-#009): +$9.30 (+2.21R) | Lũy kế mốc 009/100: -$98.45 (-2.62R, giảm gần một nửa mức lỗ R) | Số dư hồi lại $901.57 | MaxDD -10.9%.\nMới đi 9% chặng đường và nhịp xanh đầu tiên đã xuất hiện — theo dõi kênh để cập nhật tiếp hành trình tới lệnh #100.\n\nTheo dõi nhật ký lệnh thực chiến tại Telegram: https://t.me/LEARNFROMEVERYTRADE\n\nLưu ý: Đây là nhật ký kiểm chứng chiến lược giao dịch cá nhân trên MT5, không phải lời khuyên đầu tư tài chính.\n\n#MT5 #PhanTichKyThuat #HanhTrinh100Lenh #SP500 #trending",
+  "telegramChannelUrl": "https://t.me/LEARNFROMEVERYTRADE",
+  "hashtags": [
+    "#MT5",
+    "#PhanTichKyThuat",
+    "#HanhTrinh100Lenh",
+    "#SP500",
+    "#trending"
+  ],
+  "template": "trade-batch",
+  "ratio": "4:5",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "midnight-capital",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.15
+  },
+  "bgm": {
+    "preset": "B7",
+    "gain": 0.28,
+    "ducking": true
+  },
+  "thumbnail": {
+    "episodeNo": 3,
+    "badge": "HÀNH TRÌNH 100 LỆNH · VỐN $1,000",
+    "newsTag": "BREAKOUT LIVE",
+    "newsHeadline": "S&P 500 · +1.6%",
+    "newsSub": "Black Friday Bật Tăng · Tuần Tốt Nhất Năm",
+    "heroTop": "PHÁ CHUỖI THUA",
+    "heroMain": "BLACK FRIDAY",
+    "subBanner": "& 2 LỆNH XANH LIÊN TIẾP",
+    "pnlText": "(+$9.30)",
+    "line1": "PHÁ CHUỖI THUA BLACK FRIDAY",
+    "line2": "(+$9.30)",
+    "heroBgPath": "images/thumb-hero-bg.png",
+    "overlayRobot": false,
+    "heroTradeNo": 8,
+    "terminalTrades": [
+      { "tradeNo": 6, "symbol": "BTCUSD", "side": "BUY", "volume": 0.01, "digits": 2, "entryPrice": 60976.65, "sl": 60056.77, "netProfit": -1.46, "balanceAfter": 890.81, "rMultiple": -0.16 },
+      { "tradeNo": 7, "symbol": "USDJPY", "side": "BUY", "volume": 0.04, "digits": 3, "entryPrice": 159.247, "sl": 158.942, "netProfit": 0.05, "balanceAfter": 890.86, "rMultiple": 0.01 },
+      { "tradeNo": 8, "symbol": "US500Cash", "side": "BUY", "volume": 0.1, "digits": 2, "entryPrice": 7216.83, "sl": 7165.08, "netProfit": 6.22, "balanceAfter": 897.08, "rMultiple": 1.2 },
+      { "tradeNo": 9, "symbol": "USDJPY", "side": "BUY", "volume": 0.04, "digits": 3, "entryPrice": 159.372, "sl": 159.218, "netProfit": 4.49, "balanceAfter": 901.57, "rMultiple": 1.16 }
+    ]
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "ledgerPath": "C:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "009/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "cold-open",
+      "kicker": "TẬP 03 · SÓNG BLACK FRIDAY · LỆNH #008",
+      "heading": "PHÁ VỠ CHUỖI 6 LỆNH THUA · BẬT XANH TRỞ LẠI!",
+      "accent": "green",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "coldOpen": {
+        "badge": "SÓNG BLACK FRIDAY · S&P 500 +1.6% · VỐN $1,000",
+        "headline": "PHÁ VỠ CHUỖI 6 THUA · 2 LỆNH XANH LIÊN TIẾP!",
+        "counterLabel": "US500 BỨT PHÁ +62.2 ĐIỂM",
+        "flashNote": "US500Cash · Khung M15 · Chốt lời +1.20R",
+        "stampText": "TẬP 3 · +$9.30!",
+        "stampSub": "TÀI KHOẢN VƯỢT LẠI MỐC $901.57",
+        "question": "Không phá kỷ luật sau 6 trận đỏ — xem sóng Black Friday kéo tài khoản bật xanh ra sao!",
+        "flashTradeNo": 8,
+        "darkMode": true
+      },
+      "midnight": {
+        "kicker": "TẬP 03 · THỬ THÁCH TÂM LÝ · VỐN $1,000",
+        "headlineParts": [
+          "Thua liền ",
+          "6 lệnh đỏ."
+        ],
+        "subtitle": "Không nhồi gấp thếp, không bỏ cuộc — sóng Black Friday xoay chuyển thế nào?",
+        "quote": "“Thua 6 lệnh liên tiếp chưa đáng sợ — phá vỡ kỷ luật mới cháy tài khoản.”",
+        "hook": {
+          "bgImage": "images/thumb-hero-bg.png",
+          "newsTag": "BLACK FRIDAY 27/11",
+          "newsText": "S&P 500 bật tăng +1.6% — cơ hội phá chuỗi thua?",
+          "streakTitle": "CHUỖI ÁP LỰC ĐẦU HÀNH TRÌNH (MT5 THẬT)",
+          "streakItems": [
+            { "no": "#001", "sym": "ETH", "pnl": "-$4.55" },
+            { "no": "#002", "sym": "BTC", "pnl": "-$28.03" },
+            { "no": "#003", "sym": "JPY", "pnl": "-$62.00" },
+            { "no": "#004", "sym": "JPY", "pnl": "-$6.36" },
+            { "no": "#005", "sym": "JPY", "pnl": "-$6.81" },
+            { "no": "#006", "sym": "BTC", "pnl": "-$1.46" }
+          ],
+          "streakSummary": "6 LỆNH ĐỎ LIÊN TIẾP  ·  TỔNG LỖ -$109.21  ·  VỐN TỤT VỀ $890.81",
+          "mysteryEyebrow": "LỆNH BƯỚC NGOẶT · #008 US500Cash BUY 0.10 LOT",
+          "mysteryTitle": "Sóng Black Friday Phố Wall",
+          "mysterySub": "Giữ nguyên điểm cắt lỗ cứng — chờ thị trường trả lời.",
+          "mysteryPills": [
+            "ENTRY 7216.83",
+            "SL 7165.08",
+            "KẾT QUẢ: ???"
+          ],
+          "mysteryBadge": "BẬT XANH HAY ĐỎ TIẾP?",
+          "stats": [
+            { "k": "CHUỖI ĐỎ TRƯỚC ĐÓ", "v": "6 LỆNH", "s": "VỐN TỤT VỀ $890.81", "col": "#FF4D62" },
+            { "k": "KỶ LUẬT THỰC CHIẾN", "v": "KHÔNG ĐỔI", "s": "KHÔNG GỒNG · KHÔNG GẤP THẾP", "col": "#F3F5F8" },
+            { "k": "LỆNH BƯỚC NGOẶT", "v": "#008 · ???", "s": "XEM NGAY DIỄN BIẾN THẬT", "col": "#E8C167" }
+          ]
+        }
+      },
+      "narration": [
+        "Thua liền 6 lệnh mất hơn 100$... [ngắt 0.25s] Bạn sẽ tắt máy bỏ cuộc, hay dám giữ kỷ luật vào tiếp lệnh #8 giữa sóng Black Friday?"
+      ],
+      "kpis": [
+        {
+          "label": "TIẾN ĐỘ CHUỖI",
+          "value": "009 / 100",
+          "subtext": "Lệnh đóng thật MT5",
+          "accent": "sky"
+        },
+        {
+          "label": "HIỆU SUẤT TẬP 3",
+          "value": "+2.21R",
+          "subtext": "+$9.30 · Mốc 009/100",
+          "accent": "green"
+        },
+        {
+          "label": "BLACK FRIDAY 27/11",
+          "value": "S&P +1.6%",
+          "subtext": "Tuần tăng tốt nhất hơn 1 năm",
+          "accent": "amber"
+        }
+      ],
+      "card": {
+        "label": "TIẾN ĐỘ 009 / 100",
+        "value": "+$9.30 (+2.21R)",
+        "subtext": "Số dư MT5: $901.57"
+      },
+      "callout": {
+        "text": "Giữ nguyên kỷ luật phân tích qua 6 trận đỏ — cùng mổ xẻ cụm lệnh Tập 3 (#006–#009).",
+        "kind": "note",
+        "accent": "green"
+      }
+    },
+    {
+      "id": "zone-trade-006",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #006 · BTCUSD BUY · THANH KHOẢN LỄ TẠ ƠN",
+      "heading": "LỆNH #006 · RUNG LẮC HƠN 1.100 GIÁ",
+      "midnight": {
+        "kicker": "LỆNH #006 · BTCUSD BUY · THANH KHOẢN LỄ TẠ ƠN",
+        "headlineParts": [
+          "Rung lắc hơn ",
+          "1.100 giá."
+        ],
+        "subtitle": "BTC giật hai đầu ngày lễ Tạ Ơn — thấy xung lực yếu nên chủ động thoát sớm -0.16R.",
+        "quote": "“Không chờ quét hết SL 60056 — chủ động thoát sớm cứu trọn 0.84R trước sóng lớn.”",
+        "newsFlash": {
+          "tag": "LỄ TẠ ƠN 26/11",
+          "text": "Thanh khoản mỏng — Bitcoin giật hai đầu hơn 1.100 giá",
+          "accent": "red",
+          "at": 0.10
+        },
+        "taOverlays": [
+          {
+            "type": "range",
+            "low": 60444.45,
+            "high": 61614.25,
+            "label": "↕ GIẬT 1,170 GIÁ",
+            "color": "gold",
+            "atProgress": 0.22
+          },
+          {
+            "type": "callout",
+            "candleIdx": 3,
+            "anchor": "low",
+            "label": "QUÉT SÂU 60,444",
+            "color": "red",
+            "atProgress": 0.40
+          }
+        ],
+        "verdictBadge": "CỨU 0.84R · CHỦ ĐỘNG THOÁT SỚM"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-006.png",
+      "tradeData": {
+        "tradeNo": 6,
+        "symbol": "BTCUSD",
+        "side": "BUY",
+        "volume": 0.01,
+        "digits": 2,
+        "entryTimeMsc": 1795659301500,
+        "exitTimeMsc": 1795666501500,
+        "holdMinutes": 120,
+        "entryPrice": 60976.65,
+        "exitPrice": 60830.75,
+        "sl": 60056.77,
+        "tp": 0,
+        "initialSl": 60056.77,
+        "netProfit": -1.46,
+        "balanceAfter": 890.81,
+        "exitReason": "BOT_EXIT",
+        "pipsMoved": -146,
+        "moveUnit": "giá",
+        "slippagePips": 0,
+        "rMultiple": -0.16,
+        "waveTimeframe": "M15",
+        "inTradeCandleCount": 9,
+        "mfePrice": 61614.25,
+        "maePrice": 60444.45,
+        "mfePips": 638,
+        "maePips": 532,
+        "wave": [
+          {
+            "t": 1795659300,
+            "o": 60942.35,
+            "h": 61614.25,
+            "l": 60786.95,
+            "c": 60799.95
+          },
+          {
+            "t": 1795660200,
+            "o": 60798.7,
+            "h": 60890.55,
+            "l": 60573.55,
+            "c": 60628.85
+          },
+          {
+            "t": 1795661100,
+            "o": 60631.65,
+            "h": 60634.15,
+            "l": 60445.55,
+            "c": 60505.45
+          },
+          {
+            "t": 1795662000,
+            "o": 60500.95,
+            "h": 60794.85,
+            "l": 60444.45,
+            "c": 60771.95
+          },
+          {
+            "t": 1795662900,
+            "o": 60769.65,
+            "h": 60892.35,
+            "l": 60699.85,
+            "c": 60764.75
+          },
+          {
+            "t": 1795663800,
+            "o": 60762.65,
+            "h": 60794.25,
+            "l": 60644.15,
+            "c": 60763.85
+          },
+          {
+            "t": 1795664700,
+            "o": 60763.65,
+            "h": 60955.85,
+            "l": 60706.95,
+            "c": 60855.75
+          },
+          {
+            "t": 1795665600,
+            "o": 60853.85,
+            "h": 60935.25,
+            "l": 60704.55,
+            "c": 60825.25
+          },
+          {
+            "t": 1795666500,
+            "o": 60827.6,
+            "h": 61085.35,
+            "l": 60820.05,
+            "c": 60944.65
+          }
+        ]
+      },
+      "narration": [
+        "Ngày lễ Tạ Ơn 26 tháng 11, mình mua Bitcoin vùng 60.970$ khung M15.",
+        "Thanh khoản mỏng khiến giá giật mạnh hai đầu hơn 1.100 giá.",
+        "Thấy xung lực đuối sau 2 tiếng, mình chủ động *thoát sớm* ở -0,16R, chỉ âm 1,46$, cứu trọn 0,84R."
+      ],
+      "badge": {
+        "text": "-$1.46 (-0.16R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "BTC giật hai đầu hơn 1.100 giá ngày lễ Tạ Ơn — chủ động thoát sớm -0.16R cứu 0.84R.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -146 giá · Giữ 2 giờ"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "thoát sớm",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-008",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #008 · US500Cash BUY · SÓNG BLACK FRIDAY",
+      "heading": "LỆNH #008 · BỨT PHÁ HƠN 62 ĐIỂM",
+      "midnight": {
+        "kicker": "LỆNH #008 · US500Cash BUY · SÓNG BLACK FRIDAY",
+        "headlineParts": [
+          "Bứt phá hơn ",
+          "62 điểm."
+        ],
+        "subtitle": "Sau lệnh #007 đóng hòa +$0.05 khi chuyển tài khoản — S&P 500 mở mạch xanh rực rỡ.",
+        "quote": "“Đúng cấu trúc, đúng xung lực — chủ động chốt lời +1.20R trước giờ đóng cửa sớm.”",
+        "newsFlash": {
+          "tag": "BLACK FRIDAY 27/11",
+          "text": "Lực cầu công nghệ kéo S&P 500 bật tăng +1.6% lên 7,297 điểm",
+          "accent": "green",
+          "at": 0.10
+        },
+        "taOverlays": [
+          {
+            "type": "zone",
+            "low": 7208,
+            "high": 7220,
+            "label": "VÙNG CẦU M15 · HỖ TRỢ CỨNG",
+            "color": "green",
+            "atProgress": 0.08
+          },
+          {
+            "type": "callout",
+            "candleIdx": 7,
+            "anchor": "high",
+            "label": "ĐỈNH SÓNG +78.9 ĐIỂM",
+            "color": "green",
+            "atProgress": 0.78
+          }
+        ],
+        "verdictBadge": "PHÁ CHUỖI THUA · +1.20R"
+      },
+      "accent": "green",
+      "image": "images/trade-wave-008.png",
+      "tradeData": {
+        "tradeNo": 8,
+        "symbol": "US500Cash",
+        "side": "BUY",
+        "volume": 0.1,
+        "digits": 2,
+        "entryTimeMsc": 1795798800579,
+        "exitTimeMsc": 1795806001002,
+        "holdMinutes": 120,
+        "entryPrice": 7216.83,
+        "exitPrice": 7279.03,
+        "sl": 7165.08,
+        "tp": 0,
+        "initialSl": 7165.08,
+        "netProfit": 6.22,
+        "balanceAfter": 897.08,
+        "exitReason": "BOT_EXIT",
+        "pipsMoved": 62.2,
+        "moveUnit": "điểm",
+        "slippagePips": 0,
+        "rMultiple": 1.2,
+        "waveTimeframe": "M15",
+        "inTradeCandleCount": 9,
+        "mfePrice": 7295.77,
+        "maePrice": 7211.02,
+        "mfePips": 78.9,
+        "maePips": 5.8,
+        "wave": [
+          {
+            "t": 1795798800,
+            "o": 7215.77,
+            "h": 7241.28,
+            "l": 7211.02,
+            "c": 7236.53
+          },
+          {
+            "t": 1795799700,
+            "o": 7237.02,
+            "h": 7251.9,
+            "l": 7229.9,
+            "c": 7246.03
+          },
+          {
+            "t": 1795800600,
+            "o": 7246.15,
+            "h": 7274.03,
+            "l": 7241.9,
+            "c": 7270.65
+          },
+          {
+            "t": 1795801500,
+            "o": 7270.9,
+            "h": 7281.15,
+            "l": 7259.9,
+            "c": 7265.27
+          },
+          {
+            "t": 1795802400,
+            "o": 7265.15,
+            "h": 7272.15,
+            "l": 7256.77,
+            "c": 7259.15
+          },
+          {
+            "t": 1795803300,
+            "o": 7259.27,
+            "h": 7270.65,
+            "l": 7255.9,
+            "c": 7268.4
+          },
+          {
+            "t": 1795804200,
+            "o": 7268.15,
+            "h": 7283.53,
+            "l": 7267.28,
+            "c": 7278.03
+          },
+          {
+            "t": 1795805100,
+            "o": 7278.02,
+            "h": 7295.77,
+            "l": 7277.52,
+            "c": 7279.77
+          },
+          {
+            "t": 1795806000,
+            "o": 7279.78,
+            "h": 7286.28,
+            "l": 7272.77,
+            "c": 7274.9
+          }
+        ]
+      },
+      "narration": [
+        "Sau lệnh #7 USDJPY đóng hòa vốn lúc chuyển tài khoản, bước ngoặt đến ở lệnh #8 phiên Black Friday.",
+        "Lực cầu công nghệ kéo S&P 500 bật mạnh, mình mua US500 vùng 7.216 điểm khung M15.",
+        "Giá chỉ rung nhẹ chưa tới 6 điểm rồi phóng thẳng lên gần 7.296.",
+        "Trước giờ đóng sớm, mình chủ động *chốt lời* +1,20R, mang về 6,22$, chính thức *phá chuỗi thua*!"
+      ],
+      "badge": {
+        "text": "+$6.22 (+1.20R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Bám đúng sóng hồi Black Friday +62.2 điểm — chủ động chốt lời +1.20R trước giờ đóng sớm.",
+        "kind": "note",
+        "accent": "green"
+      },
+      "notes": [
+        "Biên độ +62.2 điểm · Giữ 2 giờ"
+      ],
+      "sfx": {
+        "kind": "tp-chime",
+        "matchPhrase": "chốt lời",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-009",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #009 · USDJPY BUY · TIN CPI TOKYO 2.9%",
+      "heading": "LỆNH #009 · BỀN BỈ SUỐT 13 TIẾNG",
+      "midnight": {
+        "kicker": "LỆNH #009 · USDJPY BUY · TIN CPI TOKYO 2.9%",
+        "headlineParts": [
+          "Bền bỉ suốt ",
+          "13 tiếng."
+        ],
+        "subtitle": "CPI lõi Tokyo thấp hơn dự báo 3.0% — giữ vững vị thế qua nhịp rũ -9.9 pip.",
+        "quote": "“Vẫn cặp USDJPY vừa thua ở tập 2 — nhưng kiên định cấu trúc giúp ăn trọn +1.16R.”",
+        "newsFlash": {
+          "tag": "CPI LÕI TOKYO",
+          "text": "Công bố 2.9% (thấp hơn dự báo 3.0%) — Đô Yên giữ đà hồi phục",
+          "accent": "green",
+          "at": 0.10
+        },
+        "taOverlays": [
+          {
+            "type": "zone",
+            "low": 159.265,
+            "high": 159.32,
+            "label": "VÙNG ĐỠ H1 · GIỮ CẤU TRÚC",
+            "color": "gold",
+            "atProgress": 0.10
+          },
+          {
+            "type": "callout",
+            "candleIdx": 0,
+            "anchor": "low",
+            "label": "RŨ NGƯỢC -9.9 PIP · GIỮ SL",
+            "color": "red",
+            "atProgress": 0.24
+          }
+        ],
+        "verdictBadge": "2 LỆNH XANH LIÊN TIẾP · +1.16R"
+      },
+      "accent": "green",
+      "image": "images/trade-wave-009.png",
+      "tradeData": {
+        "tradeNo": 9,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.04,
+        "digits": 3,
+        "entryTimeMsc": 1795770001700,
+        "exitTimeMsc": 1795816800594,
+        "holdMinutes": 780,
+        "entryPrice": 159.372,
+        "exitPrice": 159.551,
+        "sl": 159.218,
+        "tp": 0,
+        "initialSl": 159.218,
+        "netProfit": 4.49,
+        "balanceAfter": 901.57,
+        "exitReason": "BOT_EXIT",
+        "pipsMoved": 17.9,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": 1.16,
+        "waveTimeframe": "H1",
+        "inTradeCandleCount": 14,
+        "mfePrice": 159.583,
+        "maePrice": 159.273,
+        "mfePips": 21.1,
+        "maePips": 9.9,
+        "wave": [
+          {
+            "t": 1795770000,
+            "o": 159.343,
+            "h": 159.38,
+            "l": 159.273,
+            "c": 159.332
+          },
+          {
+            "t": 1795773600,
+            "o": 159.331,
+            "h": 159.473,
+            "l": 159.304,
+            "c": 159.43
+          },
+          {
+            "t": 1795777200,
+            "o": 159.431,
+            "h": 159.513,
+            "l": 159.43,
+            "c": 159.501
+          },
+          {
+            "t": 1795780800,
+            "o": 159.502,
+            "h": 159.561,
+            "l": 159.473,
+            "c": 159.496
+          },
+          {
+            "t": 1795784400,
+            "o": 159.492,
+            "h": 159.505,
+            "l": 159.363,
+            "c": 159.377
+          },
+          {
+            "t": 1795788000,
+            "o": 159.378,
+            "h": 159.477,
+            "l": 159.368,
+            "c": 159.457
+          },
+          {
+            "t": 1795791600,
+            "o": 159.457,
+            "h": 159.569,
+            "l": 159.457,
+            "c": 159.546
+          },
+          {
+            "t": 1795795200,
+            "o": 159.545,
+            "h": 159.55,
+            "l": 159.421,
+            "c": 159.463
+          },
+          {
+            "t": 1795798800,
+            "o": 159.462,
+            "h": 159.583,
+            "l": 159.437,
+            "c": 159.536
+          },
+          {
+            "t": 1795802400,
+            "o": 159.538,
+            "h": 159.575,
+            "l": 159.473,
+            "c": 159.509
+          },
+          {
+            "t": 1795806000,
+            "o": 159.511,
+            "h": 159.522,
+            "l": 159.471,
+            "c": 159.508
+          },
+          {
+            "t": 1795809600,
+            "o": 159.51,
+            "h": 159.535,
+            "l": 159.492,
+            "c": 159.527
+          },
+          {
+            "t": 1795813200,
+            "o": 159.527,
+            "h": 159.562,
+            "l": 159.525,
+            "c": 159.551
+          },
+          {
+            "t": 1795816800,
+            "o": 159.548,
+            "h": 159.564,
+            "l": 159.53,
+            "c": 159.56
+          }
+        ]
+      },
+      "narration": [
+        "Nối tiếp ở lệnh #9, mình mua lại USDJPY vùng 159,37 trên khung H1.",
+        "Lúc này CPI lõi Tokyo công bố 2,9%, thấp hơn dự báo.",
+        "Đầu sóng giá *rũ ngược* gần 10 pip, nhưng mình giữ cứng điểm cắt lỗ, không hoảng loạn thoát non.",
+        "Bám cấu trúc suốt 13 tiếng, mình chủ động *chốt lời* vùng 159,55 trước cuối tuần, thêm +1,16R, lãi 4,49$."
+      ],
+      "badge": {
+        "text": "+$4.49 (+1.16R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "CPI lõi Tokyo 2.9% thấp hơn dự báo — vượt nhịp rũ -9.9 pip và chủ động chốt lời +1.16R.",
+        "kind": "note",
+        "accent": "green"
+      },
+      "notes": [
+        "Biên độ +17.9 pip · Giữ 13 giờ"
+      ],
+      "sfx": {
+        "kind": "tp-chime",
+        "matchPhrase": "chốt lời",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG KẾT TẬP 03 · MỐC 009 / 100 LỆNH MT5",
+      "heading": "TRỞ LẠI TRÊN MỐC $900 · MỐC #009",
+      "midnight": {
+        "kicker": "TỔNG KẾT TẬP 03 · MỐC 009 / 100 LỆNH MT5",
+        "headlineParts": [
+          "Trở lại trên ",
+          "mốc $900."
+        ],
+        "subtitle": "Cụm lệnh Tập 3 lãi +$9.30 (+2.21R) — Kéo mức lỗ R lũy kế giảm gần một nửa.",
+        "episodeNet": 9.3,
+        "ctaQuote": "“Lệnh #010 đang chạy trên MT5 — chọn A xanh tiếp hay B chạm SL? Bình luận ngay!”",
+        "finalePoll": {
+          "nextTradeNo": 10,
+          "nextLabel": "LỆNH #010 ĐANG CHẠY · ?",
+          "title": "DỰ ĐOÁN LỆNH #010? · BÌNH LUẬN A HOẶC B BÊN DƯỚI",
+          "optionA": "NỐI DÀI MẠCH XANH",
+          "subA": "Giữ vững đà hồi phục trên mốc $900",
+          "optionB": "QUAY LẠI CHẠM SL",
+          "subB": "Thị trường đảo chiều kiểm định lại",
+          "ctaBar": "THEO DÕI KÊNH  ·  XEM KẾT QUẢ LỆNH #010 TRONG TẬP 4"
+        }
+      },
+      "accent": "green",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44,
+          899.08,
+          892.27,
+          890.81,
+          890.86,
+          897.08,
+          901.57
+        ],
+        "results": [
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "W",
+          "W",
+          "W"
+        ],
+        "winRatePct": 33.3,
+        "totalR": -2.62,
+        "maxDdPct": 10.9
+      },
+      "narration": [
+        "Khép lại tập 3 mốc 9 trên 100 lệnh, cả cụm lãi 9,30$, cộng thêm 2,21R.",
+        "Tài khoản vượt lại mốc 901,57$, kéo mức lỗ R lũy kế giảm gần một nửa.",
+        "Hiện lệnh #10 đang chạy trên MT5 — theo bạn sẽ chọn A nối dài mạch xanh, hay B quay lại ăn cắt lỗ?",
+        "Bình luận A hoặc B bên dưới, và theo dõi kênh đón xem tập 4 nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $901.57",
+        "color": "green",
+        "style": "underline"
+      },
+      "notes": [
+        "Winrate 33.3% · MaxDD -10.9%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình tới lệnh #100",
+        "subtext": "Cập nhật mỗi ngày · Minh bạch dữ liệu thật MT5",
+        "buttonText": "Theo dõi kênh",
+        "accent": "green"
+      }
+    }
+  ]
+}

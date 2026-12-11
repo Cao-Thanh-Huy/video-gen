@@ -29,6 +29,7 @@ import {
   withStudioLock
 } from './core/resources.mjs';
 import { renderProjectVideo } from './engine/ffmpeg-encoder.mjs';
+import { generateEpisodeThumbnail } from './engine/thumbnail.mjs';
 import {
   compileEpisodeToManifest,
   computeTtsSignature,
@@ -41,6 +42,33 @@ import {
   prepareMt5Episode,
   syncMt5Ledger
 } from './pipeline/series-100.mjs';
+import {
+  getTelegramConfig,
+  isTelegramAutoSendEnabled,
+  sendProjectToTelegram,
+  sendTelegramTextMessage,
+  verifyPrivateChat
+} from './pipeline/telegram-sender.mjs';
+import {
+  DEFAULT_PLAYBOOK_PATH,
+  DEFAULT_SOCIAL_LEDGER_PATH,
+  ingestStudioCsv,
+  loadSocialLedger
+} from './social/social-ledger.mjs';
+import {
+  buildNextEpisodeSuggestion,
+  getSocialStatus,
+  linkExistingEpisodePosts,
+  prepareEpisodePublish,
+  publishEpisode,
+  syncSocialAnalytics
+} from './social/social-service.mjs';
+import { formatWeeklyTelegramDigest, generateChannelPlaybook } from './social/growth-coach.mjs';
+import {
+  getFacebookSetupGuide,
+  runTikTokOAuthFlow,
+  runYouTubeOAuthFlow
+} from './social/auth-helper.mjs';
 
 const [command, ...rawArgs] = process.argv.slice(2);
 const { values: flags, positionals } = parseArgs({
@@ -83,7 +111,29 @@ const { values: flags, positionals } = parseArgs({
     magic: { type: 'string' },
     timeframe: { type: 'string' },
     'terminal-path': { type: 'string' },
-    'no-mark': { type: 'boolean', default: false }
+    'no-mark': { type: 'boolean', default: false },
+    telegram: { type: 'boolean', default: false },
+    'no-telegram': { type: 'boolean', default: false },
+    'telegram-mode': { type: 'string' },
+    mode: { type: 'string' },
+    'with-thumb': { type: 'boolean', default: false },
+    'no-thumb': { type: 'boolean', default: false },
+    'with-srt': { type: 'boolean', default: false },
+    'with-sheet': { type: 'boolean', default: false },
+    caption: { type: 'string' },
+    test: { type: 'boolean', default: false },
+    'dry-run': { type: 'boolean', default: false },
+    platforms: { type: 'string' },
+    platform: { type: 'string' },
+    'schedule-at': { type: 'string' },
+    'facebook-target': { type: 'string' },
+    'confirm-public': { type: 'boolean', default: false },
+    youtube: { type: 'string' },
+    facebook: { type: 'string' },
+    tiktok: { type: 'string' },
+    'published-at': { type: 'string' },
+    csv: { type: 'string' },
+    slug: { type: 'string' }
   }
 });
 
@@ -177,7 +227,9 @@ async function synthesizeTtsForBaseDir(baseDir, { force = false } = {}) {
   const zonesPayload = flags['script-file']
     ? [{ index: 0, lines: [script] }]
     : extractEpisodeZonesPayload(rawEpisode);
-  const sig = computeTtsSignature({ ...voiceCfg, voiceId }, script, zonesPayload);
+  const requestedSpeed = flags.speed !== undefined ? Number(flags.speed) : (voiceCfg.speed !== undefined ? Number(voiceCfg.speed) : 1.0);
+  const effectiveSpeed = Number.isFinite(requestedSpeed) && requestedSpeed > 0 ? requestedSpeed : 1.0;
+  const sig = computeTtsSignature({ ...voiceCfg, voiceId, speed: effectiveSpeed }, script, zonesPayload);
 
   // Tận dụng cache âm thanh nếu lời thoại + cấu hình giọng giữ nguyên
   if (!force && fs.existsSync(outAudioPath) && fs.existsSync(outWordsPath) && fs.existsSync(ttsMetaPath)) {
@@ -221,6 +273,7 @@ async function synthesizeTtsForBaseDir(baseDir, { force = false } = {}) {
   if (ttsPlan.lowRam) {
     pyArgs.push('--low-ram');
   }
+  pyArgs.push('--speed', String(effectiveSpeed));
   const refAudio = flags['ref-audio'] || voiceCfg.refAudio;
   const refText = flags['ref-text'] || voiceCfg.refText;
   if (refAudio) {
@@ -325,6 +378,30 @@ async function cmdDoctor() {
     }
   }
 
+  try {
+    const tgCfg = getTelegramConfig();
+    checks.telegramPrivateDm = {
+      configured: true,
+      chatId: tgCfg.chatId,
+      autoSend: isTelegramAutoSendEnabled(),
+      mode: tgCfg.mode
+    };
+  } catch (err) {
+    checks.telegramPrivateDm = {
+      configured: false,
+      reason: err.message
+    };
+  }
+
+  try {
+    const social = getSocialStatus();
+    checks.socialGrowthMcp = {
+      adapters: social.adapters,
+      mcpServersConfigured: social.mcpServersConfigured,
+      metricoolMcpConfigured: social.metricoolMcpConfigured
+    };
+  } catch { /* ignore */ }
+
   console.log(JSON.stringify({ status: 'ok', checks }, null, 2));
   if (!checks.ffmpeg || !checks.ffprobe || !checks.canvasSkia || !checks.vieneuTts) {
     process.exitCode = 1;
@@ -340,7 +417,7 @@ async function cmdInit() {
   const ratio = flags.ratio;
   const voiceId = flags.voice || 'Hải Đăng';
   const bgmPreset = flags.bgm;
-  const theme = flags.theme || 'whiteboard-pro';
+  const theme = flags.theme || 'midnight-capital';
 
   const targetDir = path.isAbsolute(rawName) ? rawName : path.join(PROJECTS_DIR, rawName);
   const episodeFile = path.join(targetDir, 'episode.json');
@@ -467,7 +544,63 @@ async function cmdBuild() {
         console.error(`  [!] Không thể cập nhật trạng thái ledger: ${err.message}`);
       }
     }
+
+    const shouldSendTelegram = flags.telegram || (!isPreview && !flags['no-telegram'] && isTelegramAutoSendEnabled());
+    if (shouldSendTelegram) {
+      try {
+        console.error('4/4 Đang gửi video riêng tư sang Telegram Bot (chat 1-1)...');
+        const tgRes = await sendProjectToTelegram(baseDir, {
+          isPreview,
+          mode: flags['telegram-mode'] || flags.mode,
+          sendThumb: flags['with-thumb'] ? true : (flags['no-thumb'] ? false : undefined),
+          sendSrt: flags['with-srt'] ? true : undefined,
+          sendContactSheet: flags['with-sheet'] ? true : undefined,
+          caption: flags.caption
+        });
+        const kinds = tgRes.sent.map(s => s.kind).join(', ');
+        console.error(`  ✓ Đã gửi Telegram riêng tư (${tgRes.bot} -> ${tgRes.recipient} [${tgRes.chatType}]): ${kinds}`);
+      } catch (err) {
+        console.error(`  [!] Không thể gửi Telegram: ${err.message}`);
+      }
+    }
   });
+}
+
+async function cmdThumbnail() {
+  const baseDir = resolveProjectDir(positionals[0]);
+  compileProjectFromEpisodeIfPresent(baseDir);
+  const projectFile = path.join(baseDir, 'project.json');
+  const project = loadAndValidateProject(projectFile, { requireAudio: false });
+  const outPng = path.join(baseDir, 'output', 'thumbnail.png');
+  const thumbnailPath = await generateEpisodeThumbnail(project, outPng);
+  console.log(JSON.stringify({ status: 'ok', thumbnailPath }, null, 2));
+}
+
+async function cmdTelegram() {
+  if (flags.test || flags['dry-run']) {
+    const cfg = getTelegramConfig({ mode: flags.mode });
+    const verified = await verifyPrivateChat(cfg.token, cfg.chatId);
+    if (flags['dry-run']) {
+      console.log(JSON.stringify({ status: 'ok', dryRun: true, verified, mode: cfg.mode, autoSend: isTelegramAutoSendEnabled() }, null, 2));
+      return;
+    }
+    const ping = await sendTelegramTextMessage(
+      `MT5 Whiteboard Video Studio đã kết nối chat riêng với ${verified.chat.username ? '@' + verified.chat.username : verified.chat.firstName}.\nChế độ bảo vệ: CHỈ gửi chat riêng 1-1 (chat_id=${verified.chat.id}), không gửi nhóm/kênh.`
+    );
+    console.log(JSON.stringify({ status: 'ok', tested: true, ...ping }, null, 2));
+    return;
+  }
+
+  const baseDir = resolveProjectDir(positionals[0]);
+  const res = await sendProjectToTelegram(baseDir, {
+    isPreview: Boolean(flags.preview),
+    mode: flags['telegram-mode'] || flags.mode,
+    sendThumb: flags['with-thumb'] ? true : (flags['no-thumb'] ? false : undefined),
+    sendSrt: flags['with-srt'] ? true : undefined,
+    sendContactSheet: flags['with-sheet'] ? true : undefined,
+    caption: flags.caption
+  });
+  console.log(JSON.stringify(res, null, 2));
 }
 
 async function cmdMt5Sync() {
@@ -498,8 +631,8 @@ async function cmdMt5Prepare() {
     template: flags.template || 'trade-batch',
     tradeNumbers,
     count: flags.count ? Number(flags.count) : 2,
-    ratio: flags.ratio || '16:9',
-    theme: flags.theme || 'whiteboard-pro'
+    ratio: flags.ratio || '4:5',
+    theme: flags.theme || 'midnight-capital'
   });
   console.log(JSON.stringify({ status: 'ok', ...res }, null, 2));
 }
@@ -508,6 +641,103 @@ async function cmdMt5Mark() {
   const baseDir = resolveProjectDir(positionals[0]);
   const res = markEpisodeTradesFeatured(baseDir, { ledgerPath: flags.ledger });
   console.log(JSON.stringify({ status: 'ok', ...(res || { markedCount: 0 }) }, null, 2));
+}
+
+async function cmdSocialStatus() {
+  console.log(JSON.stringify(getSocialStatus(), null, 2));
+}
+
+async function cmdSocialAuth() {
+  const platform = String(positionals[0] || flags.platform || '').toLowerCase();
+  if (platform === 'youtube') {
+    const res = await runYouTubeOAuthFlow();
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+  if (platform === 'tiktok') {
+    const res = await runTikTokOAuthFlow();
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+  if (platform === 'facebook') {
+    console.log(JSON.stringify(getFacebookSetupGuide(), null, 2));
+    return;
+  }
+  throw new Error('Cách dùng: node src/cli.mjs social-auth <youtube|facebook|tiktok>');
+}
+
+async function cmdSocialLink() {
+  const slug = positionals[0] || flags.slug;
+  if (!slug) {
+    throw new Error('Cách dùng: node src/cli.mjs social-link <slug> [--youtube <url|id>] [--facebook <url|id>] [--tiktok <url|id>] [--published-at ISO]');
+  }
+  const links = {};
+  if (flags.youtube) links.youtube = { url: flags.youtube, publishedAt: flags['published-at'] };
+  if (flags.facebook) links.facebook = { url: flags.facebook, publishedAt: flags['published-at'] };
+  if (flags.tiktok) links.tiktok = { url: flags.tiktok, publishedAt: flags['published-at'] };
+  const res = linkExistingEpisodePosts(slug, links);
+  console.log(JSON.stringify(res, null, 2));
+}
+
+async function cmdSocialPublish() {
+  const slug = positionals[0] || flags.slug;
+  if (!slug) {
+    throw new Error('Cách dùng: node src/cli.mjs social-publish <slug> [--platforms youtube,facebook,tiktok] [--mode draft|schedule|public] [--schedule-at ISO] [--facebook-target feed|reels] [--confirm-public] [--dry-run]');
+  }
+  if (flags['dry-run'] && !flags.platforms) {
+    const prepared = prepareEpisodePublish(slug, { strict: false });
+    console.log(JSON.stringify({ status: 'ok', dryRun: true, prepared }, null, 2));
+    return;
+  }
+  const platforms = flags.platforms
+    ? flags.platforms.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+    : ['youtube'];
+  const res = await publishEpisode(slug, {
+    platforms,
+    mode: flags.mode || 'draft',
+    scheduleAt: flags['schedule-at'],
+    facebookTarget: flags['facebook-target'] || 'feed',
+    confirmPublic: Boolean(flags['confirm-public']),
+    dryRun: Boolean(flags['dry-run'])
+  });
+  console.log(JSON.stringify(res, null, 2));
+}
+
+async function cmdSocialSync() {
+  const slug = positionals[0] || flags.slug;
+  const platforms = flags.platforms
+    ? flags.platforms.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+    : undefined;
+  const res = await syncSocialAnalytics({ slug, platforms });
+  console.log(JSON.stringify(res, null, 2));
+}
+
+async function cmdSocialImportCsv() {
+  const platform = String(flags.platform || positionals[0] || '').toLowerCase();
+  const csvPath = flags.csv || positionals[1];
+  if (!platform || !csvPath) {
+    throw new Error('Cách dùng: node src/cli.mjs social-import-csv --platform <youtube|facebook|tiktok> --csv <path> [--slug <slug>]');
+  }
+  const res = ingestStudioCsv({ platform, csvPath: path.resolve(csvPath), slug: flags.slug });
+  const ledger = loadSocialLedger(DEFAULT_SOCIAL_LEDGER_PATH);
+  const playbook = generateChannelPlaybook(ledger, { savePath: DEFAULT_PLAYBOOK_PATH, write: true });
+  console.log(JSON.stringify({ status: 'ok', ...res, trackedEpisodesCount: playbook.trackedEpisodesCount }, null, 2));
+}
+
+async function cmdSocialReport() {
+  const ledger = loadSocialLedger(DEFAULT_SOCIAL_LEDGER_PATH);
+  const playbook = generateChannelPlaybook(ledger, { savePath: DEFAULT_PLAYBOOK_PATH, write: true });
+  const digest = formatWeeklyTelegramDigest(playbook);
+  let telegramSent = null;
+  if (flags.telegram) {
+    telegramSent = await sendTelegramTextMessage(digest);
+  }
+  console.log(JSON.stringify({ status: 'ok', playbook, digest, telegramSent }, null, 2));
+}
+
+async function cmdSocialSuggest() {
+  const brief = buildNextEpisodeSuggestion();
+  console.log(JSON.stringify({ status: 'ok', ...brief }, null, 2));
 }
 
 async function cmdResources() {
@@ -611,6 +841,37 @@ async function main() {
     case 'mt5-mark':
       await cmdMt5Mark();
       break;
+    case 'telegram':
+      await cmdTelegram();
+      break;
+    case 'thumb':
+    case 'thumbnail':
+      await cmdThumbnail();
+      break;
+    case 'social-status':
+      await cmdSocialStatus();
+      break;
+    case 'social-auth':
+      await cmdSocialAuth();
+      break;
+    case 'social-link':
+      await cmdSocialLink();
+      break;
+    case 'social-publish':
+      await cmdSocialPublish();
+      break;
+    case 'social-sync':
+      await cmdSocialSync();
+      break;
+    case 'social-import-csv':
+      await cmdSocialImportCsv();
+      break;
+    case 'social-report':
+      await cmdSocialReport();
+      break;
+    case 'social-suggest':
+      await cmdSocialSuggest();
+      break;
     default:
       console.log(`
 MT5 Whiteboard Video Studio (Web5Ngay · Thuần Tiếng Việt)
@@ -620,13 +881,26 @@ Các lệnh chính:
                                                   Xem tải CPU/RAM hiện tại và cài đặt mức tài nguyên mặc định
   npm run mt5:sync -- [--since YYYY-MM-DD] [--demo] [--symbol ...] [--magic N]
                                                   Đồng bộ lệnh đã đóng mới từ MT5 vào data/ledger-100.json & gợi ý lịch
-  npm run mt5:prepare -- <slug> [--template trade-batch|weekly-100] [--trades 1,2] [--count 2] [--ratio 16:9|9:16]
-                                                  Vẽ ảnh sóng MT5 PNG + dựng sẵn episode.json 16:9 từ sổ cái
+  npm run mt5:prepare -- <slug> [--template trade-batch|weekly-100] [--trades 1,2] [--count 2] [--ratio 16:9|9:16|1:1|4:5]
+                                                  Vẽ ảnh sóng MT5 PNG + dựng sẵn episode.json từ sổ cái
   npm run mt5:mark -- <slug>                      Đánh dấu lệnh trong tập đã lên sóng
-  npm run init -- <slug> [--template trade-batch|hot-news|topic|weekly-100|daily|weekly] [--bgm B1..B8] [--ratio 9:16|16:9]
+  npm run init -- <slug> [--template trade-batch|hot-news|topic|weekly-100|daily|weekly] [--bgm B1..B8] [--ratio 16:9|9:16|1:1|4:5]
                                                   Tạo mới tập video (episode.json + project.json)
-  npm run build -- <slug> [--profile auto|eco|balanced|turbo] [--max-cpu N] [--max-ram MB] [--workers N] [--preview] [--force-tts]
-                                                  Pipeline End-to-End 1 lệnh: TTS -> Biên dịch -> Render MP4 + player.html
+  npm run build -- <slug> [--profile auto|eco|balanced|turbo] [--max-cpu N] [--max-ram MB] [--workers N] [--preview] [--force-tts] [--telegram|--no-telegram]
+                                                  Pipeline End-to-End 1 lệnh: TTS -> Biên dịch -> Render MP4 + player.html (+ gửi Telegram riêng tư)
+  npm run telegram -- <slug> [--mode video|document|both] [--with-thumb|--no-thumb] [--with-srt] [--with-sheet] [--test|--dry-run]
+                                                  Gửi 3 tin nhắn vào chat riêng 1-1: (1) Video + Tiêu đề, (2) Mô tả, (3) Thumbnail
+  npm run social:status                           Kiểm tra kết nối YouTube/Facebook/TikTok, Metricool MCP & trạng thái các tập
+  npm run social:auth -- <youtube|facebook|tiktok>
+                                                  Cấp quyền OAuth / xem hướng dẫn thiết lập token cho từng nền tảng
+  npm run social:link -- <slug> [--youtube <url>] [--facebook <url>] [--tiktok <url>]
+                                                  Gắn link/ID tập đã đăng thủ công vào data/social-ledger.json để theo dõi
+  npm run social:publish -- <slug> [--platforms youtube,facebook,tiktok] [--mode draft|schedule|public] [--dry-run]
+                                                  Đăng hoặc lên lịch đa kênh qua API (mặc định an toàn mode=draft)
+  npm run social:sync -- [slug]                   Kéo thống kê mới nhất & bình luận vào data/social-ledger.json
+  npm run social:report -- [--telegram]           Chạy AI Growth Coach, cập nhật channel-playbook.json (+ gửi Telegram DM)
+  npm run social:suggest                          Đề xuất Hook, BGM, độ dài & giờ đăng tối ưu cho tập tiếp theo
+  npm run thumb -- <slug>                         Xuất nhanh lại ảnh bìa Thumbnail dọc 9:16 (1080x1920) không cần render lại video
   npm run compile -- <slug>                       Biên dịch nhanh episode.json -> project.json (không tạo lại giọng)
   npm run tts -- <slug> [--force] [--profile ...] Chỉ tổng hợp giọng đọc & word timestamps
   npm run render -- <slug> [--profile ...]        Xuất bản chính thức (dùng lại cache shot)

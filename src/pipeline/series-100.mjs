@@ -45,8 +45,8 @@ export function toVietnameseSpeechHints(trade) {
       : trade.exitReason === 'SL'
         ? '*cắt lỗ*'
         : trade.exitReason === 'MANUAL'
-          ? 'đóng tay'
-          : 'Bot tự đóng';
+          ? 'chủ động đóng'
+          : 'chủ động thoát sớm';
 
   return {
     sideSpeech: sideText,
@@ -54,7 +54,7 @@ export function toVietnameseSpeechHints(trade) {
     rSpeech: rText,
     moveSpeech: `${formatMoveShort(trade.pipsMoved, trade.moveUnit)} ${trade.moveUnit}`,
     reasonSpeech: reasonText,
-    suggestedLine: `Lệnh #${trade.tradeNo}, Bot vào ${sideText} ${trade.symbol} và ${reasonText} ${rText}, tương đương ${isWin ? 'lãi' : 'lỗ'} ${usdText}.`
+    suggestedLine: `Lệnh #${trade.tradeNo}, mình vào ${sideText} ${trade.symbol} và ${reasonText} ${rText}, tương đương ${isWin ? 'lãi' : 'lỗ'} ${usdText}.`
   };
 }
 
@@ -286,7 +286,7 @@ function buildTradeZone(trade, waveRelPath, idx) {
     } else {
       heading = `LỆNH #${noPad} · BÁM XU HƯỚNG CHỐT LỜI`;
       calloutObj = {
-        text: `Bám đúng cấu trúc ${moveValStr} ${trade.moveUnit} — chốt lời tự động tại TP (${rSign}${rFixed}R).`,
+        text: `Bám đúng cấu trúc ${moveValStr} ${trade.moveUnit} — chốt lời theo kế hoạch tại TP (${rSign}${rFixed}R).`,
         kind: 'note',
         accent: 'green'
       };
@@ -295,10 +295,10 @@ function buildTradeZone(trade, waveRelPath, idx) {
 
   const secondLine = isWin
     ? (maeVal > 0
-        ? `Quét ngược ${maeStr} ${trade.moveUnit} nhưng hệ thống giữ nguyên kỷ luật, không cắt non.`
+        ? `Quét ngược ${maeStr} ${trade.moveUnit} nhưng mình giữ nguyên kỷ luật, không cắt non.`
         : `Giữ trọn vị thế ${holdLabel}, trượt giá ${formatMoveShort(trade.slippagePips, trade.moveUnit)} ${trade.moveUnit}.`)
     : (Number(trade.mfePips || 0) > 0
-        ? `Đầu phiên xanh ${mfeStr} ${trade.moveUnit} rồi đảo chiều, Bot giữ SL cứng, không dời tay gồng lỗ.`
+        ? `Đầu phiên xanh ${mfeStr} ${trade.moveUnit} rồi đảo chiều, mình giữ SL cứng, không dời tay gồng lỗ.`
         : `Đóng dứt khoát sau ${holdLabel} tại mức bảo vệ vốn.`);
 
   return {
@@ -341,8 +341,8 @@ export function prepareMt5Episode({
   template = 'trade-batch',
   tradeNumbers,
   count = 2,
-  ratio = '16:9',
-  theme = 'whiteboard-pro',
+  ratio = '4:5',
+  theme = 'midnight-capital',
   projectsDir = PROJECTS_DIR
 } = {}) {
   if (!slug) throw new Error('Vui lòng truyền tên tập (slug)');
@@ -498,7 +498,7 @@ export function prepareMt5Episode({
         accent: isBatchUp ? 'green' : 'red',
         image: '@assets/illustrations/trading/bot-mt5-desk.png',
         narration: [
-          `Hành trình 100 lệnh đầu tiên kiểm chứng độ ổn định của hệ thống Bot MT5... [ngắt 0.55s] Hôm nay cùng mổ xẻ cụm lệnh ${selectedTrades.map(t => `#${t.tradeNo}`).join(', ')}.`
+          `Hành trình 100 lệnh thực chiến kiểm chứng kỷ luật phân tích kỹ thuật trên MT5... [ngắt 0.55s] Hôm nay cùng mổ xẻ cụm lệnh ${selectedTrades.map(t => `#${t.tradeNo}`).join(', ')}.`
         ],
         kpis: [
           { label: 'TIẾN ĐỘ CHUỖI', value: `${String(maxTradeNo).padStart(3, '0')} / ${targetTrades}`, subtext: 'Lệnh đóng thật MT5', accent: 'sky' },

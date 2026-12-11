@@ -54,6 +54,7 @@ export const WHITEBOARD_THEME = Object.freeze({
 export const LAYOUT_PRESETS = Object.freeze([
   'auto',
   'classic',
+  'cold-open',
   'hero-hook',
   'chart-focus',
   'split-compare',
@@ -95,6 +96,8 @@ const SFX_KINDS = new Set([
   'page_turn',
   'click',
   'bell',
+  'boom',
+  'alarm',
   ...Object.keys(TRADING_SFX_MAP)
 ]);
 
@@ -169,7 +172,7 @@ export function parseEpisode(raw) {
     if (!isPlainObject(z)) throw new Error(`zones[${idx}] phải là object`);
     const heading = reqStr(z.heading, `zones[${idx}].heading`);
     const layout = enumOf(z.layout, LAYOUT_PRESETS, 'auto', `zones[${idx}].layout`);
-    const needsImage = !z.tradeData && !z.equityData && !z.compare && !z.steps && !(Array.isArray(z.kpis) && z.kpis.length >= 2);
+    const needsImage = !z.tradeData && !z.equityData && !z.compare && !z.steps && !z.midnight?.rapidRecap && !(Array.isArray(z.kpis) && z.kpis.length >= 2);
     const image = z.image !== undefined
       ? reqStr(z.image, `zones[${idx}].image`)
       : (needsImage ? reqStr(z.image, `zones[${idx}].image`) : '');
@@ -210,6 +213,8 @@ export function parseEpisode(raw) {
       ...(isPlainObject(z.compare) ? { compare: z.compare } : {}),
       ...(Array.isArray(z.steps) ? { steps: z.steps } : {}),
       ...(isPlainObject(z.stamp) ? { stamp: z.stamp } : {}),
+      ...(isPlainObject(z.coldOpen) ? { coldOpen: z.coldOpen } : {}),
+      ...(isPlainObject(z.midnight) ? { midnight: z.midnight } : {}),
       ...(cta ? { cta } : {})
     };
 
@@ -305,17 +310,19 @@ export function parseEpisode(raw) {
     }
   }
 
-  const ratio = enumOf(raw.ratio, ['16:9', '9:16'], '16:9', 'ratio');
-  const zoomOutAtEnd = raw.zoomOutAtEnd ?? (!SERIES_100_TEMPLATES.includes(template) && ratio !== '9:16');
+  const defaultRatio = SERIES_100_TEMPLATES.includes(template) ? '4:5' : '16:9';
+  const ratio = enumOf(raw.ratio, ['16:9', '9:16', '1:1', '4:5'], defaultRatio, 'ratio');
+  const zoomOutAtEnd = raw.zoomOutAtEnd ?? (!SERIES_100_TEMPLATES.includes(template) && ratio === '16:9');
   const defaultTail = zoomOutAtEnd ? 3.15 : 1.15;
 
+  const defaultTheme = SERIES_100_TEMPLATES.includes(template) ? 'midnight-capital' : 'whiteboard-pro';
   let theme;
   if (typeof raw.theme === 'string') {
-    theme = enumOf(raw.theme, THEME_PRESET_NAMES, 'whiteboard-pro', 'theme');
+    theme = enumOf(raw.theme, THEME_PRESET_NAMES, defaultTheme, 'theme');
   } else if (isPlainObject(raw.theme)) {
     theme = raw.theme;
   } else {
-    theme = 'whiteboard-pro';
+    theme = defaultTheme;
   }
 
   const vsRaw = isPlainObject(raw.visualStyle) ? raw.visualStyle : {};
@@ -359,6 +366,12 @@ export function parseEpisode(raw) {
     ...(seriesMeta ? { seriesMeta } : {}),
     ...(typeof raw.channelBrand === 'string' && raw.channelBrand.trim() ? { channelBrand: raw.channelBrand.trim() } : {}),
     ...(typeof raw.disclaimer === 'string' ? { disclaimer: raw.disclaimer } : {}),
+    ...(typeof raw.publishTitle === 'string' && raw.publishTitle.trim() ? { publishTitle: raw.publishTitle.trim() } : {}),
+    ...(typeof raw.publishDescription === 'string' && raw.publishDescription.trim() ? { publishDescription: raw.publishDescription.trim() } : {}),
+    ...(typeof raw.publishSummary === 'string' && raw.publishSummary.trim() ? { publishSummary: raw.publishSummary.trim() } : {}),
+    ...(typeof raw.telegramChannelUrl === 'string' && raw.telegramChannelUrl.trim() ? { telegramChannelUrl: raw.telegramChannelUrl.trim() } : {}),
+    ...(Array.isArray(raw.hashtags) ? { hashtags: raw.hashtags.map(h => String(h).trim()).filter(Boolean) } : {}),
+    ...(isPlainObject(raw.thumbnail) ? { thumbnail: raw.thumbnail } : {}),
     ...(raw.resources !== undefined ? { resources: parseResourceConfig(raw.resources, 'episode.resources') } : {}),
     zones
   };
@@ -471,6 +484,12 @@ export function parseProjectManifest(raw) {
     ...(typeof raw.hudLabel === 'string' && raw.hudLabel.trim() ? { hudLabel: raw.hudLabel.trim() } : {}),
     ...(typeof raw.channelBrand === 'string' && raw.channelBrand.trim() ? { channelBrand: raw.channelBrand.trim() } : {}),
     ...(typeof raw.disclaimer === 'string' ? { disclaimer: raw.disclaimer } : {}),
+    ...(typeof raw.publishTitle === 'string' && raw.publishTitle.trim() ? { publishTitle: raw.publishTitle.trim() } : {}),
+    ...(typeof raw.publishDescription === 'string' && raw.publishDescription.trim() ? { publishDescription: raw.publishDescription.trim() } : {}),
+    ...(typeof raw.publishSummary === 'string' && raw.publishSummary.trim() ? { publishSummary: raw.publishSummary.trim() } : {}),
+    ...(typeof raw.telegramChannelUrl === 'string' && raw.telegramChannelUrl.trim() ? { telegramChannelUrl: raw.telegramChannelUrl.trim() } : {}),
+    ...(Array.isArray(raw.hashtags) ? { hashtags: raw.hashtags.map(h => String(h).trim()).filter(Boolean) } : {}),
+    ...(isPlainObject(raw.thumbnail) ? { thumbnail: raw.thumbnail } : {}),
     ...(isPlainObject(raw.accountTimeline) ? { accountTimeline: raw.accountTimeline } : {}),
     ...(isPlainObject(raw.audioCues) ? { audioCues: raw.audioCues } : {}),
     voice: {
@@ -520,10 +539,21 @@ export function resolveAssetPath(projectBase, rawPath) {
 }
 
 export function getDesignPlane(width, height) {
+  const aspect = width / height;
+  const isTallPortrait = aspect < 0.72;
+  const isFeed45 = aspect >= 0.72 && aspect < 0.92;
+  const isSquare = aspect >= 0.92 && aspect <= 1.08;
+  const isCompactVertical = isSquare || isFeed45;
   return {
     width: 1280,
     height: (1280 * height) / width,
-    isPortrait: height > width
+    // Giữ tương thích ngược: isPortrait đại diện cho khung dọc cao 9:16 (Shorts/Reels)
+    isPortrait: isTallPortrait,
+    isTallPortrait,
+    isFeed45,
+    isSquare,
+    isCompactVertical,
+    ratioKind: isTallPortrait ? '9:16' : (isFeed45 ? '4:5' : (isSquare ? '1:1' : '16:9'))
   };
 }
 

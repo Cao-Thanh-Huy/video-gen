@@ -11,7 +11,9 @@ const PROCEDURAL_DUR = Object.freeze({
   riser: 0.85,
   page_turn: 0.26,
   click: 0.08,
-  bell: 0.65
+  bell: 0.65,
+  boom: 0.62,
+  alarm: 0.38
 });
 
 /**
@@ -133,6 +135,20 @@ export function synthesizeProceduralSfxWav(sfxEvents, durationSec, outWavPath) {
           Math.sin(2 * Math.PI * 2637.0 * t) * 0.28 +
           Math.sin(2 * Math.PI * 3951.0 * t) * 0.14
         ) * env * 0.9;
+      } else if (sfx.kind === 'boom') {
+        // Sonic Hook 0.05s: cú đập sub-bass điện ảnh (110Hz -> 36Hz) + ping tin nóng gọn sắc kéo chú ý tức thì
+        const freq = 36 + 74 * Math.exp(-u * 10);
+        phase += (2 * Math.PI * freq) / rate;
+        const sub = Math.sin(phase) * Math.exp(-u * 4.2) * Math.min(1, u * 90);
+        const ping = Math.sin(2 * Math.PI * 987.8 * t) * Math.exp(-u * 26) * 0.28;
+        const hitNoise = whiteNoise() * Math.exp(-u * 42) * 0.24;
+        val = (sub * 0.95 + ping + hitNoise) * 1.15;
+      } else if (sfx.kind === 'alarm') {
+        // Tiếng cảnh báo 2 nhịp sắc gọn kiểu terminal tài chính khi giá quét mạnh
+        const pulse1 = t < 0.13 ? Math.sin(2 * Math.PI * 880 * t) * Math.exp(-t * 20) * Math.min(1, t * 140) : 0;
+        const t2 = t - 0.15;
+        const pulse2 = t2 >= 0 && t2 < 0.20 ? Math.sin(2 * Math.PI * 659.25 * t2) * Math.exp(-t2 * 16) * Math.min(1, t2 * 140) : 0;
+        val = (pulse1 * 0.72 + pulse2 * 0.80);
       }
 
       mixBuf[idx] += val * gain;

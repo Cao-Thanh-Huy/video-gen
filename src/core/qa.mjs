@@ -48,10 +48,13 @@ export function inspectProjectQuality(project) {
 
   for (const [idx, cue] of (project.captions || []).entries()) {
     const syllableCount = cue.text.trim().split(/\s+/).length;
-    const maxRecommended = project.plane.isPortrait ? 9 : 16;
+    const maxRecommended = project.plane.isPortrait ? 9 : (project.plane.isCompactVertical ? 12 : 16);
+    const ratioLabel = project.plane.isPortrait
+      ? '9:16 dọc'
+      : (project.plane.isFeed45 ? '4:5 dọc' : (project.plane.isSquare ? '1:1 vuông' : '16:9 ngang'));
     if (syllableCount > maxRecommended) {
       warnings.push(
-        `Phụ đề #${idx + 1} ("${cue.text.slice(0, 35)}...") có ${syllableCount} âm tiết — hơi dài cho khung ${project.plane.isPortrait ? '9:16 dọc' : '16:9 ngang'} (khuyên dùng <= ${maxRecommended} âm tiết/nhịp).`
+        `Phụ đề #${idx + 1} ("${cue.text.slice(0, 35)}...") có ${syllableCount} âm tiết — hơi dài cho khung ${ratioLabel} (khuyên dùng <= ${maxRecommended} âm tiết/nhịp).`
       );
     }
   }
@@ -68,7 +71,7 @@ export function generateContactSheet(project, paintFrame, outputPath) {
     Number((s.start + (Math.min(s.end, project.rangeEnd) - s.start) * frac).toFixed(2))
   );
   const cols = project.plane.isPortrait ? 4 : 3;
-  const thumbW = project.plane.isPortrait ? 270 : 400;
+  const thumbW = project.plane.isPortrait ? 270 : (project.plane.isCompactVertical ? 340 : 400);
   const thumbH = Math.round((thumbW * project.height) / project.width);
   const pad = 16;
   const rows = Math.max(1, Math.ceil(sampleTimes.length / cols));

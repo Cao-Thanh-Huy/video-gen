@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "title": "Hành Trình 100 Lệnh MT5 · Vốn $1,000 (#001–#003)",
+  "template": "trade-batch",
+  "ratio": "16:9",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "whiteboard-pro",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.15
+  },
+  "bgm": {
+    "preset": "B1",
+    "gain": 0.38,
+    "ducking": true
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      1,
+      2,
+      3
+    ],
+    "ledgerPath": "C:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "003/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "hero-hook",
+      "kicker": "HÀNH TRÌNH 100 LỆNH MT5 · VỐN $1,000",
+      "heading": "KHỞI ĐẦU THỰC CHIẾN #001–#003",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "narration": [
+        "Bắt đầu hành trình 100 lệnh đầu tiên với tài khoản 1.000$ trên Bot MT5... [ngắt 0.45s] Không giấu lệnh thua, hôm nay bóc tách thẳng 3 lệnh mở màn."
+      ],
+      "kpis": [
+        {
+          "label": "TIẾN ĐỘ CHUỖI",
+          "value": "003 / 100",
+          "subtext": "Lệnh đóng thật MT5",
+          "accent": "sky"
+        },
+        {
+          "label": "HIỆU SUẤT CỤM",
+          "value": "-2.83R",
+          "subtext": "-$94.58 · Số dư $905.44",
+          "accent": "red"
+        },
+        {
+          "label": "SỤT GIẢM TỐI ĐA",
+          "value": "-9.5%",
+          "subtext": "Winrate 0%",
+          "accent": "amber"
+        }
+      ],
+      "card": {
+        "label": "TIẾN ĐỘ 003 / 100",
+        "value": "-$94.58 (-2.83R)",
+        "subtext": "Số dư MT5: $905.44"
+      },
+      "callout": {
+        "text": "Vốn khởi đầu $1,000.02 thật trên MT5 — minh bạch trọn bộ 100 lệnh đóng thật.",
+        "kind": "note",
+        "accent": "red"
+      }
+    },
+    {
+      "id": "zone-trade-001",
+      "layout": "chart-focus",
+      "kicker": "PHÂN TÍCH LỆNH #001 · USDJPY BUY",
+      "heading": "LỆNH #001 · ĐÓNG SỚM BẢO TOÀN",
+      "accent": "red",
+      "image": "images/trade-wave-001.png",
+      "tradeData": {
+        "tradeNo": 1,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.01,
+        "digits": 3,
+        "entryTimeMsc": 1795086548720,
+        "exitTimeMsc": 1795158000692,
+        "holdMinutes": 1190.9,
+        "entryPrice": 159.85,
+        "exitPrice": 159.125,
+        "sl": 158.856,
+        "tp": 0,
+        "initialSl": 158.856,
+        "netProfit": -4.55,
+        "balanceAfter": 995.47,
+        "exitReason": "BOT_EXIT",
+        "pipsMoved": -72.5,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": -0.73,
+        "waveTimeframe": "H1",
+        "inTradeCandleCount": 21,
+        "mfePrice": 159.957,
+        "maePrice": 159.035,
+        "mfePips": 10.7,
+        "maePips": 81.5,
+        "wave": [
+          {
+            "t": 1795086000,
+            "o": 159.744,
+            "h": 159.878,
+            "l": 159.734,
+            "c": 159.875
+          },
+          {
+            "t": 1795089600,
+            "o": 159.875,
+            "h": 159.926,
+            "l": 159.844,
+            "c": 159.92
+          },
+          {
+            "t": 1795093200,
+            "o": 159.919,
+            "h": 159.933,
+            "l": 159.822,
+            "c": 159.89
+          },
+          {
+            "t": 1795096800,
+            "o": 159.89,
+            "h": 159.955,
+            "l": 159.886,
+            "c": 159.916
+          },
+          {
+            "t": 1795100400,
+            "o": 159.917,
+            "h": 159.957,
+            "l": 159.862,
+            "c": 159.862
+          },
+          {
+            "t": 1795104000,
+            "o": 159.864,
+            "h": 159.933,
+            "l": 159.782,
+            "c": 159.881
+          },
+          {
+            "t": 1795107600,
+            "o": 159.882,
+            "h": 159.936,
+            "l": 159.642,
+            "c": 159.808
+          },
+          {
+            "t": 1795111200,
+            "o": 159.809,
+            "h": 159.913,
+            "l": 159.713,
+            "c": 159.754
+          },
+          {
+            "t": 1795114800,
+            "o": 159.753,
+            "h": 159.834,
+            "l": 159.624,
+            "c": 159.831
+          },
+          {
+            "t": 1795118400,
+            "o": 159.83,
+            "h": 159.83,
+            "l": 159.705,
+            "c": 159.75
+          },
+          {
+            "t": 1795122000,
+            "o": 159.751,
+            "h": 159.781,
+            "l": 159.712,
+            "c": 159.725
+          },
+          {
+            "t": 1795125600,
+            "o": 159.724,
+            "h": 159.725,
+            "l": 159.598,
+            "c": 159.656
+          },
+          {
+            "t": 1795129200,
+            "o": 159.657,
+            "h": 159.711,
+            "l": 159.639,
+            "c": 159.665
+          },
+          {
+            "t": 1795132800,
+            "o": 159.666,
+            "h": 159.67,
+            "l": 159.585,
+            "c": 159.597
+          },
+          {
+            "t": 1795136400,
+            "o": 159.595,
+            "h": 159.741,
+            "l": 159.515,
+            "c": 159.705
+          },
+          {
+            "t": 1795140000,
+            "o": 159.707,
+            "h": 159.828,
+            "l": 159.334,
+            "c": 159.421
+          },
+          {
+            "t": 1795143600,
+            "o": 159.421,
+            "h": 159.428,
+            "l": 159.25,
+            "c": 159.325
+          },
+          {
+            "t": 1795147200,
+            "o": 159.325,
+            "h": 159.347,
+            "l": 159.151,
+            "c": 159.244
+          },
+          {
+            "t": 1795150800,
+            "o": 159.244,
+            "h": 159.264,
+            "l": 159.098,
+            "c": 159.222
+          },
+          {
+            "t": 1795154400,
+            "o": 159.221,
+            "h": 159.261,
+            "l": 159.121,
+            "c": 159.132
+          },
+          {
+            "t": 1795158000,
+            "o": 159.127,
+            "h": 159.19,
+            "l": 159.035,
+            "c": 159.153
+          }
+        ]
+      },
+      "narration": [
+        "Lệnh #1, Bot mua USDJPY ở 159,85 với cắt lỗ cứng phía dưới.",
+        "Đầu sóng xanh nhẹ 10,7 pip... rồi gãy đà suốt 19 giờ, thuật toán chủ động *cắt lỗ* sớm -0,73R, chỉ âm 4,55$."
+      ],
+      "badge": {
+        "text": "-$4.55 (-0.73R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Thuật toán chủ động đóng sớm ở -0.73R trước khi chạm SL cứng — giữ nguyên kỷ luật.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -72.5 pip · Giữ 19 giờ 51p"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-002",
+      "layout": "chart-focus",
+      "kicker": "PHÂN TÍCH LỆNH #002 · ETHUSD BUY",
+      "heading": "LỆNH #002 · CÚ SẬP 43 GIÂY",
+      "accent": "red",
+      "image": "images/trade-wave-002.png",
+      "tradeData": {
+        "tradeNo": 2,
+        "symbol": "ETHUSD",
+        "side": "BUY",
+        "volume": 1.36,
+        "digits": 2,
+        "entryTimeMsc": 1795449601434,
+        "exitTimeMsc": 1795449644337,
+        "holdMinutes": 0.7,
+        "entryPrice": 1810.68,
+        "exitPrice": 1790.07,
+        "sl": 1791.79,
+        "tp": 0,
+        "initialSl": 1791.79,
+        "netProfit": -28.03,
+        "balanceAfter": 967.44,
+        "exitReason": "SL",
+        "pipsMoved": -21,
+        "moveUnit": "giá",
+        "slippagePips": 1.7,
+        "rMultiple": -1.09,
+        "waveTimeframe": "M1",
+        "inTradeCandleCount": 1,
+        "mfePrice": 1810.68,
+        "maePrice": 1790.07,
+        "mfePips": 0,
+        "maePips": 21,
+        "wave": [
+          {
+            "t": 1795449600,
+            "o": 1809.88,
+            "h": 1810.06,
+            "l": 1790.25,
+            "c": 1799.12
+          },
+          {
+            "t": 1795449660,
+            "o": 1799.13,
+            "h": 1800.73,
+            "l": 1791.71,
+            "c": 1795.1
+          }
+        ]
+      },
+      "narration": [
+        "Lệnh #2, đúng đầu nến giờ Bot mua ETHUSD tại 1810,68.",
+        "Vừa khớp lệnh giá lập tức xả mạnh hơn 20 giá trong chưa đầy một phút... Bot giữ nguyên *cắt lỗ* -1,09R, âm 28,03$."
+      ],
+      "badge": {
+        "text": "-$28.03 (-1.09R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Cú xả mạnh 43 giây có trượt giá 1.7 giá — giữ nguyên SL, tuyệt đối không dời tay.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -21 giá · Giữ 43 giây"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-003",
+      "layout": "chart-focus",
+      "kicker": "PHÂN TÍCH LỆNH #003 · BTCUSD BUY",
+      "heading": "LỆNH #003 · RỦI RO CÙNG NHỊP",
+      "accent": "red",
+      "image": "images/trade-wave-003.png",
+      "tradeData": {
+        "tradeNo": 3,
+        "symbol": "BTCUSD",
+        "side": "BUY",
+        "volume": 0.07,
+        "digits": 2,
+        "entryTimeMsc": 1795449600663,
+        "exitTimeMsc": 1795449949965,
+        "holdMinutes": 5.8,
+        "entryPrice": 63873.55,
+        "exitPrice": 62987.85,
+        "sl": 62997.81,
+        "tp": 0,
+        "initialSl": 62997.81,
+        "netProfit": -62,
+        "balanceAfter": 905.44,
+        "exitReason": "SL",
+        "pipsMoved": -886,
+        "moveUnit": "giá",
+        "slippagePips": 10,
+        "rMultiple": -1.01,
+        "waveTimeframe": "M1",
+        "inTradeCandleCount": 6,
+        "mfePrice": 63875.85,
+        "maePrice": 62978.45,
+        "mfePips": 2,
+        "maePips": 895,
+        "wave": [
+          {
+            "t": 1795449600,
+            "o": 63830.2,
+            "h": 63875.85,
+            "l": 63264.85,
+            "c": 63469.25
+          },
+          {
+            "t": 1795449660,
+            "o": 63475.25,
+            "h": 63486.45,
+            "l": 63207.75,
+            "c": 63255.15
+          },
+          {
+            "t": 1795449720,
+            "o": 63256.25,
+            "h": 63721.55,
+            "l": 63256.25,
+            "c": 63700.55
+          },
+          {
+            "t": 1795449780,
+            "o": 63696.05,
+            "h": 63729.95,
+            "l": 63421.85,
+            "c": 63522.15
+          },
+          {
+            "t": 1795449840,
+            "o": 63518.85,
+            "h": 63567.85,
+            "l": 63278.95,
+            "c": 63287.05
+          },
+          {
+            "t": 1795449900,
+            "o": 63282.2,
+            "h": 63370.85,
+            "l": 62978.45,
+            "c": 62997.85
+          }
+        ]
+      },
+      "narration": [
+        "Cùng thời điểm đó ở lệnh #3, Bot mua BTCUSD ở 63873.",
+        "Sóng nhích xanh nhẹ rồi đổ sâu gần 900 giá trong 6 phút, khớp *cắt lỗ* -1,01R, âm 62$."
+      ],
+      "badge": {
+        "text": "-$62.00 (-1.01R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Hai lệnh ETH và BTC vào cùng 1 giây làm rủi ro cộng dồn — bài học phân bổ thực chiến đầu tiên.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -886 giá · Giữ 5 phút 49s"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG HỢP VỐN $1,000 · MỐC 003/100",
+      "heading": "VỐN $1,000 SAU 3 LỆNH ĐẦU",
+      "accent": "red",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44
+        ],
+        "results": [
+          "L",
+          "L",
+          "L"
+        ],
+        "winRatePct": 0,
+        "totalR": -2.83,
+        "maxDdPct": 9.5
+      },
+      "narration": [
+        "Mở màn 3 lệnh thua liên tiếp, tổng -2,83R, vốn 1.000$ còn 905,44$, sụt giảm 9,5%... [ngắt 0.45s] Mới đi 3% chặng đường, bấm theo dõi xem Bot lội ngược dòng tới lệnh #100 nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $905.44",
+        "color": "red",
+        "style": "underline"
+      },
+      "notes": [
+        "Vốn gốc $1,000.02 · MaxDD -9.5%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình 100 lệnh · Vốn $1,000",
+        "subtext": "Minh bạch từng lệnh thắng thua thật trên MT5",
+        "buttonText": "Theo dõi kênh",
+        "accent": "red"
+      }
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+{
+  "version": 1,
+  "title": "Bão Tin CEO Nvidia & 3 Lệnh Mở Màn · Vốn $1,000",
+  "publishTitle": "Tập 1 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Bão Tin CEO Nvidia & 3 Lệnh Mở Màn (-$94.58)",
+  "publishDescription": "Bắt đầu hành trình kiểm chứng kỷ luật phân tích kỹ thuật và quản trị vốn qua 100 lệnh đóng thật trên MT5 với tài khoản gốc $1,000. Ghi nhận minh bạch đầy đủ cả lệnh thắng và lệnh thua, giữ nguyên nguyên tắc dừng lỗ.\n\nGiữa biến động ngày 23/11 (CEO Nvidia Jensen Huang quay trở lại, cổ phiếu NVDA tăng gần 30%, kéo BTC và ETH giật sóng mạnh), 3 lệnh mở màn đã đóng với kết quả:\n- Lệnh #001 | USDJPY BUY (H1): -$4.55 (-0.73R, thấy cấu trúc tăng hụt hơi trước cản 160 nên chủ động thoát sớm)\n- Lệnh #002 | ETHUSD BUY (S5, 43 giây): -$28.03 (-1.09R, vào mua theo nhịp phá vỡ nhưng khớp SL cứng giữa cú xả nhanh)\n- Lệnh #003 | BTCUSD BUY (M1, 6 phút): -$62.00 (-1.01R, bắt nhịp động lượng cùng pha nhưng khớp SL cứng khi rung lắc gần 900 giá)\n\nTổng kết mốc 003/100: -$94.58 (-2.83R) | Số dư còn $905.44 | MaxDD -9.5%.\nMới đi 3% chặng đường, theo dõi kênh để cập nhật tiếp hành trình tới lệnh #100.\n\nTheo dõi nhật ký lệnh thực chiến tại Telegram: https://t.me/LEARNFROMEVERYTRADE\n\nLưu ý: Đây là nhật ký kiểm chứng chiến lược giao dịch cá nhân trên MT5, không phải lời khuyên đầu tư tài chính.\n\n#MT5 #PhanTichKyThuat #HanhTrinh100Lenh #Nvidia #trending",
+  "telegramChannelUrl": "https://t.me/LEARNFROMEVERYTRADE",
+  "hashtags": [
+    "#MT5",
+    "#PhanTichKyThuat",
+    "#HanhTrinh100Lenh",
+    "#Nvidia",
+    "#trending"
+  ],
+  "template": "trade-batch",
+  "ratio": "4:5",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "midnight-capital",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.15
+  },
+  "bgm": {
+    "preset": "B8",
+    "gain": 0.28,
+    "ducking": true
+  },
+  "thumbnail": {
+    "episodeNo": 1,
+    "badge": "HÀNH TRÌNH 100 LỆNH · VỐN $1,000",
+    "newsHeadline": "NVIDIA",
+    "newsSub": "CEO Trở Lại · NVDA +30%",
+    "line1": "BÃO TIN NVIDIA",
+    "line2": "3 LỆNH -$94.58!",
+    "heroBgPath": "images/thumb-hero-bg.png",
+    "overlayRobot": false,
+    "heroTradeNo": 2
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      1,
+      2,
+      3
+    ],
+    "ledgerPath": "C:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "003/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "cold-open",
+      "kicker": "TIN NÓNG NVIDIA · 43 GIÂY QUÉT SÀN · VỐN $1,000",
+      "heading": "43 GIÂY BAY -$28 · CÓ CHÁY TÀI KHOẢN?",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "coldOpen": {
+        "badge": "TIN NÓNG CEO NVIDIA · 43 GIÂY QUÉT SÀN · VỐN $1,000",
+        "headline": "43 GIÂY BAY -$28 · CÓ CHÁY TÀI KHOẢN?",
+        "counterLabel": "CÚ XẢ ETHUSD TRONG 43 GIÂY",
+        "flashNote": "ETHUSD · Khung S5 · Quét -21 giá",
+        "stampText": "43 GIÂY · -$28.03!",
+        "stampSub": "VỐN $1,000 CÒN TRỤ NỔI SAU 3 LỆNH?",
+        "question": "3 lệnh mở màn giữa bão tin Nvidia — xem tài khoản MT5 chịu lực thực tế thế nào!",
+        "flashTradeNo": 2,
+        "darkMode": true
+      },
+      "midnight": {
+        "kicker": "TẬP 01 · BÃO TIN CEO NVIDIA · LỆNH #002",
+        "headlineParts": [
+          "43 giây giữa ",
+          "bão tin."
+        ],
+        "subtitle": "Tài khoản $1,000 chịu lực thực tế ra sao?",
+        "quote": "“Kỷ luật cắt lỗ 43 giây — hay chuỗi 3 lệnh bão tin sẽ quét sạch lợi nhuận?”"
+      },
+      "narration": [
+        "43 giây, bay thẳng 28 đô giữa bão tin CEO Nvidia! [ngắt 0.42s] Tài khoản 1.000$ thực chiến MT5, liệu có cháy sạch ngay 3 lệnh mở màn?"
+      ],
+      "kpis": [
+        {
+          "label": "TIN CHẤN ĐỘNG 23/11",
+          "value": "NVDA +30%",
+          "subtext": "Jensen Huang trở lại CEO",
+          "accent": "sky"
+        },
+        {
+          "label": "TIẾN ĐỘ 100 LỆNH",
+          "value": "003 / 100",
+          "subtext": "Vốn thật MT5 · $1,000",
+          "accent": "amber"
+        },
+        {
+          "label": "SÓNG CRYPTO GIẬT MẠNH",
+          "value": "BTC > $63.8K",
+          "subtext": "Quét hai đầu cực gắt",
+          "accent": "red"
+        }
+      ],
+      "card": {
+        "label": "TIẾN ĐỘ 003 / 100",
+        "value": "VỐN GỐC $1,000",
+        "subtext": "3 lệnh đóng thật MT5"
+      },
+      "callout": {
+        "text": "Bão tin Nvidia khiến thị trường giật mạnh hai đầu — cùng mổ xẻ thẳng 3 lệnh đầu tiên trên MT5.",
+        "kind": "alert",
+        "accent": "red"
+      }
+    },
+    {
+      "id": "zone-trade-001",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #001 · USDJPY BUY · CẢN TÂM LÝ 160",
+      "heading": "LỆNH #001 · HỤT HƠI TRƯỚC MỐC 160",
+      "midnight": {
+        "kicker": "LỆNH #001 · USDJPY BUY · CẢN TÂM LÝ 160",
+        "headlineParts": [
+          "Hụt hơi trước ",
+          "mốc 160."
+        ],
+        "subtitle": "Đầu sóng xanh +10.7 pip rồi gãy cấu trúc tăng trước kỳ vọng BOJ tăng lãi suất.",
+        "quote": "“Thấy động lượng suy yếu trước cản 160 — chủ động thoát sớm cứu lại 0.27R.”"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-001.png",
+      "tradeData": {
+        "tradeNo": 1,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.01,
+        "digits": 3,
+        "entryTimeMsc": 1795086548720,
+        "exitTimeMsc": 1795158000692,
+        "holdMinutes": 1190.9,
+        "entryPrice": 159.85,
+        "exitPrice": 159.125,
+        "sl": 158.856,
+        "tp": 0,
+        "initialSl": 158.856,
+        "netProfit": -4.55,
+        "balanceAfter": 995.47,
+        "exitReason": "BOT_EXIT",
+        "pipsMoved": -72.5,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": -0.73,
+        "waveTimeframe": "H1",
+        "inTradeCandleCount": 21,
+        "mfePrice": 159.957,
+        "maePrice": 159.035,
+        "mfePips": 10.7,
+        "maePips": 81.5,
+        "wave": [
+          {
+            "t": 1795086000,
+            "o": 159.744,
+            "h": 159.878,
+            "l": 159.734,
+            "c": 159.875
+          },
+          {
+            "t": 1795089600,
+            "o": 159.875,
+            "h": 159.926,
+            "l": 159.844,
+            "c": 159.92
+          },
+          {
+            "t": 1795093200,
+            "o": 159.919,
+            "h": 159.933,
+            "l": 159.822,
+            "c": 159.89
+          },
+          {
+            "t": 1795096800,
+            "o": 159.89,
+            "h": 159.955,
+            "l": 159.886,
+            "c": 159.916
+          },
+          {
+            "t": 1795100400,
+            "o": 159.917,
+            "h": 159.957,
+            "l": 159.862,
+            "c": 159.862
+          },
+          {
+            "t": 1795104000,
+            "o": 159.864,
+            "h": 159.933,
+            "l": 159.782,
+            "c": 159.881
+          },
+          {
+            "t": 1795107600,
+            "o": 159.882,
+            "h": 159.936,
+            "l": 159.642,
+            "c": 159.808
+          },
+          {
+            "t": 1795111200,
+            "o": 159.809,
+            "h": 159.913,
+            "l": 159.713,
+            "c": 159.754
+          },
+          {
+            "t": 1795114800,
+            "o": 159.753,
+            "h": 159.834,
+            "l": 159.624,
+            "c": 159.831
+          },
+          {
+            "t": 1795118400,
+            "o": 159.83,
+            "h": 159.83,
+            "l": 159.705,
+            "c": 159.75
+          },
+          {
+            "t": 1795122000,
+            "o": 159.751,
+            "h": 159.781,
+            "l": 159.712,
+            "c": 159.725
+          },
+          {
+            "t": 1795125600,
+            "o": 159.724,
+            "h": 159.725,
+            "l": 159.598,
+            "c": 159.656
+          },
+          {
+            "t": 1795129200,
+            "o": 159.657,
+            "h": 159.711,
+            "l": 159.639,
+            "c": 159.665
+          },
+          {
+            "t": 1795132800,
+            "o": 159.666,
+            "h": 159.67,
+            "l": 159.585,
+            "c": 159.597
+          },
+          {
+            "t": 1795136400,
+            "o": 159.595,
+            "h": 159.741,
+            "l": 159.515,
+            "c": 159.705
+          },
+          {
+            "t": 1795140000,
+            "o": 159.707,
+            "h": 159.828,
+            "l": 159.334,
+            "c": 159.421
+          },
+          {
+            "t": 1795143600,
+            "o": 159.421,
+            "h": 159.428,
+            "l": 159.25,
+            "c": 159.325
+          },
+          {
+            "t": 1795147200,
+            "o": 159.325,
+            "h": 159.347,
+            "l": 159.151,
+            "c": 159.244
+          },
+          {
+            "t": 1795150800,
+            "o": 159.244,
+            "h": 159.264,
+            "l": 159.098,
+            "c": 159.222
+          },
+          {
+            "t": 1795154400,
+            "o": 159.221,
+            "h": 159.261,
+            "l": 159.121,
+            "c": 159.132
+          },
+          {
+            "t": 1795158000,
+            "o": 159.127,
+            "h": 159.19,
+            "l": 159.035,
+            "c": 159.153
+          }
+        ]
+      },
+      "narration": [
+        "Lệnh #1 mở trước bão tin, mình bắt nhịp mua USDJPY ngay sát vùng cản 160.",
+        "Đầu sóng xanh nhẹ hơn 10 pip, rồi bất ngờ gãy cấu trúc tăng, khi thị trường lo Ngân hàng Nhật tăng lãi suất.",
+        "Thấy xung lực yếu hẳn, mình chủ động *cắt lỗ* sớm ở -0,73R, chỉ âm 4,55$."
+      ],
+      "badge": {
+        "text": "-$4.55 (-0.73R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "USDJPY hụt hơi sát cản 160 trước kỳ vọng BOJ tăng lãi suất — chủ động thoát sớm -0.73R.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -72.5 pip · Giữ 19 giờ 51p"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-002",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #002 · ETHUSD BUY · BÃO TIN NVIDIA",
+      "heading": "LỆNH #002 · QUÉT RÂU 43 GIÂY",
+      "midnight": {
+        "kicker": "LỆNH #002 · ETHUSD BUY · BÃO TIN CEO NVIDIA",
+        "headlineParts": [
+          "Quét râu ",
+          "43 giây."
+        ],
+        "subtitle": "Tin CEO Nvidia kéo ETH bật qua 1810.68 rồi xả ngược hơn 20 giá.",
+        "quote": "“Giá quét thủng SL 1.72 giá trong tích tắc — giữ nguyên điểm dừng lỗ, không gồng tay.”"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-002.png",
+      "tradeData": {
+        "tradeNo": 2,
+        "symbol": "ETHUSD",
+        "side": "BUY",
+        "volume": 1.36,
+        "digits": 2,
+        "entryTimeMsc": 1795449601434,
+        "exitTimeMsc": 1795449644337,
+        "holdMinutes": 0.7,
+        "entryPrice": 1810.68,
+        "exitPrice": 1790.07,
+        "sl": 1791.79,
+        "tp": 0,
+        "initialSl": 1791.79,
+        "netProfit": -28.03,
+        "balanceAfter": 967.44,
+        "exitReason": "SL",
+        "pipsMoved": -21,
+        "moveUnit": "giá",
+        "slippagePips": 1.7,
+        "rMultiple": -1.09,
+        "waveTimeframe": "S5",
+        "inTradeCandleCount": 9,
+        "mfePrice": 1810.68,
+        "maePrice": 1790.07,
+        "mfePips": 0,
+        "maePips": 21,
+        "wave": [
+          {
+            "t": 1795449600,
+            "o": 1809.88,
+            "h": 1809.88,
+            "l": 1804.4,
+            "c": 1806.38
+          },
+          {
+            "t": 1795449605,
+            "o": 1806.82,
+            "h": 1810.06,
+            "l": 1806.78,
+            "c": 1809.46
+          },
+          {
+            "t": 1795449610,
+            "o": 1808.43,
+            "h": 1808.43,
+            "l": 1800.46,
+            "c": 1800.63
+          },
+          {
+            "t": 1795449615,
+            "o": 1801.24,
+            "h": 1801.24,
+            "l": 1798.23,
+            "c": 1800.52
+          },
+          {
+            "t": 1795449620,
+            "o": 1800.32,
+            "h": 1800.32,
+            "l": 1795.69,
+            "c": 1796.02
+          },
+          {
+            "t": 1795449625,
+            "o": 1796.18,
+            "h": 1799.49,
+            "l": 1795.29,
+            "c": 1797.96
+          },
+          {
+            "t": 1795449630,
+            "o": 1796.65,
+            "h": 1798.42,
+            "l": 1795.31,
+            "c": 1795.54
+          },
+          {
+            "t": 1795449635,
+            "o": 1795.23,
+            "h": 1795.84,
+            "l": 1793.95,
+            "c": 1795.48
+          },
+          {
+            "t": 1795449640,
+            "o": 1795.66,
+            "h": 1796.73,
+            "l": 1790.25,
+            "c": 1794.16
+          }
+        ]
+      },
+      "narration": [
+        "Lệnh #2 mới thực sự gắt! [ngắt 0.35s] Tin CEO Nvidia trở lại, đẩy ETH phá vỡ mạnh lên vùng 1.810$, mình vào mua theo nhịp động lượng.",
+        "Nhưng chỉ 43 giây sau, giá quay xe xả thẳng hơn 20 giá! [ngắt 0.35s] Lệnh khớp *cắt lỗ* cứng -1,09R, âm 28,03$."
+      ],
+      "badge": {
+        "text": "-$28.03 (-1.09R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Tin Nvidia kéo ETH phá vỡ giả rồi xả 20 giá trong 43 giây — giữ SL cứng, không dời tay.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -21 giá · Giữ 43 giây"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-003",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #003 · BTCUSD BUY · CÙNG NHỊP TIN NÓNG",
+      "heading": "LỆNH #003 · RUNG LẮC GẦN 900 GIÁ",
+      "midnight": {
+        "kicker": "LỆNH #003 · BTCUSD BUY · CÙNG NHỊP TIN NÓNG",
+        "headlineParts": [
+          "Rung lắc ",
+          "gần 900 giá."
+        ],
+        "subtitle": "Vào lệnh theo đà bứt phá Crypto khi cổ phiếu NVDA tăng gần 30%.",
+        "quote": "“Hai lệnh Crypto mở cùng pha bão tin — bài học quản trị rủi ro tương quan đầu tiên.”"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-003.png",
+      "tradeData": {
+        "tradeNo": 3,
+        "symbol": "BTCUSD",
+        "side": "BUY",
+        "volume": 0.07,
+        "digits": 2,
+        "entryTimeMsc": 1795449600663,
+        "exitTimeMsc": 1795449949965,
+        "holdMinutes": 5.8,
+        "entryPrice": 63873.55,
+        "exitPrice": 62987.85,
+        "sl": 62997.81,
+        "tp": 0,
+        "initialSl": 62997.81,
+        "netProfit": -62,
+        "balanceAfter": 905.44,
+        "exitReason": "SL",
+        "pipsMoved": -886,
+        "moveUnit": "giá",
+        "slippagePips": 10,
+        "rMultiple": -1.01,
+        "waveTimeframe": "M1",
+        "inTradeCandleCount": 6,
+        "mfePrice": 63875.85,
+        "maePrice": 62978.45,
+        "mfePips": 2,
+        "maePips": 895,
+        "wave": [
+          {
+            "t": 1795449600,
+            "o": 63830.2,
+            "h": 63875.85,
+            "l": 63264.85,
+            "c": 63469.25
+          },
+          {
+            "t": 1795449660,
+            "o": 63475.25,
+            "h": 63486.45,
+            "l": 63207.75,
+            "c": 63255.15
+          },
+          {
+            "t": 1795449720,
+            "o": 63256.25,
+            "h": 63721.55,
+            "l": 63256.25,
+            "c": 63700.55
+          },
+          {
+            "t": 1795449780,
+            "o": 63696.05,
+            "h": 63729.95,
+            "l": 63421.85,
+            "c": 63522.15
+          },
+          {
+            "t": 1795449840,
+            "o": 63518.85,
+            "h": 63567.85,
+            "l": 63278.95,
+            "c": 63287.05
+          },
+          {
+            "t": 1795449900,
+            "o": 63282.2,
+            "h": 63370.85,
+            "l": 62978.45,
+            "c": 62997.85
+          }
+        ]
+      },
+      "narration": [
+        "Cùng nhịp bứt phá đó ở lệnh #3, mình tiếp tục vào mua BTCUSD quanh mốc 63.870$.",
+        "Chỉ 6 phút sau, thị trường quét thanh khoản gần 900 giá, kích hoạt *cắt lỗ* cứng -1,01R, âm 62$."
+      ],
+      "badge": {
+        "text": "-$62.00 (-1.01R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Đám đông dễ FOMO gồng lỗ khi tin nổ — hai lệnh Crypto cùng pha là bài học rủi ro đầu tiên.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -886 giá · Giữ 5 phút 49s"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG KẾT VỐN $1,000 · MỐC 003/100",
+      "heading": "ĐỨNG VỮNG SAU BÃO TIN · MỐC #003",
+      "midnight": {
+        "kicker": "TỔNG KẾT TẬP 01 · HÀNH TRÌNH 100 LỆNH MT5",
+        "headlineParts": [
+          "Đứng vững ",
+          "sau bão tin."
+        ],
+        "subtitle": "Mới đi 3% chặng đường — Giữ đúng kỷ luật phân tích, không dời cắt lỗ.",
+        "ctaQuote": "“Gặp bão tin mạnh, bạn giữ kỷ luật giao dịch hay đứng ngoài né tin? Bình luận bên dưới!”"
+      },
+      "accent": "red",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44
+        ],
+        "results": [
+          "L",
+          "L",
+          "L"
+        ],
+        "winRatePct": 0,
+        "totalR": -2.83,
+        "maxDdPct": 9.5
+      },
+      "narration": [
+        "Mở màn 3 lệnh thua liên tiếp giữa bão tin, vốn 1.000$ hiện còn 905,44$, sụt giảm 9,5%. [ngắt 0.45s]",
+        "Nhưng quan trọng nhất, mình tuyệt đối không dời cắt lỗ, và tài khoản vẫn đứng vững. [ngắt 0.45s]",
+        "Gặp bão tin mạnh như vậy, bạn sẽ giữ kỷ luật giao dịch theo kế hoạch, hay đứng ngoài né tin? [ngắt 0.38s]",
+        "Bình luận bên dưới, và theo dõi hành trình tới lệnh #100 nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $905.44",
+        "color": "red",
+        "style": "underline"
+      },
+      "notes": [
+        "Vốn gốc $1,000.02 · MaxDD -9.5%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình 100 lệnh MT5",
+        "subtext": "Vốn $1,000 · Minh bạch 100% lệnh thật",
+        "buttonText": "Theo dõi kênh",
+        "accent": "red"
+      }
+    }
+  ]
+}

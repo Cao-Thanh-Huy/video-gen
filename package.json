@@ -20,9 +20,20 @@
     "mt5:sync": "node src/cli.mjs mt5-sync",
     "mt5:prepare": "node src/cli.mjs mt5-prepare",
     "mt5:mark": "node src/cli.mjs mt5-mark",
+    "telegram": "node src/cli.mjs telegram",
+    "thumb": "node src/cli.mjs thumb",
+    "social:status": "node src/cli.mjs social-status",
+    "social:auth": "node src/cli.mjs social-auth",
+    "social:link": "node src/cli.mjs social-link",
+    "social:publish": "node src/cli.mjs social-publish",
+    "social:sync": "node src/cli.mjs social-sync",
+    "social:report": "node src/cli.mjs social-report",
+    "social:suggest": "node src/cli.mjs social-suggest",
+    "social:mcp": "node src/mcp/social-studio-mcp.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@napi-rs/canvas": "^0.1.68"
   }
 }

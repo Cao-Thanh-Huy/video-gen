@@ -62,10 +62,10 @@ export function drawSceneTransitionOverlay(ctx, plane, shot, shotIdx, localTime,
     ctx.translate(w / 2, h * 0.46);
     ctx.scale(popU, popU);
 
-    ctx.font = `700 ${plane.isPortrait ? 40 : 32}px "${FONT_CATALOG.sansBold.family}"`;
+    ctx.font = `700 ${plane.isPortrait ? 40 : (plane.isCompactVertical ? 36 : 32)}px "${FONT_CATALOG.sansBold.family}"`;
     const tw = ctx.measureText(shot.chapterBadge).width;
     const bw = tw + 68;
-    const bh = plane.isPortrait ? 78 : 64;
+    const bh = plane.isPortrait ? 78 : (plane.isCompactVertical ? 72 : 64);
 
     ctx.fillStyle = accent;
     ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';

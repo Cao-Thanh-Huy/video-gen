@@ -2,13 +2,52 @@
  * Bộ xử lý và xuất Phụ đề rời thuần Tiếng Việt (.SRT / .VTT)
  */
 
+const VI_COMPOUND_PAIRS = new Set([
+  'thị trường', 'vượt bão', 'mở màn', 'hành trình', 'tài khoản', 'cắt lỗ', 'chốt lời',
+  'bão tin', 'tín hiệu', 'lãi suất', 'ngân hàng', 'tâm lý', 'kỷ luật', 'biến động',
+  'chặng đường', 'cổ phiếu', 'đầu tiên', 'rung lắc', 'hưng phấn', 'rủi ro', 'kiểm chứng',
+  'bảo vệ', 'thực tế', 'hệ thống', 'phân bổ', 'ổn định', 'quay đầu', 'trở lại',
+  'bất ngờ', 'chủ động', 'dữ dội', 'tự động', 'liên tiếp', 'theo dõi', 'thời điểm',
+  'đảo chiều', 'sụt giảm', 'ngược dòng', 'cấu trúc', 'hiệu suất', 'cộng dồn',
+  'copy trade', 'cú sốc', 'xả ngược', 'căng thẳng', 'bỏ cuộc', 'lội ngược',
+  'gỡ sạch', 'giằng co', 'thử thách', 'thần kinh', 'xu hướng', 'số dư',
+  'trung bình', 'tỷ lệ', 'khối lượng', 'hoảng loạn', 'mô tả', 'bình luận',
+  'như thác', 'hôm nay', 'kém phần', 'sau khi', 'kết thúc', 'sản phẩm',
+  'quỹ hưu', 'hưu trí', 'tăng tiếp', 'lệnh thua', 'vị thế', 'sáng nay', 'hồi phục',
+  'lạm phát', 'thiệt hại', 'tiếp cận', 'thẳng tay', 'phá hủy', 'kế hoạch'
+]);
+
+const VI_HANGING_END_WORDS = new Set([
+  'giữa', 'về', 'bị', 'sau', 'của', 'và', 'nhưng', 'rồi', 'với', 'trong',
+  'khi', 'để', 'vì', 'cho', 'từ', 'tại', 'theo', 'cú', 'phần', 'copy',
+  'đã', 'đang', 'vẫn', 'lại', 'dính', 'qua', 'trên', 'dưới', 'như', 'ngay',
+  'sát', 'suốt', 'ở'
+]);
+
+function cleanViWord(w) {
+  return String(w || '').toLowerCase().replace(/^[.,;:?!…"'(*]+|[.,;:?!…"'*)]+$/g, '');
+}
+
+export function isVietnameseCompoundPair(prevWord, nextWord) {
+  const a = cleanViWord(prevWord);
+  const b = cleanViWord(nextWord);
+  if (!a || !b) return false;
+  return VI_COMPOUND_PAIRS.has(`${a} ${b}`);
+}
+
+function isHangingEndWord(word) {
+  const a = cleanViWord(word);
+  return Boolean(a && VI_HANGING_END_WORDS.has(a));
+}
+
 /**
  * Tự động gom mảng word-timestamps thành các nhịp câu (cues) ngắn gọn, dễ đọc cho Tiếng Việt
  */
-export function buildCaptionsFromWords(words, { lead = 0, isPortrait = false } = {}) {
+export function buildCaptionsFromWords(words, { lead = 0, isPortrait = false, ratioKind = null } = {}) {
   if (!Array.isArray(words) || !words.length) return [];
-  const maxWords = isPortrait ? 6 : 11;
-  const maxChars = isPortrait ? 30 : 54;
+  const isCompactFeed = ratioKind === '1:1' || ratioKind === '4:5';
+  const maxWords = isPortrait ? 6 : (isCompactFeed ? 8 : 11);
+  const maxChars = isPortrait ? 30 : (isCompactFeed ? 42 : 54);
 
   const cues = [];
   let bucket = [];
@@ -65,7 +104,18 @@ export function buildCaptionsFromWords(words, { lead = 0, isPortrait = false } =
         pauseBefore > 0.32
       )
     ) {
-      flush();
+      // Nếu ngắt ở giữa từ ghép Tiếng Việt (vd: "thị | trường") hoặc từ nối lửng ("giữa", "về", "bị", "cú", "Copy"), kéo âm tiết cuối sang dòng sau
+      if (
+        pauseBefore <= 0.32 &&
+        bucket.length >= 3 &&
+        (isVietnameseCompoundPair(bucket.at(-1).word, cleanText) || isHangingEndWord(bucket.at(-1).word))
+      ) {
+        const carried = bucket.pop();
+        flush();
+        bucket.push(carried);
+      } else {
+        flush();
+      }
     }
 
     bucket.push(item);

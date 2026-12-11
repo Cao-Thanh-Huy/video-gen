@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight Capital — Institutional Fund Report Template (4:5 · 1080×1350)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0D11;
+  --surface: #0F141A;
+  --surface-plot: #0D1218;
+  --rule: #232C35;
+  --rule-strong: #34414E;
+  --ink: #F2EFE8;
+  --ink-2: #B3BCC4;
+  --muted: #7C8993;
+  --gold: #C8A86B;
+  --gold-soft: rgba(200, 168, 107, 0.09);
+  --green: #4EB892;
+  --green-soft: rgba(78, 184, 146, 0.14);
+  --red: #D46669;
+  --red-soft: rgba(212, 102, 105, 0.14);
+  --serif: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+  --mono: 'Consolas', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* { box-sizing: border-box; }
+html {
+  background: #14191F;
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  padding: 28px 24px 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Preview Toolbar (hidden during export/print) */
+.toolbar {
+  width: min(100%, 1080px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: #0D1116;
+  border: 1px solid var(--rule);
+  font: 12px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.toolbar-title strong { color: var(--gold); font-weight: 700; }
+.toolbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tb-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--rule-strong);
+  padding: 8px 13px;
+  font: 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.tb-btn:hover { border-color: var(--gold); color: var(--ink); }
+.tb-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+/* Slide Stage */
+.slides {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+body.grid-mode .slides {
+  display: grid;
+  grid-template-columns: repeat(2, 540px);
+  gap: 28px;
+}
+body.grid-mode .slide-shell {
+  width: 540px;
+  height: 675px;
+  overflow: hidden;
+}
+body.grid-mode .slide {
+  transform: scale(0.5);
+  transform-origin: top left;
+}
+
+.slide-shell {
+  width: 1080px;
+  height: 1350px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* =====================================================
+   INSTITUTIONAL 4:5 FRAME (1080 x 1350)
+   ===================================================== */
+.slide {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background:
+    radial-gradient(640px 520px at 90% 82%, rgba(200, 168, 107, 0.045), transparent 72%),
+    linear-gradient(180deg, #0A0D11 0%, #0C1015 100%);
+  padding: 56px 72px 44px;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+/* Subtle architectural left spine guide */
+.slide::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 71px;
+  width: 1px;
+  background: var(--rule);
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Top video progress hairline */
+.progress-hairline {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(242, 239, 232, 0.06);
+}
+.progress-hairline > i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* Masthead */
+.mast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+  font: 12px/1 var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.brand-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  object-fit: cover;
+  background: #10151B;
+  display: block;
+}
+.brand-fallback {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--gold);
+  display: none;
+  place-items: center;
+  color: var(--gold);
+  font: 700 13px var(--serif);
+}
+.brand-name { color: var(--ink); font-weight: 700; letter-spacing: 0.16em; }
+.brand-sep { color: var(--rule-strong); margin: 0 2px; }
+.edition { color: var(--gold); font-weight: 700; }
+
+/* Editorial Header */
+.kicker {
+  margin-top: 38px;
+  color: var(--gold);
+  font: 700 12.5px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.headline {
+  margin: 16px 0 0;
+  font: 700 72px/1.05 var(--serif);
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+.headline em {
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 700;
+}
+.dek {
+  margin: 18px 0 0;
+  font: 400 19px/1.48 var(--sans);
+  color: var(--ink-2);
+  max-width: 780px;
+}
+
+/* Section Label */
+.sec-label {
+  font: 700 11.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Tabular Numbers & Semantic Colors */
+.num-tab { font-variant-numeric: tabular-nums; }
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.gold { color: var(--gold); }
+
+/* Main Content Area (Leaves exact safe space for subtitle + footer) */
+.body-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Video Karaoke Safe Zone */
+.subtitle-zone {
+  height: 92px;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+body.hide-subs .subtitle-zone {
+  height: 26px;
+}
+body.hide-subs .subtitle-zone .karaoke-pill,
+body.hide-subs .subtitle-zone .safe-tag {
+  display: none;
+}
+.subtitle-zone.show-guide {
+  border: 1px dashed rgba(200, 168, 107, 0.25);
+  background: rgba(200, 168, 107, 0.025);
+}
+.safe-tag {
+  position: absolute;
+  top: 4px; right: 8px;
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.10em;
+  color: rgba(200, 168, 107, 0.45);
+  text-transform: uppercase;
+  display: none;
+}
+.subtitle-zone.show-guide .safe-tag { display: block; }
+.karaoke-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 28px;
+  background: rgba(10, 13, 17, 0.92);
+  border: 1px solid rgba(200, 168, 107, 0.30);
+  font: 700 31px/1 var(--sans);
+  letter-spacing: -0.01em;
+}
+.karaoke-pill .w-past { color: var(--ink); }
+.karaoke-pill .w-next { color: rgba(242, 239, 232, 0.44); }
+.karaoke-pill .w-now {
+  position: relative;
+  color: var(--gold);
+}
+.karaoke-pill .w-now.green { color: var(--green); }
+.karaoke-pill .w-now.red { color: var(--red); }
+.karaoke-pill .w-now::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -5px;
+  height: 2.5px;
+  background: currentColor;
+}
+
+/* Institutional Footer */
+.footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 10.5px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #67737C;
+}
+.footer .page-no { color: var(--gold); font-weight: 700; }
+
+/* =====================================================
+   SLIDE 1: COVER & CLUSTER BLOTTER
+   ===================================================== */
+.s1-kpis {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+.s1-kpi {
+  padding: 24px 0 24px 26px;
+  border-left: 1px solid var(--rule);
+}
+.s1-kpi:first-child { padding-left: 0; border-left: none; }
+.s1-kpi .k { font: 700 11px/1 var(--mono); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.s1-kpi .v { margin-top: 12px; font: 700 54px/1 var(--serif); letter-spacing: -0.03em; }
+.s1-kpi .s { margin-top: 10px; font: 11.5px/1 var(--mono); color: var(--muted); }
+
+.blotter-head {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: 82px 1fr 180px 150px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-strong);
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.13em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.blotter-head span:nth-child(3),
+.blotter-head span:nth-child(4) { text-align: right; }
+
+.blotter-row {
+  display: grid;
+  grid-template-columns: 82px 1fr 180px 150px;
+  align-items: center;
+  min-height: 76px;
+  border-bottom: 1px solid var(--rule);
+  gap: 14px;
+}
+.blotter-row.mystery {
+  background: linear-gradient(90deg, rgba(200, 168, 107, 0.12), rgba(200, 168, 107, 0.02) 72%, transparent);
+  border-left: 3px solid var(--gold);
+  padding-left: 14px;
+  margin-left: -17px;
+}
+.b-no { font: 700 13.5px/1 var(--mono); color: var(--muted); }
+.b-sym { font: 700 20px/1.1 var(--sans); color: var(--ink); letter-spacing: -0.01em; }
+.blotter-row.mystery .b-sym { color: var(--gold); }
+.b-sub { margin-top: 6px; font: 11.5px/1 var(--mono); color: var(--muted); }
+.b-stat { text-align: right; font: 700 11.5px/1 var(--mono); letter-spacing: 0.10em; color: var(--muted); }
+.blotter-row.mystery .b-stat { color: var(--gold); }
+.b-pnl { text-align: right; font: 700 23px/1 var(--mono); font-variant-numeric: tabular-nums; }
+
+/* =====================================================
+   SLIDE 2: EXECUTION LEDGER (#020-#022) + SPARKLINES
+   ===================================================== */
+.exec-table {
+  margin-top: 42px;
+  border-top: 1px solid var(--rule-strong);
+}
+.exec-row {
+  display: grid;
+  grid-template-columns: 78px 286px 1fr 164px;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.exec-id { font: 700 13px/1.45 var(--mono); color: var(--muted); }
+.exec-id strong { color: var(--gold); display: block; font-size: 14px; }
+.exec-main h3 {
+  margin: 0;
+  font: 700 24px/1.1 var(--sans);
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.side-tag {
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.10em;
+  padding: 4px 7px;
+  border: 1px solid currentColor;
+}
+.exec-main p {
+  margin: 10px 0 0;
+  font: 12.5px/1.35 var(--mono);
+  color: var(--muted);
+}
+.spark-svg { width: 100%; height: 64px; display: block; }
+.exec-res { text-align: right; }
+.exec-res strong { display: block; font: 700 28px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.exec-res small { display: block; margin-top: 9px; font: 700 12.5px/1 var(--mono); color: var(--muted); }
+
+.summary-3 {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid var(--rule-strong);
+}
+.sum-cell {
+  padding: 22px 0 0 26px;
+  border-left: 1px solid var(--rule);
+}
+.sum-cell:first-child { padding-left: 0; border-left: none; }
+.sum-cell .k { font: 700 11px/1 var(--mono); letter-spacing: 0.13em; color: var(--muted); text-transform: uppercase; }
+.sum-cell .v { margin-top: 12px; font: 700 46px/1 var(--serif); letter-spacing: -0.025em; }
+.sum-cell .s { margin-top: 10px; font: 12px/1 var(--mono); color: var(--muted); }
+
+/* =====================================================
+   SLIDE 3 & 4: HERO TRADE CANDLESTICK REPORT
+   ===================================================== */
+.spec-strip {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 1.1fr 0.8fr;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+.spec-item {
+  padding: 16px 0 16px 20px;
+  border-left: 1px solid var(--rule);
+}
+.spec-item:first-child { padding-left: 0; border-left: none; }
+.spec-item span { display: block; font: 700 10.5px/1 var(--mono); letter-spacing: 0.13em; color: var(--muted); text-transform: uppercase; }
+.spec-item strong { display: block; margin-top: 9px; font: 700 18px/1 var(--mono); color: var(--ink); }
+
+.chart-block {
+  margin-top: 28px;
+}
+.chart-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font: 700 11.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.chart-bar .left { color: var(--ink-2); }
+.chart-bar .right { color: var(--muted); font-weight: 400; }
+.candle-svg {
+  width: 100%;
+  height: 404px;
+  display: block;
+  background: linear-gradient(180deg, #0E141B 0%, #0B0F14 100%);
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.trade-outcome {
+  margin-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.outcome-profit {
+  font: 700 72px/0.92 var(--serif);
+  letter-spacing: -0.04em;
+  margin-top: 10px;
+}
+.outcome-notes {
+  text-align: right;
+  font: 13px/1.65 var(--mono);
+  color: var(--ink-2);
+}
+.outcome-notes strong { color: var(--ink); font-weight: 700; display: block; }
+.outcome-notes span { color: var(--muted); }
+
+/* =====================================================
+   SLIDE 5: ACCOUNT NAV & REAL EQUITY CURVE
+   ===================================================== */
+.nav-strip {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+.nav-cell {
+  padding: 20px 0 20px 24px;
+  border-left: 1px solid var(--rule);
+}
+.nav-cell:first-child { padding-left: 0; border-left: none; }
+.nav-cell .k { font: 700 11px/1 var(--mono); letter-spacing: 0.13em; color: var(--muted); text-transform: uppercase; }
+.nav-cell .v { margin-top: 10px; font: 700 44px/1 var(--serif); letter-spacing: -0.025em; }
+.nav-cell.primary .v { font-size: 54px; color: var(--ink); }
+.nav-cell .s { margin-top: 9px; font: 11.5px/1 var(--mono); color: var(--muted); }
+
+.equity-block { margin-top: 28px; }
+.equity-svg {
+  width: 100%;
+  height: 268px;
+  display: block;
+  margin-top: 12px;
+  background: linear-gradient(180deg, #0E141B 0%, #0B0F14 100%);
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.attr-table {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule-strong);
+}
+.attr-row {
+  display: grid;
+  grid-template-columns: 130px 220px 1fr 196px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--rule);
+  font: 13.5px/1 var(--mono);
+}
+.attr-row .a-no { color: var(--gold); font-weight: 700; }
+.attr-row .a-inst { color: var(--ink); font-weight: 700; font-family: var(--sans); font-size: 15px; }
+.attr-row .a-det { color: var(--muted); }
+.attr-row .a-pnl { text-align: right; font-weight: 700; font-size: 15px; }
+
+/* =====================================================
+   SLIDE 6: 100-TRADE REAL MATRIX & POLL
+   ===================================================== */
+.prog-band {
+  margin-top: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule-strong);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.prog-big {
+  font: 700 124px/0.82 var(--serif);
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.prog-big small {
+  font: 400 24px/1 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-left: 8px;
+}
+.prog-stats {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prog-stats strong { font: 700 44px/1 var(--serif); color: var(--green); }
+.prog-stats .p-sub { font: 700 11.5px/1 var(--mono); letter-spacing: 0.13em; color: var(--muted); }
+.prog-stats .p-bal { margin-top: 6px; font: 13.5px/1 var(--mono); color: var(--ink-2); }
+.prog-stats .p-bal b { color: var(--ink); }
+
+.matrix-wrap { margin-top: 28px; }
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 6px;
+}
+.m-cell {
+  height: 36px;
+  border: 1px solid #263039;
+  background: #10161C;
+  display: grid;
+  place-items: center;
+  font: 700 11px/1 var(--mono);
+  color: #4D5963;
+}
+.m-cell.win {
+  background: rgba(78, 184, 146, 0.22);
+  border-color: #4EB892;
+  color: #9EE2C8;
+}
+.m-cell.loss {
+  background: rgba(212, 102, 105, 0.20);
+  border-color: #B4575A;
+  color: #EC9FA1;
+}
+.m-cell.next {
+  background: rgba(200, 168, 107, 0.18);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  font-size: 16px;
+  font-family: var(--serif);
+}
+.matrix-legend {
+  margin-top: 14px;
+  display: flex;
+  gap: 24px;
+  font: 11.5px/1 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.matrix-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.matrix-legend i { width: 10px; height: 10px; display: inline-block; }
+
+.poll-block {
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-strong);
+}
+.poll-q {
+  margin: 14px 0 22px;
+  font: 600 34px/1.18 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.poll-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.poll-choice {
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.poll-choice.is-a { border-left: 3px solid var(--green); }
+.poll-choice.is-b { border-left: 3px solid var(--red); }
+.poll-choice b {
+  font: 700 18px/1 var(--mono);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.poll-choice span {
+  font: 600 16px/1.35 var(--sans);
+  color: var(--ink);
+}
+.cta-strip {
+  margin-top: 18px;
+  padding: 13px 18px;
+  border: 1px solid rgba(200, 168, 107, 0.42);
+  background: var(--gold-soft);
+  text-align: center;
+  font: 700 12.5px/1 var(--mono);
+  letter-spacing: 0.10em;
+  color: var(--gold);
+}
+
+@media print {
+  body { background: #000; padding: 0; gap: 0; }
+  .toolbar { display: none; }
+  .slide-shell { box-shadow: none; page-break-after: always; }
+}
+body.export-single {
+  background: #0A0D11;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+body.export-single .toolbar { display: none; }
+body.export-single .slides { gap: 0; }
+body.export-single .slide-shell { box-shadow: none; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <strong>MIDNIGHT CAPITAL · FUND REPORT TEMPLATE</strong> &nbsp;/&nbsp; 4:5 (1080×1350) · TẬP 06 THẬT MT5
+    </div>
+    <div class="toolbar-controls">
+      <button class="tb-btn active" id="btnSubToggle" type="button">Phụ đề Video: Bật</button>
+      <button class="tb-btn" id="btnGuideToggle" type="button">Khung an toàn: Tắt</button>
+      <button class="tb-btn active" id="btnViewSingle" type="button">Xem 1 cột (100%)</button>
+      <button class="tb-btn" id="btnViewGrid" type="button">Xem lưới 2 cột</button>
+    </div>
+  </div>
+
+  <main class="slides" id="slidesRoot"></main>
+
+<script id="reportDataJson" type="application/json">{
+  "meta": {
+    "brand": "TRADING",
+    "seriesName": "HÀNH TRÌNH 100 LỆNH MT5",
+    "edition": "BÁO CÁO TẬP 06 · 024/100",
+    "episodeNo": 6,
+    "totalTradesTarget": 100,
+    "completedTrades": 24,
+    "winCount": 9,
+    "lossCount": 15,
+    "winRatePct": 37.5,
+    "prevWinRatePct": 31.6,
+    "initialBalance": 1000.02,
+    "startBalanceEpisode": 838.42,
+    "currentBalance": 890.66,
+    "episodeNet": 52.24,
+    "episodeR": 0.83,
+    "cumulativeNet": -109.36,
+    "cumulativeR": -5.53,
+    "maxDdPct": 16.5,
+    "lowestBalance": 835.03,
+    "lowestTradeNo": 20,
+    "disclaimer": "NHẬT KÝ KIỂM CHỨNG MT5 CÁ NHÂN · KHÔNG PHẢI LỜI KHUYÊN ĐẦU TƯ",
+    "ctaLine": "THEO DÕI KÊNH  ·  SAO CHÉP TRỰC TIẾP QUA XM COPY TRADING (LINK Ở MÔ TẢ)",
+    "avatarPath": "../assets/brand/page-avatar.jpg"
+  },
+  "slides": {
+    "cover": {
+      "kicker": "01 / TỔNG QUAN CỤM LỆNH · TẬP 06",
+      "headlineMain": "Bỏ cuộc ở lệnh 19,",
+      "headlineAccent": "bạn mất gì?",
+      "dek": "Năm lệnh thực chiến sau đáy tâm lý đã xoay chuyển đường cong vốn ra sao?",
+      "sampleCaption": {
+        "words": [
+          "Sau",
+          "hai",
+          "cú",
+          "cắt",
+          "lỗ"
+        ],
+        "activeIdx": 3,
+        "tone": "red"
+      },
+      "blotter": [
+        {
+          "no": "#020",
+          "symbol": "ETHUSD",
+          "sub": "SELL · M30",
+          "status": "KHỚP CẮT LỖ",
+          "pnl": -3.39,
+          "state": "loss"
+        },
+        {
+          "no": "#021",
+          "symbol": "US500",
+          "sub": "BUY · M30",
+          "status": "CHỐT LỜI",
+          "pnl": 5.92,
+          "state": "win"
+        },
+        {
+          "no": "#022",
+          "symbol": "ETHUSD",
+          "sub": "SELL · H1",
+          "status": "KHỚP CẮT LỖ",
+          "pnl": -3.26,
+          "state": "loss"
+        },
+        {
+          "no": "#023",
+          "symbol": "GOLDmicro",
+          "sub": "SELL · 1.40 LOT",
+          "status": "LỆNH BƯỚC NGOẶT",
+          "pnl": null,
+          "state": "mystery"
+        },
+        {
+          "no": "#024",
+          "symbol": "US500",
+          "sub": "BUY · H2",
+          "status": "CHỐT LỜI",
+          "pnl": 2.89,
+          "state": "win"
+        }
+      ]
+    },
+    "recap": {
+      "kicker": "02 / NHỊP MỞ MÀN · LỆNH #020 — #022",
+      "headlineMain": "Giằng co trước",
+      "headlineAccent": "con sóng lớn.",
+      "sampleCaption": {
+        "words": [
+          "kéo",
+          "số",
+          "dư",
+          "về",
+          "837,69$."
+        ],
+        "activeIdx": 4,
+        "tone": "gold"
+      },
+      "items": [
+        {
+          "no": "#020",
+          "tf": "M30",
+          "symbol": "ETHUSD",
+          "side": "SELL",
+          "note": "Khớp SL cứng · Vốn chạm đáy $835",
+          "pnl": -3.39,
+          "r": -1.03,
+          "spark": [
+            1547.13,
+            1529.32,
+            1531.92,
+            1520.37,
+            1525.54,
+            1520.34,
+            1507.08,
+            1508.53,
+            1528.43,
+            1547.43,
+            1565.95,
+            1568.57,
+            1596.24,
+            1609.82,
+            1615.01
+          ]
+        },
+        {
+          "no": "#021",
+          "tf": "M30",
+          "symbol": "US500",
+          "side": "BUY",
+          "note": "Cách SL 6.7 điểm · Bật +117 điểm",
+          "pnl": 5.92,
+          "r": 1.11,
+          "spark": [
+            7351.28,
+            7350.47,
+            7365.6,
+            7352.48,
+            7349.22,
+            7331.48,
+            7311.97,
+            7314.6,
+            7331.23,
+            7349.72,
+            7344.48,
+            7370.64,
+            7376.21,
+            7381.83,
+            7399.18,
+            7405.6,
+            7410.08,
+            7410.43,
+            7397.96,
+            7410.44
+          ]
+        },
+        {
+          "no": "#022",
+          "tf": "H1",
+          "symbol": "ETHUSD",
+          "side": "SELL",
+          "note": "Cắt lỗ kỷ luật · Không dời SL",
+          "pnl": -3.26,
+          "r": -1,
+          "spark": [
+            1580.83,
+            1594.28,
+            1576.22,
+            1568.12,
+            1529.32,
+            1520.37,
+            1520.34,
+            1508.53,
+            1547.43,
+            1568.57,
+            1609.82,
+            1612.66,
+            1596.77,
+            1576.99,
+            1568.57,
+            1613.75,
+            1636.04,
+            1646.02
+          ]
+        }
+      ],
+      "subtotalNet": -0.73,
+      "subtotalR": -0.92,
+      "balanceAfter": 837.69
+    },
+    "goldTrade": {
+      "kicker": "03 / PHÂN TÍCH LỆNH TÂM ĐIỂM · #023",
+      "headlineMain": "Con sóng Vàng",
+      "headlineAccent": "gỡ sạch tập 4.",
+      "sampleCaption": {
+        "words": [
+          "chốt",
+          "lời",
+          "gọn",
+          "50,08$,"
+        ],
+        "activeIdx": 3,
+        "tone": "green"
+      },
+      "instrument": "GOLDmicro",
+      "side": "SELL",
+      "volume": "1.40 LOT",
+      "tf": "M5",
+      "holdText": "1H 25M",
+      "entryLabel": "AVG",
+      "entryPrice": 3679.27,
+      "exitLabel": "TP",
+      "exitPrice": 3643.5,
+      "slPrice": null,
+      "netProfit": 50.08,
+      "rMultiple": 1,
+      "balanceBefore": 837.69,
+      "balanceAfter": 887.77,
+      "moveBadge": "−35.8 GIÁ",
+      "resultLabel": "CHỐT LỜI · +1.00R",
+      "noteLines": [
+        "SỐ DƯ: $837.69 → $887.77",
+        "Gỡ trọn khoản lỗ Vàng Tập 4 trong 1 nhịp rơi"
+      ],
+      "candles": [
+        {
+          "t": 1796366700,
+          "o": 3684.41,
+          "h": 3684.41,
+          "l": 3680.12,
+          "c": 3680.85
+        },
+        {
+          "t": 1796367000,
+          "o": 3680.88,
+          "h": 3681.03,
+          "l": 3674.48,
+          "c": 3677.55
+        },
+        {
+          "t": 1796367300,
+          "o": 3677.53,
+          "h": 3678.22,
+          "l": 3673.09,
+          "c": 3673.4
+        },
+        {
+          "t": 1796367600,
+          "o": 3673.32,
+          "h": 3673.53,
+          "l": 3668.38,
+          "c": 3668.72
+        },
+        {
+          "t": 1796367900,
+          "o": 3668.74,
+          "h": 3675.83,
+          "l": 3668.42,
+          "c": 3670.56
+        },
+        {
+          "t": 1796368200,
+          "o": 3670.63,
+          "h": 3671.76,
+          "l": 3668.96,
+          "c": 3670.16
+        },
+        {
+          "t": 1796368500,
+          "o": 3670.08,
+          "h": 3670.67,
+          "l": 3665.55,
+          "c": 3665.7
+        },
+        {
+          "t": 1796368800,
+          "o": 3665.68,
+          "h": 3667.64,
+          "l": 3665.33,
+          "c": 3666.49
+        },
+        {
+          "t": 1796369100,
+          "o": 3666.51,
+          "h": 3667.4,
+          "l": 3665.35,
+          "c": 3665.57
+        },
+        {
+          "t": 1796369400,
+          "o": 3665.56,
+          "h": 3666.75,
+          "l": 3654.61,
+          "c": 3656.1
+        },
+        {
+          "t": 1796369700,
+          "o": 3656.17,
+          "h": 3659.07,
+          "l": 3646.9,
+          "c": 3654.24
+        },
+        {
+          "t": 1796370000,
+          "o": 3654.23,
+          "h": 3654.23,
+          "l": 3645.21,
+          "c": 3651.63
+        },
+        {
+          "t": 1796370300,
+          "o": 3651.72,
+          "h": 3654.61,
+          "l": 3648.02,
+          "c": 3649.17
+        },
+        {
+          "t": 1796370600,
+          "o": 3649.24,
+          "h": 3651.58,
+          "l": 3645.13,
+          "c": 3645.81
+        },
+        {
+          "t": 1796370900,
+          "o": 3645.76,
+          "h": 3647.7,
+          "l": 3643.83,
+          "c": 3645.03
+        },
+        {
+          "t": 1796371200,
+          "o": 3644.93,
+          "h": 3649.05,
+          "l": 3644.26,
+          "c": 3647.64
+        },
+        {
+          "t": 1796371500,
+          "o": 3647.66,
+          "h": 3648.88,
+          "l": 3642.75,
+          "c": 3644.47
+        }
+      ],
+      "annotations": []
+    },
+    "us500Trade": {
+      "kicker": "04 / BÀI TEST TÂM LÝ · #024",
+      "headlineMain": "Đang xanh bị xả,",
+      "headlineAccent": "giữ vững kỷ luật.",
+      "sampleCaption": {
+        "words": [
+          "đẩy",
+          "số",
+          "dư",
+          "lên",
+          "890,66$."
+        ],
+        "activeIdx": 4,
+        "tone": "gold"
+      },
+      "instrument": "US500Cash",
+      "side": "BUY",
+      "volume": "0.10 LOT",
+      "tf": "H2",
+      "holdText": "24H 00M",
+      "entryLabel": "VÀO",
+      "entryPrice": 7332.28,
+      "exitLabel": "CHỐT",
+      "exitPrice": 7362.47,
+      "slPrice": 7293.71,
+      "netProfit": 2.89,
+      "rMultiple": 0.75,
+      "balanceBefore": 887.77,
+      "balanceAfter": 890.66,
+      "moveBadge": null,
+      "resultLabel": "CHỦ ĐỘNG CHỐT · +0.75R",
+      "noteLines": [
+        "SỐ DƯ: $887.77 → $890.66",
+        "Giữ nguyên kỷ luật khi giá bị xả sát SL 14 điểm"
+      ],
+      "candles": [
+        {
+          "t": 1796299200,
+          "o": 7350.23,
+          "h": 7366.98,
+          "l": 7322.85,
+          "c": 7331.48
+        },
+        {
+          "t": 1796306400,
+          "o": 7331.47,
+          "h": 7349.98,
+          "l": 7304.48,
+          "c": 7349.72
+        },
+        {
+          "t": 1796313600,
+          "o": 7349.47,
+          "h": 7385.99,
+          "l": 7343.35,
+          "c": 7381.83
+        },
+        {
+          "t": 1796320800,
+          "o": 7381.7,
+          "h": 7421.4,
+          "l": 7379.83,
+          "c": 7410.43
+        },
+        {
+          "t": 1796328000,
+          "o": 7410.32,
+          "h": 7416.36,
+          "l": 7383.86,
+          "c": 7388.97
+        },
+        {
+          "t": 1796335200,
+          "o": 7389.22,
+          "h": 7412.46,
+          "l": 7388.98,
+          "c": 7401.26
+        },
+        {
+          "t": 1796342400,
+          "o": 7403.8,
+          "h": 7411.35,
+          "l": 7391.97,
+          "c": 7394.35
+        },
+        {
+          "t": 1796349600,
+          "o": 7394.47,
+          "h": 7405.6,
+          "l": 7385.97,
+          "c": 7399.23
+        },
+        {
+          "t": 1796356800,
+          "o": 7398.85,
+          "h": 7401.35,
+          "l": 7329.72,
+          "c": 7332.73
+        },
+        {
+          "t": 1796364000,
+          "o": 7332.98,
+          "h": 7344.98,
+          "l": 7308.97,
+          "c": 7309.22
+        },
+        {
+          "t": 1796371200,
+          "o": 7309.1,
+          "h": 7335.1,
+          "l": 7307.72,
+          "c": 7324.1
+        },
+        {
+          "t": 1796378400,
+          "o": 7323.85,
+          "h": 7339.98,
+          "l": 7316.47,
+          "c": 7335.6
+        },
+        {
+          "t": 1796385600,
+          "o": 7335.23,
+          "h": 7367.22,
+          "l": 7335.1,
+          "c": 7362.35
+        },
+        {
+          "t": 1796392800,
+          "o": 7361.98,
+          "h": 7369.98,
+          "l": 7361.85,
+          "c": 7367.35
+        }
+      ],
+      "annotations": [
+        {
+          "idx": 3,
+          "anchor": "high",
+          "text": "ĐỈNH +89Đ",
+          "tone": "green",
+          "side": "right"
+        },
+        {
+          "idx": 10,
+          "anchor": "low",
+          "text": "CÁCH SL 14Đ",
+          "tone": "red",
+          "side": "right"
+        }
+      ]
+    },
+    "equityReport": {
+      "kicker": "05 / BÁO CÁO HIỆU SUẤT TÀI KHOẢN",
+      "headlineMain": "Kỷ luật đã",
+      "headlineAccent": "lên tiếng.",
+      "sampleCaption": {
+        "words": [
+          "cả",
+          "cụm",
+          "lãi",
+          "lớn",
+          "52,24$,"
+        ],
+        "activeIdx": 4,
+        "tone": "green"
+      },
+      "series": [
+        1000.02,
+        995.47,
+        967.44,
+        905.44,
+        899.08,
+        892.27,
+        890.81,
+        890.86,
+        897.08,
+        901.57,
+        900.83,
+        901.84,
+        896.17,
+        897.55,
+        892.27,
+        842.99,
+        841.9,
+        842.75,
+        841.78,
+        838.42,
+        835.03,
+        840.95,
+        837.69,
+        887.77,
+        890.66
+      ],
+      "attribution": [
+        {
+          "no": "#020 & #022",
+          "instrument": "ETHUSD · SELL",
+          "detail": "2 lệnh SL cứng",
+          "net": -6.65,
+          "r": -2.03
+        },
+        {
+          "no": "#021",
+          "instrument": "US500 · BUY",
+          "detail": "M30 · Bật +117đ",
+          "net": 5.92,
+          "r": 1.11
+        },
+        {
+          "no": "#023",
+          "instrument": "GOLDmicro · SELL",
+          "detail": "M5 · Gỡ sạch Tập 4",
+          "net": 50.08,
+          "r": 1
+        },
+        {
+          "no": "#024",
+          "instrument": "US500 · BUY",
+          "detail": "H2 · Giữ kỷ luật",
+          "net": 2.89,
+          "r": 0.75
+        }
+      ]
+    },
+    "matrixFinale": {
+      "kicker": "06 / HÀNH TRÌNH 100 LỆNH THỰC CHIẾN",
+      "headlineMain": "Một hành trình.",
+      "headlineAccent": "100 lệnh thật.",
+      "sampleCaption": {
+        "words": [
+          "Copy",
+          "Trade",
+          "XM"
+        ],
+        "activeIdx": 1,
+        "tone": "gold"
+      },
+      "results": [
+        "L",
+        "L",
+        "L",
+        "L",
+        "L",
+        "L",
+        "W",
+        "W",
+        "W",
+        "L",
+        "W",
+        "L",
+        "W",
+        "L",
+        "L",
+        "L",
+        "W",
+        "L",
+        "L",
+        "L",
+        "W",
+        "L",
+        "W",
+        "W"
+      ],
+      "pollEyebrow": "CÂU HỎI TÂM LÝ GIAO DỊCH",
+      "pollQuestion": "Sau cú hồi +$52.24, bạn sẽ chọn phương án nào?",
+      "optionA": "Giữ nguyên khối lượng nhỏ kỷ luật",
+      "optionB": "Tăng khối lượng đẩy nhanh về bờ"
+    }
+  }
+}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('reportDataJson').textContent);
+window.REPORT_DATA = DATA;
+
+const fmtUsd = (n, signed = false) => {
+  const v = Number(n || 0);
+  const abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!signed) return '$' + abs;
+  return (v >= 0 ? '+$' : '−$') + abs;
+};
+const fmtR = n => {
+  const v = Number(n || 0);
+  return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + 'R';
+};
+const fmtPrice = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function mastheadHtml(meta) {
+  return `
+    <header class="mast">
+      <div class="brand">
+        <img class="brand-avatar" src="${meta.avatarPath}" alt="Logo"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+        <span class="brand-fallback">T</span>
+        <span class="brand-name">${meta.brand}</span>
+        <span class="brand-sep">/</span>
+        <span>${meta.seriesName}</span>
+      </div>
+      <span class="edition">${meta.edition}</span>
+    </header>`;
+}
+
+function subtitleHtml(cap) {
+  const spans = cap.words.map((w, i) => {
+    if (i === cap.activeIdx) return `<span class="w-now ${cap.tone || ''}">${w}</span>`;
+    return `<span class="${i < cap.activeIdx ? 'w-past' : 'w-next'}">${w}</span>`;
+  }).join('');
+  return `
+    <div class="subtitle-zone">
+      <span class="safe-tag">Vùng phụ đề Karaoke · 1080×92px</span>
+      <div class="karaoke-pill">${spans}</div>
+    </div>`;
+}
+
+function footerHtml(meta, pageIdx, totalPages) {
+  const p = String(pageIdx).padStart(2, '0');
+  const tot = String(totalPages).padStart(2, '0');
+  return `
+    <footer class="footer">
+      <span>${meta.disclaimer}</span>
+      <span class="page-no">TRANG ${p} / ${tot}</span>
+    </footer>`;
+}
+
+function wrapSlide(inner, progressPct, slideClass) {
+  return `
+    <div class="slide-shell">
+      <section class="slide ${slideClass}">
+        <div class="progress-hairline"><i style="width:${progressPct}%"></i></div>
+        ${inner}
+      </section>
+    </div>`;
+}
+
+function buildSparklineSvg(pts, isWin) {
+  const W = 280, H = 64, padX = 8, padY = 8;
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const span = Math.max(1e-5, max - min);
+  const toX = i => padX + (i / Math.max(1, pts.length - 1)) * (W - padX * 2);
+  const toY = v => padY + ((max - v) / span) * (H - padY * 2);
+  const entryY = toY(pts[0]).toFixed(1);
+  const d = pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
+  const col = isWin ? '#4EB892' : '#D46669';
+  const lx = toX(pts.length - 1).toFixed(1);
+  const ly = toY(pts[pts.length - 1]).toFixed(1);
+  return `
+    <svg class="spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <line x1="${padX}" y1="${entryY}" x2="${W - padX}" y2="${entryY}" stroke="#2F3B46" stroke-dasharray="4 4" stroke-width="1"/>
+      <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${lx}" cy="${ly}" r="3.6" fill="#F2EFE8" stroke="${col}" stroke-width="1.5"/>
+    </svg>`;
+}
+
+function buildCandlestickSvg(trade) {
+  const W = 936, H = 404;
+  const plotL = 18, plotR = 796, plotT = 26, plotB = 360;
+  const plotW = plotR - plotL, plotH = plotB - plotT;
+  const candles = trade.candles || [];
+  const allP = [
+    ...candles.flatMap(c => [c.h, c.l]),
+    trade.entryPrice,
+    trade.exitPrice,
+    ...(trade.slPrice ? [trade.slPrice] : [])
+  ];
+  const rawMin = Math.min(...allP), rawMax = Math.max(...allP);
+  const pad = Math.max(1, (rawMax - rawMin) * 0.11);
+  const hi = rawMax + pad, lo = rawMin - pad;
+  const toY = p => plotT + ((hi - p) / Math.max(1e-5, hi - lo)) * plotH;
+
+  // Precompute entry/exit badge Y so right-axis ticks never collide with price badges
+  const entryY = toY(trade.entryPrice);
+  const exitY = toY(trade.exitPrice);
+  let exitBoxY = exitY;
+  if (Math.abs(exitBoxY - entryY) < 30) exitBoxY = exitY < entryY ? entryY - 30 : entryY + 30;
+
+  // 5 horizontal price ticks (auto-hide ticks overlapping entry/exit badges)
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const frac = i / 4;
+    const gy = plotT + frac * plotH;
+    const pVal = hi - frac * (hi - lo);
+    gridSvg += `<line x1="${plotL}" y1="${gy.toFixed(1)}" x2="${plotR}" y2="${gy.toFixed(1)}" stroke="#1D262F" stroke-width="1"/>`;
+    const collidesBadge = Math.abs(gy - entryY) < 20 || Math.abs(gy - exitBoxY) < 20;
+    if (!collidesBadge) {
+      gridSvg += `<text x="${plotR + 14}" y="${(gy + 4).toFixed(1)}" fill="#6E7C87" font-family="Consolas,monospace" font-size="11.5">${fmtPrice(pVal, 1)}</text>`;
+    }
+  }
+
+  // Candles
+  const padC = 18;
+  const step = (plotW - padC * 2) / Math.max(1, candles.length);
+  const bodyW = Math.max(10, Math.min(24, step * 0.54));
+  let candlesSvg = '';
+  const cxOf = i => plotL + padC + i * step + step * 0.5;
+
+  candles.forEach((c, i) => {
+    const cx = cxOf(i);
+    const bull = c.c >= c.o;
+    const col = bull ? '#4EB892' : '#D46669';
+    const yH = toY(c.h), yL = toY(c.l);
+    const yTop = toY(Math.max(c.o, c.c)), yBot = toY(Math.min(c.o, c.c));
+    const bh = Math.max(3, yBot - yTop);
+    candlesSvg += `
+      <line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.8"/>
+      <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}"/>`;
+  });
+
+  // Entry, Exit, SL lines + Right-Axis Institutional Badges
+  let levelsSvg = `
+    <line x1="${plotL}" y1="${entryY.toFixed(1)}" x2="${plotR}" y2="${entryY.toFixed(1)}" stroke="#C8A86B" stroke-dasharray="6 5" stroke-width="1.3"/>
+    <circle cx="${cxOf(0).toFixed(1)}" cy="${entryY.toFixed(1)}" r="4.5" fill="#C8A86B"/>
+    <rect x="${plotR + 8}" y="${(entryY - 12).toFixed(1)}" width="128" height="24" fill="#161D25" stroke="#C8A86B" stroke-width="1"/>
+    <text x="${plotR + 72}" y="${(entryY + 4).toFixed(1)}" text-anchor="middle" fill="#F2EFE8" font-family="Consolas,monospace" font-size="11.5" font-weight="700">${trade.entryLabel} ${fmtPrice(trade.entryPrice, 2)}</text>`;
+
+  const exitCol = trade.netProfit >= 0 ? '#4EB892' : '#D46669';
+  levelsSvg += `
+    <line x1="${plotL}" y1="${exitY.toFixed(1)}" x2="${plotR}" y2="${exitY.toFixed(1)}" stroke="${exitCol}" stroke-dasharray="4 4" stroke-width="1.3"/>
+    <circle cx="${cxOf(candles.length - 1).toFixed(1)}" cy="${exitY.toFixed(1)}" r="5" fill="${exitCol}"/>
+    <rect x="${plotR + 8}" y="${(exitBoxY - 12).toFixed(1)}" width="128" height="24" fill="${exitCol}"/>
+    <text x="${plotR + 72}" y="${(exitBoxY + 4).toFixed(1)}" text-anchor="middle" fill="#0A0D11" font-family="Consolas,monospace" font-size="11.5" font-weight="700">${trade.exitLabel} ${fmtPrice(trade.exitPrice, 2)}</text>`;
+
+  if (trade.slPrice) {
+    const slY = toY(trade.slPrice);
+    levelsSvg += `
+      <rect x="${plotL}" y="${Math.min(entryY, slY).toFixed(1)}" width="${plotW}" height="${Math.abs(slY - entryY).toFixed(1)}" fill="rgba(212,102,105,0.055)"/>
+      <line x1="${plotL}" y1="${slY.toFixed(1)}" x2="${plotR}" y2="${slY.toFixed(1)}" stroke="#D46669" stroke-dasharray="5 5" stroke-width="1.2"/>
+      <text x="${plotL + 6}" y="${(slY - 7).toFixed(1)}" fill="#D46669" font-family="Consolas,monospace" font-size="11" font-weight="700">CẮT LỖ ${fmtPrice(trade.slPrice, 2)} · −1.00R</text>`;
+  }
+
+  // Optional clean vertical move bracket (e.g. Gold -35.8 GIÁ)
+  let bracketSvg = '';
+  if (trade.moveBadge) {
+    const bx = plotR - 18;
+    const midY = (entryY + exitY) / 2;
+    bracketSvg = `
+      <line x1="${bx}" y1="${entryY.toFixed(1)}" x2="${bx}" y2="${exitY.toFixed(1)}" stroke="#4EB892" stroke-width="1.5"/>
+      <line x1="${bx - 6}" y1="${entryY.toFixed(1)}" x2="${bx + 6}" y2="${entryY.toFixed(1)}" stroke="#4EB892" stroke-width="1.5"/>
+      <line x1="${bx - 6}" y1="${exitY.toFixed(1)}" x2="${bx + 6}" y2="${exitY.toFixed(1)}" stroke="#4EB892" stroke-width="1.5"/>
+      <rect x="${bx - 122}" y="${(midY - 14).toFixed(1)}" width="110" height="28" fill="#0B0F14" stroke="#4EB892" stroke-width="1.2"/>
+      <text x="${bx - 67}" y="${(midY + 4).toFixed(1)}" text-anchor="middle" fill="#4EB892" font-family="Consolas,monospace" font-size="12.5" font-weight="700">${trade.moveBadge}</text>`;
+  }
+
+  // Minimal hairline annotations (e.g. US500 #024 peak & near-SL dip)
+  let annSvg = '';
+  for (const a of (trade.annotations || [])) {
+    const c = candles[a.idx];
+    if (!c) continue;
+    const ax = cxOf(a.idx);
+    const ay = toY(a.anchor === 'high' ? c.h : c.l);
+    const col = a.tone === 'green' ? '#4EB892' : '#D46669';
+    const placeLeft = a.side === 'left' ? true : (a.side === 'right' ? false : ax > plotL + plotW * 0.55);
+    const bw = 118, bh = 25;
+    const bx = placeLeft ? Math.max(plotL + 6, ax - bw - 18) : Math.min(plotR - bw - 6, ax + 18);
+    const by = a.anchor === 'high' ? Math.max(plotT + 4, ay - 20) : Math.min(plotB - bh - 12, ay - 12);
+    annSvg += `
+      <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="none" stroke="${col}" stroke-width="1.4"/>
+      <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(placeLeft ? bx + bw : bx).toFixed(1)}" y2="${(by + bh / 2).toFixed(1)}" stroke="${col}" stroke-width="1.1"/>
+      <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" fill="#0B0F14" stroke="${col}" stroke-width="1.1"/>
+      <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 16.5).toFixed(1)}" text-anchor="middle" fill="#F2EFE8" font-family="Consolas,monospace" font-size="11.5" font-weight="700">${a.text}</text>`;
+  }
+
+  // Bottom time ticks (Start / Mid / End)
+  let timeSvg = '';
+  const fmtT = ts => {
+    const d = new Date(ts * 1000);
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  };
+  [0, Math.floor((candles.length - 1) / 2), candles.length - 1].forEach(idx => {
+    if (!candles[idx]) return;
+    timeSvg += `<text x="${cxOf(idx).toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="#6E7C87" font-family="Consolas,monospace" font-size="11">${fmtT(candles[idx].t)} UTC</text>`;
+  });
+
+  return `
+    <svg class="candle-svg" viewBox="0 0 ${W} ${H}">
+      ${gridSvg}
+      ${levelsSvg}
+      ${candlesSvg}
+      ${bracketSvg}
+      ${annSvg}
+      ${timeSvg}
+    </svg>`;
+}
+
+function buildEquitySvg(series, initBal) {
+  const W = 936, H = 268;
+  const padL = 22, padR = 96, padT = 26, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const min = Math.min(...series, initBal) - 18;
+  const max = Math.max(...series, initBal) + 18;
+  const toX = i => padL + (i / Math.max(1, series.length - 1)) * plotW;
+  const toY = v => padT + ((max - v) / Math.max(1, max - min)) * plotH;
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const gy = padT + (i / 3) * plotH;
+    const val = max - (i / 3) * (max - min);
+    grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#1B242D" stroke-width="1"/>`;
+    grid += `<text x="${W - padR + 12}" y="${(gy + 4).toFixed(1)}" fill="#6E7C87" font-family="Consolas,monospace" font-size="11">$${val.toFixed(0)}</text>`;
+  }
+
+  const baseY = toY(initBal);
+  const pathD = series.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`).join(' ');
+  const areaD = `${pathD} L${toX(series.length - 1).toFixed(1)} ${(H - padB).toFixed(1)} L${toX(0).toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+
+  // Colored segments (green up, red down)
+  let segs = '';
+  for (let i = 1; i < series.length; i++) {
+    const col = series[i] >= series[i - 1] ? '#4EB892' : '#D46669';
+    segs += `<line x1="${toX(i - 1).toFixed(1)}" y1="${toY(series[i - 1]).toFixed(1)}" x2="${toX(i).toFixed(1)}" y2="${toY(series[i]).toFixed(1)}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+
+  // Key nodes: lowest (#20) and latest (#24)
+  let minIdx = 0;
+  series.forEach((v, i) => { if (v < series[minIdx]) minIdx = i; });
+  const endIdx = series.length - 1;
+  const mx = toX(minIdx), my = toY(series[minIdx]);
+  const ex = toX(endIdx), ey = toY(series[endIdx]);
+
+  return `
+    <svg class="equity-svg" viewBox="0 0 ${W} ${H}">
+      <defs>
+        <linearGradient id="eqFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8A86B" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#C8A86B" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="#C8A86B" stroke-dasharray="5 5" stroke-width="1.2"/>
+      <text x="${W - padR - 4}" y="${(baseY - 7).toFixed(1)}" text-anchor="end" fill="#C8A86B" font-family="Consolas,monospace" font-size="11">VỐN GỐC ${fmtUsd(initBal)}</text>
+      <path d="${areaD}" fill="url(#eqFill)"/>
+      ${segs}
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="#D46669"/>
+      <text x="${mx.toFixed(1)}" y="${(my + 20).toFixed(1)}" text-anchor="middle" fill="#D46669" font-family="Consolas,monospace" font-size="11.5" font-weight="700">ĐÁY #${String(minIdx).padStart(3,'0')} · ${fmtUsd(series[minIdx])}</text>
+      <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5.5" fill="#4EB892" stroke="#0A0D11" stroke-width="1.5"/>
+      <text x="${(ex - 4).toFixed(1)}" y="${(ey - 13).toFixed(1)}" text-anchor="end" fill="#4EB892" font-family="Consolas,monospace" font-size="12" font-weight="700">#${String(endIdx).padStart(3,'0')} · ${fmtUsd(series[endIdx])}</text>
+      <text x="${padL}" y="${H - 12}" fill="#6E7C87" font-family="Consolas,monospace" font-size="11">LỆNH #001</text>
+      <text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#6E7C87" font-family="Consolas,monospace" font-size="11">CHUỖI THỰC CHIẾN MT5 THẬT</text>
+      <text x="${W - padR}" y="${H - 12}" text-anchor="end" fill="#6E7C87" font-family="Consolas,monospace" font-size="11">LỆNH #024</text>
+    </svg>`;
+}
+
+function renderHeroTradeSlide(meta, tr, pageNo, totalPages, progressPct) {
+  const isWin = tr.netProfit >= 0;
+  return wrapSlide(`
+    ${mastheadHtml(meta)}
+    <div class="body-stage">
+      <div class="kicker">${tr.kicker}</div>
+      <h1 class="headline">${tr.headlineMain}<br><em>${tr.headlineAccent}</em></h1>
+
+      <div class="spec-strip">
+        <div class="spec-item"><span>CÔNG CỤ</span><strong>${tr.instrument}</strong></div>
+        <div class="spec-item"><span>VỊ THẾ</span><strong>${tr.side} · ${tr.volume}</strong></div>
+        <div class="spec-item"><span>${tr.slPrice ? 'GIÁ VÀO / SL' : 'GIÁ TB'}</span><strong class="num-tab">${tr.slPrice ? fmtPrice(tr.entryPrice,0) + ' / ' + fmtPrice(tr.slPrice,0) : fmtPrice(tr.entryPrice,2)}</strong></div>
+        <div class="spec-item"><span>THỜI GIAN</span><strong>${tr.holdText}</strong></div>
+      </div>
+
+      <div class="chart-block">
+        <div class="chart-bar">
+          <span class="left">DIỄN BIẾN GIÁ THẬT MT5 · KHUNG ${tr.tf}</span>
+          <span class="right">${tr.candles.length} CÂY NẾN NHẬT THỰC TẾ</span>
+        </div>
+        ${buildCandlestickSvg(tr)}
+      </div>
+
+      <div class="trade-outcome">
+        <div>
+          <div class="sec-label">${tr.resultLabel}</div>
+          <div class="outcome-profit num-tab ${isWin ? 'pos' : 'neg'}">${fmtUsd(tr.netProfit, true)}</div>
+        </div>
+        <div class="outcome-notes">
+          <strong>${tr.noteLines[0]}</strong>
+          <span>${tr.noteLines[1]}</span>
+        </div>
+      </div>
+    </div>
+    ${subtitleHtml(tr.sampleCaption)}
+    ${footerHtml(meta, pageNo, totalPages)}
+  `, progressPct, 's-trade');
+}
+
+function renderAllSlides() {
+  const { meta, slides } = DATA;
+  const totalPages = 6;
+  const htmlParts = [];
+
+  // SLIDE 1: Cover & Blotter
+  const s1 = slides.cover;
+  const blotterRows = s1.blotter.map(r => {
+    const cls = r.state === 'mystery' ? 'mystery' : '';
+    const pnlCls = r.state === 'win' ? 'pos' : (r.state === 'loss' ? 'neg' : 'gold');
+    const pnlTxt = r.pnl === null ? '???' : fmtUsd(r.pnl, true);
+    return `
+      <div class="blotter-row ${cls}">
+        <div class="b-no">${r.no}</div>
+        <div><div class="b-sym">${r.symbol}</div><div class="b-sub">${r.sub}</div></div>
+        <div class="b-stat">${r.status}</div>
+        <div class="b-pnl ${pnlCls}">${pnlTxt}</div>
+      </div>`;
+  }).join('');
+
+  htmlParts.push(wrapSlide(`
+    ${mastheadHtml(meta)}
+    <div class="body-stage">
+      <div class="kicker">${s1.kicker}</div>
+      <h1 class="headline">${s1.headlineMain}<br><em>${s1.headlineAccent}</em></h1>
+      <p class="dek">${s1.dek}</p>
+
+      <div class="s1-kpis">
+        <div class="s1-kpi">
+          <div class="k">SỐ LỆNH CỤM</div>
+          <div class="v gold num-tab">05</div>
+          <div class="s">TỪ #020 ĐẾN #024</div>
+        </div>
+        <div class="s1-kpi">
+          <div class="k">ĐÁY TÂM LÝ</div>
+          <div class="v neg num-tab">−${meta.maxDdPct.toFixed(1)}%</div>
+          <div class="s">SAU #020 ETHUSD SL</div>
+        </div>
+        <div class="s1-kpi">
+          <div class="k">TỶ LỆ THẮNG</div>
+          <div class="v pos num-tab">${meta.winRatePct.toFixed(1)}%</div>
+          <div class="s">TĂNG TỪ ${meta.prevWinRatePct.toFixed(1)}%</div>
+        </div>
+      </div>
+
+      <div class="blotter-head">
+        <span>LỆNH</span><span>CÔNG CỤ</span><span>TRẠNG THÁI</span><span>KẾT QUẢ</span>
+      </div>
+      ${blotterRows}
+    </div>
+    ${subtitleHtml(s1.sampleCaption)}
+    ${footerHtml(meta, 1, totalPages)}
+  `, 12, 's-cover'));
+
+  // SLIDE 2: Rapid Execution Ledger (#020-#022)
+  const s2 = slides.recap;
+  const execRows = s2.items.map(it => {
+    const win = it.pnl >= 0;
+    return `
+      <div class="exec-row">
+        <div class="exec-id"><strong>${it.no}</strong>${it.tf}</div>
+        <div class="exec-main">
+          <h3>${it.symbol} <span class="side-tag ${it.side === 'BUY' ? 'pos' : 'neg'}">${it.side}</span></h3>
+          <p>${it.note}</p>
+        </div>
+        <div>${buildSparklineSvg(it.spark, win)}</div>
+        <div class="exec-res">
+          <strong class="${win ? 'pos' : 'neg'}">${fmtUsd(it.pnl, true)}</strong>
+          <small>${fmtR(it.r)}</small>
+        </div>
+      </div>`;
+  }).join('');
+
+  htmlParts.push(wrapSlide(`
+    ${mastheadHtml(meta)}
+    <div class="body-stage">
+      <div class="kicker">${s2.kicker}</div>
+      <h1 class="headline">${s2.headlineMain}<br><em>${s2.headlineAccent}</em></h1>
+
+      <div class="exec-table">${execRows}</div>
+
+      <div class="summary-3">
+        <div class="sum-cell">
+          <div class="k">KẾT QUẢ 3 LỆNH</div>
+          <div class="v neg num-tab">${fmtUsd(s2.subtotalNet, true)}</div>
+          <div class="s">${fmtR(s2.subtotalR)}</div>
+        </div>
+        <div class="sum-cell">
+          <div class="k">SỐ DƯ TÀI KHOẢN</div>
+          <div class="v num-tab">${fmtUsd(s2.balanceAfter)}</div>
+          <div class="s">TRƯỚC TẬP 06: ${fmtUsd(meta.startBalanceEpisode)}</div>
+        </div>
+        <div class="sum-cell">
+          <div class="k">TIẾN ĐỘ TẬP 06</div>
+          <div class="v gold num-tab">03 / 05</div>
+          <div class="s">TRƯỚC SÓNG VÀNG</div>
+        </div>
+      </div>
+      <div style="margin-top:44px;font:italic 600 25px/1.35 var(--serif);color:var(--gold)">Một nhịp chững lại đầy áp lực — ngay trước khi con sóng lớn xuất hiện.</div>
+    </div>
+    ${subtitleHtml(s2.sampleCaption)}
+    ${footerHtml(meta, 2, totalPages)}
+  `, 32, 's-recap'));
+
+  // SLIDE 3 & 4: Hero Candlestick Reports (#023 Gold & #024 US500)
+  htmlParts.push(renderHeroTradeSlide(meta, slides.goldTrade, 3, totalPages, 52));
+  htmlParts.push(renderHeroTradeSlide(meta, slides.us500Trade, 4, totalPages, 70));
+
+  // SLIDE 5: Account Performance & Real Equity Curve
+  const s5 = slides.equityReport;
+  const attrRows = s5.attribution.map(a => `
+    <div class="attr-row">
+      <span class="a-no">${a.no}</span>
+      <span class="a-inst">${a.instrument}</span>
+      <span class="a-det">${a.detail}</span>
+      <span class="a-pnl num-tab ${a.net >= 0 ? 'pos' : 'neg'}">${fmtUsd(a.net, true)} (${fmtR(a.r)})</span>
+    </div>`).join('');
+
+  htmlParts.push(wrapSlide(`
+    ${mastheadHtml(meta)}
+    <div class="body-stage">
+      <div class="kicker">${s5.kicker}</div>
+      <h1 class="headline">${s5.headlineMain}<br><em>${s5.headlineAccent}</em></h1>
+
+      <div class="nav-strip">
+        <div class="nav-cell primary">
+          <div class="k">SỐ DƯ HIỆN TẠI (MT5)</div>
+          <div class="v num-tab">${fmtUsd(meta.currentBalance)}</div>
+          <div class="s">MAX DD −${meta.maxDdPct.toFixed(1)}% · AN TOÀN</div>
+        </div>
+        <div class="nav-cell">
+          <div class="k">KẾT QUẢ TẬP 06</div>
+          <div class="v pos num-tab">${fmtUsd(meta.episodeNet, true)}</div>
+          <div class="s">${fmtR(meta.episodeR)} · 3 THẮNG / 2 THUA</div>
+        </div>
+        <div class="nav-cell">
+          <div class="k">LŨY KẾ 24 LỆNH</div>
+          <div class="v neg num-tab">${fmtUsd(meta.cumulativeNet, true)}</div>
+          <div class="s">${fmtR(meta.cumulativeR)} · WINRATE ${meta.winRatePct.toFixed(1)}%</div>
+        </div>
+      </div>
+
+      <div class="equity-block">
+        <div class="sec-label">ĐƯỜNG CONG VỐN THỰC TẾ MT5 (24 LỆNH ĐÃ ĐÓNG)</div>
+        ${buildEquitySvg(s5.series, meta.initialBalance)}
+      </div>
+
+      <div class="attr-table">${attrRows}</div>
+    </div>
+    ${subtitleHtml(s5.sampleCaption)}
+    ${footerHtml(meta, 5, totalPages)}
+  `, 86, 's-equity'));
+
+  // SLIDE 6: 100-Trade Matrix & Community Poll
+  const s6 = slides.matrixFinale;
+  let cells = '';
+  for (let i = 0; i < meta.totalTradesTarget; i++) {
+    const r = s6.results[i];
+    if (r === 'W') cells += `<span class="m-cell win">${i + 1}</span>`;
+    else if (r === 'L') cells += `<span class="m-cell loss">${i + 1}</span>`;
+    else if (i === meta.completedTrades) cells += `<span class="m-cell next">?</span>`;
+    else cells += `<span class="m-cell">${i + 1}</span>`;
+  }
+
+  htmlParts.push(wrapSlide(`
+    ${mastheadHtml(meta)}
+    <div class="body-stage">
+      <div class="kicker">${s6.kicker}</div>
+      <h1 class="headline">${s6.headlineMain}<br><em>${s6.headlineAccent}</em></h1>
+
+      <div class="prog-band">
+        <div class="prog-big num-tab">${meta.completedTrades}<small>/${meta.totalTradesTarget}</small></div>
+        <div class="prog-stats">
+          <strong class="num-tab">${meta.winRatePct.toFixed(1)}%</strong>
+          <div class="p-sub">TỶ LỆ THẮNG · ${meta.winCount} THẮNG / ${meta.lossCount} THUA</div>
+          <div class="p-bal">SỐ DƯ HIỆN TẠI <b>${fmtUsd(meta.currentBalance)}</b></div>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <div class="matrix-grid">${cells}</div>
+        <div class="matrix-legend">
+          <span><i style="background:rgba(78,184,146,0.35);border:1px solid #4EB892"></i>THẮNG (${meta.winCount})</span>
+          <span><i style="background:rgba(212,102,105,0.30);border:1px solid #B4575A"></i>THUA (${meta.lossCount})</span>
+          <span><i style="background:rgba(200,168,107,0.22);border:1px solid #C8A86B"></i>LỆNH TIẾP THEO (#025)</span>
+          <span><i style="background:#10161C;border:1px solid #263039"></i>CHƯA GIAO DỊCH</span>
+        </div>
+      </div>
+
+      <div class="poll-block">
+        <div class="sec-label gold">${s6.pollEyebrow}</div>
+        <h3 class="poll-q">${s6.pollQuestion}</h3>
+        <div class="poll-choices">
+          <div class="poll-choice is-a"><b>A</b><span>${s6.optionA}</span></div>
+          <div class="poll-choice is-b"><b>B</b><span>${s6.optionB}</span></div>
+        </div>
+        <div class="cta-strip">${meta.ctaLine}</div>
+      </div>
+    </div>
+    ${subtitleHtml(s6.sampleCaption)}
+    ${footerHtml(meta, 6, totalPages)}
+  `, 100, 's-matrix'));
+
+  document.getElementById('slidesRoot').innerHTML = htmlParts.join('');
+}
+
+renderAllSlides();
+
+// Support ?slide=1..6 for clean 1080x1350 single-frame export/QA
+const urlParams = new URLSearchParams(window.location.search);
+const singleSlideParam = Number(urlParams.get('slide') || 0);
+if (singleSlideParam >= 1 && singleSlideParam <= 6) {
+  document.body.classList.add('export-single');
+  const shells = document.querySelectorAll('.slide-shell');
+  shells.forEach((el, idx) => {
+    if (idx + 1 !== singleSlideParam) el.style.display = 'none';
+  });
+}
+if (urlParams.get('subs') === '0') {
+  document.body.classList.add('hide-subs');
+}
+
+// Interactive Toolbar Controls
+const btnSub = document.getElementById('btnSubToggle');
+const btnGuide = document.getElementById('btnGuideToggle');
+const btnSingle = document.getElementById('btnViewSingle');
+const btnGrid = document.getElementById('btnViewGrid');
+
+btnSub.addEventListener('click', () => {
+  const hidden = document.body.classList.toggle('hide-subs');
+  btnSub.classList.toggle('active', !hidden);
+  btnSub.textContent = hidden ? 'Phụ đề Video: Tắt' : 'Phụ đề Video: Bật';
+});
+btnGuide.addEventListener('click', () => {
+  const on = btnGuide.classList.toggle('active');
+  document.querySelectorAll('.subtitle-zone').forEach(el => el.classList.toggle('show-guide', on));
+  btnGuide.textContent = on ? 'Khung an toàn: Bật' : 'Khung an toàn: Tắt';
+});
+btnSingle.addEventListener('click', () => {
+  document.body.classList.remove('grid-mode');
+  btnSingle.classList.add('active');
+  btnGrid.classList.remove('active');
+});
+btnGrid.addEventListener('click', () => {
+  document.body.classList.add('grid-mode');
+  btnGrid.classList.add('active');
+  btnSingle.classList.remove('active');
+});
+</script>
+</body>
+</html>

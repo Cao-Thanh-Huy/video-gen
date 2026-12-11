@@ -1,0 +1,1050 @@
+{
+  "version": 1,
+  "title": "Tâm Lý Chịu Chuỗi Thua 13/19 Lệnh · Trend Following",
+  "publishTitle": "Tập 5 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Tâm Lý Chịu Chuỗi Thua 13/19 Lệnh (-$4.57)",
+  "publishDescription": "Tập 5 (Mốc 019/100): 4 lệnh thực chiến và bài toán tâm lý khắc nghiệt nhất của Trend Following — chịu chuỗi 13 lệnh đỏ trên 19 kèo để sống sót chờ sóng lớn.\nKết quả Tập 5 (#016-#019): -$4.57 (-0.99R) | Lũy kế 019/100: -$161.60 (-6.36R, Winrate 31.6%) | Số dư: $838.42.\n\nTheo dõi & sao chép giao dịch trực tiếp trên XM Copy Trading: https://social.tp-redirect.com/s/YleLoAjg\n\nLưu ý: Đây là nhật ký kiểm chứng chiến lược giao dịch cá nhân trên MT5, không phải lời khuyên đầu tư tài chính.\n\n#MT5 #PhanTichKyThuat #HanhTrinh100Lenh #TamLyGiaoDich #trending",
+  "telegramChannelUrl": "https://social.tp-redirect.com/s/YleLoAjg",
+  "hashtags": [
+    "#MT5",
+    "#PhanTichKyThuat",
+    "#HanhTrinh100Lenh",
+    "#TamLyGiaoDich",
+    "#trending"
+  ],
+  "template": "trade-batch",
+  "ratio": "4:5",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "midnight-capital",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.05
+  },
+  "bgm": {
+    "preset": "B4",
+    "gain": 0.28,
+    "ducking": true
+  },
+  "thumbnail": {
+    "episodeNo": 5,
+    "badge": "HÀNH TRÌNH 100 LỆNH · VỐN $1,000",
+    "newsTag": "TÂM LÝ TRADING",
+    "newsHeadline": "WINRATE 31.6%",
+    "newsSub": "13 Lệnh Đỏ / 19 Kèo · Trend Following",
+    "heroTop": "13 LỆNH ĐỎ / 19 KÈO",
+    "heroMain": "CHỊU ĐƯỢC KHÔNG?",
+    "subBanner": "TREND FOLLOWING · GIỮ KỶ LUẬT CHỜ SÓNG LỚN",
+    "pnlText": "(-$4.57)",
+    "line1": "CHUỖI THUA BÀO MÒN",
+    "line2": "(-$4.57)",
+    "heroBgPath": "images/thumb-hero-bg.png",
+    "overlayRobot": false,
+    "heroTradeNo": 18,
+    "terminalTrades": [
+      {
+        "tradeNo": 16,
+        "symbol": "ETHUSD",
+        "side": "BUY",
+        "volume": 0.07,
+        "digits": 2,
+        "entryPrice": 1691.48,
+        "sl": 1601.62,
+        "netProfit": -1.09,
+        "balanceAfter": 841.9,
+        "rMultiple": -0.17
+      },
+      {
+        "tradeNo": 17,
+        "symbol": "US500Cash",
+        "displaySymbol": "US500",
+        "side": "BUY",
+        "volume": 0.1,
+        "digits": 2,
+        "entryPrice": 7375.02,
+        "sl": 7348.08,
+        "netProfit": 0.85,
+        "balanceAfter": 842.75,
+        "rMultiple": 0.31
+      },
+      {
+        "tradeNo": 18,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.04,
+        "digits": 3,
+        "entryPrice": 160.851,
+        "sl": 160.552,
+        "netProfit": -0.97,
+        "balanceAfter": 841.78,
+        "rMultiple": -0.13
+      },
+      {
+        "tradeNo": 19,
+        "symbol": "US500Cash",
+        "displaySymbol": "US500",
+        "side": "BUY",
+        "volume": 0.1,
+        "digits": 2,
+        "entryPrice": 7375.03,
+        "sl": 7341.61,
+        "netProfit": -3.36,
+        "balanceAfter": 838.42,
+        "rMultiple": -1
+      }
+    ]
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "ledgerPath": "C:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "019/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "cold-open",
+      "kicker": "TẬP 05 · TÂM LÝ TREND FOLLOWING · VỐN $1,000",
+      "heading": "13 LỆNH ĐỎ TRÊN 19 KÈO · CHỊU NỔI KHÔNG?",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/wick-sweep-lens.png",
+      "coldOpen": {
+        "badge": "TÂM LÝ GIAO DỊCH · TREND FOLLOWING · VỐN $1,000",
+        "headline": "13 LỆNH ĐỎ TRÊN 19 KÈO · CHỊU NỔI KHÔNG?",
+        "question": "Tỷ lệ thắng chỉ 31% — người đánh theo xu hướng sống sót qua chuỗi thua bào mòn bằng cách nào?",
+        "flashTradeNo": 18,
+        "darkMode": true
+      },
+      "midnight": {
+        "kicker": "TẬP 05 · TÂM LÝ TREND FOLLOWING · VỐN $1,000",
+        "headlineParts": [
+          "13 lệnh đỏ / 19 kèo. ",
+          "Chịu nổi không?"
+        ],
+        "subtitle": "Mặt tối khắc nghiệt của Trend Following: tỷ lệ thắng thấp và những chuỗi đi ngang bào mòn.",
+        "quote": "“90% trader bỏ cuộc không vì sai phương pháp — mà vì không chịu nổi chuỗi thua trước sóng lớn.”",
+        "hook": {
+          "bgImage": "images/thumb-hero-bg.png",
+          "newsTag": "TRIẾT LÝ TREND FOLLOWING",
+          "newsText": "Thắng ít nhưng ăn sóng dài — cái giá là chịu đựng chuỗi thua lắt nhắt cực khó chịu!",
+          "streakTitle": "4 KÈO BÀO MÒN TÂM LÝ TRONG TẬP 5 (MT5 THẬT)",
+          "streakItems": [
+            {
+              "no": "#016",
+              "sym": "ETH",
+              "pnl": "-$1.09"
+            },
+            {
+              "no": "#017",
+              "sym": "US500",
+              "pnl": "+$0.85"
+            },
+            {
+              "no": "#018",
+              "sym": "JPY",
+              "pnl": "???"
+            },
+            {
+              "no": "#019",
+              "sym": "US500",
+              "pnl": "-$3.36"
+            }
+          ],
+          "streakSummary": "LŨY KẾ 019/100  ·  13 LỆNH ĐỎ / 6 LỆNH XANH  ·  WINRATE 31.6%",
+          "mysteryEyebrow": "BÀI TEST TÂM LÝ NẶNG NHẤT · #018 USDJPY BUY H1",
+          "mysteryTitle": "Đang Gồng Lãi +61.5 Pip — Không Chốt Non",
+          "mysterySub": "Nuôi sóng lớn đúng kỷ luật Trend Following — chuyện gì xảy ra sau 13 tiếng?",
+          "mysteryPills": [
+            "LÃI ĐỈNH +2.05R",
+            "GIỮ 13 TIẾNG",
+            "KẾT CỤC: ???"
+          ],
+          "mysteryBadge": "ĂN SÓNG LỚN HAY QUAY ĐẦU?",
+          "stats": [
+            {
+              "k": "TỶ LỆ THẮNG",
+              "v": "31.6%",
+              "s": "13 ĐỎ · 6 XANH (19 LỆNH)",
+              "col": "#FF4D62"
+            },
+            {
+              "k": "GỒNG LÃI ĐỈNH",
+              "v": "+61.5 PIP",
+              "s": "LỆNH #018 USDJPY (+2R)",
+              "col": "#27D17F"
+            },
+            {
+              "k": "TỔNG 4 LỆNH",
+              "v": "-$4.57",
+              "s": "KHÓA LỖ NHỎ GIỮ MÁU",
+              "col": "#E8C167"
+            }
+          ]
+        }
+      },
+      "narration": [
+        "19 lệnh đầu: 13 lệnh đỏ, tỷ lệ thắng chỉ hơn 31%.",
+        "Với chuỗi thua bào mòn tâm lý như vậy, người đánh theo xu hướng sống sót bằng cách nào?"
+      ],
+      "callout": {
+        "text": "Tâm lý thực chiến khi đánh Trend Following với Winrate 31.6% sau 19 lệnh.",
+        "kind": "alert",
+        "accent": "red"
+      }
+    },
+    {
+      "id": "zone-2-rapid-recap",
+      "layout": "hero-hook",
+      "kicker": "NHỊP MỞ ĐẦU · LỆNH #016 ETHUSD & #017 US500",
+      "heading": "BÀI TEST KIÊN NHẪN · ĐI NGANG BÀO MÒN",
+      "accent": "amber",
+      "midnight": {
+        "kicker": "NHỊP MỞ ĐẦU · LỆNH #016 ETHUSD & #017 US500",
+        "headlineParts": [
+          "Bài test ",
+          "kiên nhẫn."
+        ],
+        "subtitle": "Thị trường đi ngang không bung xu hướng — thoát sớm giữ vốn thay vì cố gồng kỳ vọng.",
+        "quote": "“Khi thị trường chưa vào sóng, việc của trader không phải kiếm tiền — mà là mất ít nhất có thể.”",
+        "rapidRecap": {
+          "header": "2 LỆNH MỞ MÀN · CẮT LỖ NHẸ GIỮ MÁU (MT5 THẬT)",
+          "badge": "TỔNG -$0.24",
+          "leftLabel": "TỔNG 2 LỆNH ĐẦU",
+          "startBalance": 842.99,
+          "progressValue": "02 / 04",
+          "progressSub": "THOÁT SỚM · GIỮ KỶ LUẬT",
+          "footerLabel": "TỔNG 2 LỆNH MỞ ĐẦU (#016 ETHUSD · #017 US500)",
+          "items": [
+            {
+              "tradeNo": 16,
+              "symbol": "ETHUSD",
+              "displaySymbol": "ETHUSD",
+              "side": "BUY",
+              "timeframe": "H2",
+              "netProfit": -1.09,
+              "rMultiple": -0.17,
+              "reasonLabel": "THOÁT SỚM",
+              "note": "Từng xanh +33 giá rồi hụt đà — thoát sớm cứu 0.83R",
+              "atSec": 2.5,
+              "sparkline": [
+                1691.48,
+                1704.7,
+                1696.4,
+                1702.83,
+                1702.07,
+                1707.8,
+                1702.57,
+                1697.72,
+                1680.24,
+                1687.95,
+                1679.47,
+                1661.93,
+                1676.67
+              ]
+            },
+            {
+              "tradeNo": 17,
+              "symbol": "US500Cash",
+              "displaySymbol": "US500",
+              "side": "BUY",
+              "timeframe": "M15",
+              "netProfit": 0.85,
+              "rMultiple": 0.31,
+              "reasonLabel": "CHỐT GỌN",
+              "note": "Chốt gọn nhịp tăng ngắn quanh vùng 7,383",
+              "atSec": 7.7,
+              "sparkline": [
+                7375.02,
+                7371.48,
+                7372.35,
+                7373.98,
+                7376.97,
+                7384.72,
+                7388.73,
+                7381.85,
+                7383.73,
+                7388.72,
+                7383.48
+              ]
+            }
+          ]
+        }
+      },
+      "kpis": [
+        {
+          "label": "LỆNH #016",
+          "value": "-$1.09",
+          "subtext": "ETHUSD thoát sớm -0.17R",
+          "accent": "red"
+        },
+        {
+          "label": "LỆNH #017",
+          "value": "+$0.85",
+          "subtext": "US500 chốt gọn +0.31R",
+          "accent": "green"
+        }
+      ],
+      "narration": [
+        "Mở màn tập 5 là hai nhịp đi ngang khá khó chịu.",
+        "Lệnh #16 mua ETH từng xanh 33 giá rồi yếu đà, mình thoát sớm âm 1,09$; còn lệnh #17 mua US500 chốt gọn lãi 0,85$."
+      ],
+      "callout": {
+        "text": "Thoát sớm khi đà yếu giúp 2 lệnh đi ngang đầu tiên chỉ hao hụt -$0.24.",
+        "kind": "note",
+        "accent": "amber"
+      }
+    },
+    {
+      "id": "zone-3-trade-018",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #018 · USDJPY BUY H1 · TÂM LÝ NUÔI SÓNG",
+      "heading": "LỆNH #018 · GỒNG LÃI +61 PIP RỒI VỀ HÒA VỐN",
+      "accent": "amber",
+      "image": "images/trade-wave-018.png",
+      "tradeData": {
+        "positionId": 1028692112,
+        "accountLogin": 89134209,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "magic": 96045,
+        "volume": 0.04,
+        "digits": 3,
+        "entryTimeIso": "2026-12-02T09:00:00Z",
+        "exitTimeIso": "2026-12-02T22:00:00Z",
+        "entryTimeMsc": 1796202000755,
+        "exitTimeMsc": 1796248800557,
+        "holdMinutes": 780,
+        "entryPrice": 160.851,
+        "exitPrice": 160.812,
+        "sl": 160.552,
+        "tp": 0,
+        "initialSl": 160.552,
+        "grossProfit": -0.97,
+        "commission": 0,
+        "swap": 0,
+        "fee": 0,
+        "netProfit": -0.97,
+        "exitReason": "MANUAL",
+        "pipsMoved": -3.9,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": -0.13,
+        "rEstimated": false,
+        "waveTimeframe": "H1",
+        "inTradeCandleCount": 15,
+        "mfePrice": 161.466,
+        "maePrice": 160.695,
+        "mfePips": 61.5,
+        "maePips": 15.6,
+        "wave": [
+          {
+            "t": 1796198400,
+            "o": 160.716,
+            "h": 160.853,
+            "l": 160.705,
+            "c": 160.833
+          },
+          {
+            "t": 1796202000,
+            "o": 160.832,
+            "h": 160.851,
+            "l": 160.695,
+            "c": 160.834
+          },
+          {
+            "t": 1796205600,
+            "o": 160.833,
+            "h": 161.045,
+            "l": 160.833,
+            "c": 161.036
+          },
+          {
+            "t": 1796209200,
+            "o": 161.035,
+            "h": 161.288,
+            "l": 161.031,
+            "c": 161.272
+          },
+          {
+            "t": 1796212800,
+            "o": 161.271,
+            "h": 161.442,
+            "l": 161.271,
+            "c": 161.368
+          },
+          {
+            "t": 1796216400,
+            "o": 161.369,
+            "h": 161.466,
+            "l": 161.305,
+            "c": 161.416
+          },
+          {
+            "t": 1796220000,
+            "o": 161.416,
+            "h": 161.421,
+            "l": 161.316,
+            "c": 161.348
+          },
+          {
+            "t": 1796223600,
+            "o": 161.348,
+            "h": 161.41,
+            "l": 160.801,
+            "c": 161.276
+          },
+          {
+            "t": 1796227200,
+            "o": 161.275,
+            "h": 161.275,
+            "l": 160.784,
+            "c": 160.955
+          },
+          {
+            "t": 1796230800,
+            "o": 160.954,
+            "h": 160.989,
+            "l": 160.778,
+            "c": 160.811
+          },
+          {
+            "t": 1796234400,
+            "o": 160.81,
+            "h": 160.968,
+            "l": 160.777,
+            "c": 160.936
+          },
+          {
+            "t": 1796238000,
+            "o": 160.937,
+            "h": 160.97,
+            "l": 160.792,
+            "c": 160.849
+          },
+          {
+            "t": 1796241600,
+            "o": 160.849,
+            "h": 160.858,
+            "l": 160.74,
+            "c": 160.831
+          },
+          {
+            "t": 1796245200,
+            "o": 160.831,
+            "h": 160.847,
+            "l": 160.767,
+            "c": 160.81
+          },
+          {
+            "t": 1796248800,
+            "o": 160.809,
+            "h": 160.837,
+            "l": 160.784,
+            "c": 160.835
+          }
+        ],
+        "inTradeWave": [
+          {
+            "t": 1796198400,
+            "o": 160.716,
+            "h": 160.853,
+            "l": 160.705,
+            "c": 160.833
+          },
+          {
+            "t": 1796202000,
+            "o": 160.832,
+            "h": 160.851,
+            "l": 160.695,
+            "c": 160.834
+          },
+          {
+            "t": 1796205600,
+            "o": 160.833,
+            "h": 161.045,
+            "l": 160.833,
+            "c": 161.036
+          },
+          {
+            "t": 1796209200,
+            "o": 161.035,
+            "h": 161.288,
+            "l": 161.031,
+            "c": 161.272
+          },
+          {
+            "t": 1796212800,
+            "o": 161.271,
+            "h": 161.442,
+            "l": 161.271,
+            "c": 161.368
+          },
+          {
+            "t": 1796216400,
+            "o": 161.369,
+            "h": 161.466,
+            "l": 161.305,
+            "c": 161.416
+          },
+          {
+            "t": 1796220000,
+            "o": 161.416,
+            "h": 161.421,
+            "l": 161.316,
+            "c": 161.348
+          },
+          {
+            "t": 1796223600,
+            "o": 161.348,
+            "h": 161.41,
+            "l": 160.801,
+            "c": 161.276
+          },
+          {
+            "t": 1796227200,
+            "o": 161.275,
+            "h": 161.275,
+            "l": 160.784,
+            "c": 160.955
+          },
+          {
+            "t": 1796230800,
+            "o": 160.954,
+            "h": 160.989,
+            "l": 160.778,
+            "c": 160.811
+          },
+          {
+            "t": 1796234400,
+            "o": 160.81,
+            "h": 160.968,
+            "l": 160.777,
+            "c": 160.936
+          },
+          {
+            "t": 1796238000,
+            "o": 160.937,
+            "h": 160.97,
+            "l": 160.792,
+            "c": 160.849
+          },
+          {
+            "t": 1796241600,
+            "o": 160.849,
+            "h": 160.858,
+            "l": 160.74,
+            "c": 160.831
+          },
+          {
+            "t": 1796245200,
+            "o": 160.831,
+            "h": 160.847,
+            "l": 160.767,
+            "c": 160.81
+          },
+          {
+            "t": 1796248800,
+            "o": 160.809,
+            "h": 160.837,
+            "l": 160.784,
+            "c": 160.835
+          }
+        ],
+        "featuredIn": null,
+        "featuredAt": null,
+        "tradeNo": 18,
+        "balanceAfter": 841.78,
+        "cumNetProfit": -158.24,
+        "cumR": -5.36
+      },
+      "midnight": {
+        "kicker": "LỆNH #018 · USDJPY BUY H1 · TÂM LÝ NUÔI SÓNG",
+        "headlineParts": [
+          "Gồng lãi 61 pip, ",
+          "rồi về hòa vốn."
+        ],
+        "subtitle": "Cái giá của đánh theo xu hướng: không chốt non để săn sóng lớn, chấp nhận lãi có thể bay hết.",
+        "quote": "“Đau hơn cả dính SL là nhìn +61 pip trôi sạch — nhưng nếu cứ chốt non, sẽ không bao giờ ăn được sóng 5R.”",
+        "newsFlash": {
+          "tag": "TRIẾT LÝ TREND FOLLOWING",
+          "text": "Muốn ăn sóng dài phải chấp nhận không chốt non — dù nhiều lần lãi lớn quay về số 0",
+          "accent": "gold",
+          "at": 0.08
+        },
+        "taOverlays": [
+          {
+            "type": "callout",
+            "candleIdx": 5,
+            "anchor": "high",
+            "place": "above",
+            "label": "ĐỈNH +61.5 PIP (+2.05R) · NUÔI SÓNG",
+            "color": "green",
+            "atProgress": 0.36
+          },
+          {
+            "type": "range",
+            "low": 160.812,
+            "high": 161.466,
+            "side": "right",
+            "labelYFrac": 0.32,
+            "label": "↕ XÓA SẠCH +61 PIP",
+            "color": "gold",
+            "atProgress": 0.68
+          }
+        ],
+        "verdictBadge": "THOÁT GẦN HÒA VỐN · -0.13R",
+        "verdictCorner": "top-left",
+        "progressValue": "03 / 04"
+      },
+      "narration": [
+        "Nỗi đau lớn nhất của phương pháp đánh theo xu hướng nằm ở lệnh #18 mua USDJPY.",
+        "Giá chạy đẹp hơn 61 pip, vượt mốc 2R — nhưng mình không chốt non, chấp nhận nuôi sóng lớn.",
+        "Nào ngờ thị trường quay đầu xóa sạch toàn bộ lãi nổi, phải thoát gần hòa vốn âm nhẹ 0,97$ — cảm giác thực sự bào mòn hơn cả dính cắt lỗ!"
+      ],
+      "badge": {
+        "text": "-$0.97 (-0.13R)",
+        "color": "amber",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Từng lãi +61.5 pip (+2.05R) rồi quay đầu thoát gần hòa vốn -$0.97.",
+        "kind": "note",
+        "accent": "amber"
+      },
+      "notes": [
+        "Lãi đỉnh +61.5 pip · Giữ 13 giờ"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "hòa vốn",
+        "gain": 0.42
+      }
+    },
+    {
+      "id": "zone-4-trade-019",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #019 · US500 BUY M15 · BẪY TÂM LÝ TRẢ THÙ",
+      "heading": "LỆNH #019 · CÙNG MỐC 7,375 NHƯNG GÃY SL -1.00R",
+      "accent": "red",
+      "image": "images/trade-wave-019.png",
+      "tradeData": {
+        "positionId": 1028858201,
+        "accountLogin": 89134209,
+        "symbol": "US500Cash",
+        "side": "BUY",
+        "magic": 96112,
+        "volume": 0.1,
+        "digits": 2,
+        "entryTimeIso": "2026-12-03T11:00:00Z",
+        "exitTimeIso": "2026-12-03T13:31:21Z",
+        "entryTimeMsc": 1796295600648,
+        "exitTimeMsc": 1796304681714,
+        "holdMinutes": 151.4,
+        "entryPrice": 7375.03,
+        "exitPrice": 7341.48,
+        "sl": 7341.61,
+        "tp": 0,
+        "initialSl": 7341.61,
+        "grossProfit": -3.36,
+        "commission": 0,
+        "swap": 0,
+        "fee": 0,
+        "netProfit": -3.36,
+        "exitReason": "SL",
+        "pipsMoved": -33.6,
+        "moveUnit": "giá",
+        "slippagePips": 0.1,
+        "rMultiple": -1,
+        "rEstimated": false,
+        "waveTimeframe": "M15",
+        "inTradeCandleCount": 12,
+        "mfePrice": 7386.73,
+        "maePrice": 7322.85,
+        "mfePips": 11.7,
+        "maePips": 52.2,
+        "wave": [
+          {
+            "t": 1796294700,
+            "o": 7383.6,
+            "h": 7384.48,
+            "l": 7373.85,
+            "c": 7374.1
+          },
+          {
+            "t": 1796295600,
+            "o": 7373.85,
+            "h": 7386.73,
+            "l": 7373.23,
+            "c": 7384.47
+          },
+          {
+            "t": 1796296500,
+            "o": 7384.23,
+            "h": 7385.23,
+            "l": 7370.73,
+            "c": 7378.6
+          },
+          {
+            "t": 1796297400,
+            "o": 7378.48,
+            "h": 7382.48,
+            "l": 7370.85,
+            "c": 7372.22
+          },
+          {
+            "t": 1796298300,
+            "o": 7372.35,
+            "h": 7376.23,
+            "l": 7349.22,
+            "c": 7350.47
+          },
+          {
+            "t": 1796299200,
+            "o": 7350.23,
+            "h": 7361.98,
+            "l": 7341.97,
+            "c": 7361.73
+          },
+          {
+            "t": 1796300100,
+            "o": 7361.6,
+            "h": 7366.98,
+            "l": 7357.1,
+            "c": 7365.6
+          },
+          {
+            "t": 1796301000,
+            "o": 7365.47,
+            "h": 7366.85,
+            "l": 7354.73,
+            "c": 7358.35
+          },
+          {
+            "t": 1796301900,
+            "o": 7358.48,
+            "h": 7360.85,
+            "l": 7352.22,
+            "c": 7352.48
+          },
+          {
+            "t": 1796302800,
+            "o": 7352.47,
+            "h": 7354.73,
+            "l": 7348.35,
+            "c": 7350.97
+          },
+          {
+            "t": 1796303700,
+            "o": 7350.98,
+            "h": 7354.98,
+            "l": 7348.85,
+            "c": 7349.22
+          },
+          {
+            "t": 1796304600,
+            "o": 7348.98,
+            "h": 7349.73,
+            "l": 7322.85,
+            "c": 7338.73
+          }
+        ],
+        "inTradeWave": [
+          {
+            "t": 1796294700,
+            "o": 7383.6,
+            "h": 7384.48,
+            "l": 7373.85,
+            "c": 7374.1
+          },
+          {
+            "t": 1796295600,
+            "o": 7373.85,
+            "h": 7386.73,
+            "l": 7373.23,
+            "c": 7384.47
+          },
+          {
+            "t": 1796296500,
+            "o": 7384.23,
+            "h": 7385.23,
+            "l": 7370.73,
+            "c": 7378.6
+          },
+          {
+            "t": 1796297400,
+            "o": 7378.48,
+            "h": 7382.48,
+            "l": 7370.85,
+            "c": 7372.22
+          },
+          {
+            "t": 1796298300,
+            "o": 7372.35,
+            "h": 7376.23,
+            "l": 7349.22,
+            "c": 7350.47
+          },
+          {
+            "t": 1796299200,
+            "o": 7350.23,
+            "h": 7361.98,
+            "l": 7341.97,
+            "c": 7361.73
+          },
+          {
+            "t": 1796300100,
+            "o": 7361.6,
+            "h": 7366.98,
+            "l": 7357.1,
+            "c": 7365.6
+          },
+          {
+            "t": 1796301000,
+            "o": 7365.47,
+            "h": 7366.85,
+            "l": 7354.73,
+            "c": 7358.35
+          },
+          {
+            "t": 1796301900,
+            "o": 7358.48,
+            "h": 7360.85,
+            "l": 7352.22,
+            "c": 7352.48
+          },
+          {
+            "t": 1796302800,
+            "o": 7352.47,
+            "h": 7354.73,
+            "l": 7348.35,
+            "c": 7350.97
+          },
+          {
+            "t": 1796303700,
+            "o": 7350.98,
+            "h": 7354.98,
+            "l": 7348.85,
+            "c": 7349.22
+          },
+          {
+            "t": 1796304600,
+            "o": 7348.98,
+            "h": 7349.73,
+            "l": 7322.85,
+            "c": 7338.73
+          }
+        ],
+        "featuredIn": null,
+        "featuredAt": null,
+        "tradeNo": 19,
+        "balanceAfter": 838.42,
+        "cumNetProfit": -161.6,
+        "cumR": -6.36
+      },
+      "midnight": {
+        "kicker": "LỆNH #019 · US500 BUY M15 · BẪY TÂM LÝ TRẢ THÙ",
+        "headlineParts": [
+          "Cái bẫy ức chế ",
+          "sau cú quay xe."
+        ],
+        "subtitle": "Đúng mốc 7,375 vừa thắng ở lệnh #17, lần này phá vỡ giả quét thẳng SL cứng -1.00R.",
+        "quote": "“Lúc ức chế nhất sau chuỗi thua là lúc dễ nhồi gỡ nhất — cắt gọn -$3.36 là giữ mạng cho cả tài khoản.”",
+        "newsFlash": {
+          "tag": "TÂM LÝ GIAO DỊCH",
+          "text": "Cùng 1 vùng giá nhưng mỗi lệnh là 1 xác suất độc lập — tuyệt đối không nhồi gỡ hay dời SL",
+          "accent": "gold",
+          "at": 0.08
+        },
+        "taOverlays": [
+          {
+            "type": "zone",
+            "low": 7374,
+            "high": 7387,
+            "label": "BẪY PHÁ VỠ GIẢ · MỐC 7,375",
+            "color": "red",
+            "atProgress": 0.24
+          },
+          {
+            "type": "callout",
+            "candleIdx": 5,
+            "anchor": "low",
+            "place": "above",
+            "label": "CHẠM SÁT SL 7,341.97 RỒI HỒI GIẢ",
+            "color": "gold",
+            "atProgress": 0.5
+          }
+        ],
+        "verdictBadge": "KHỚP SL CỨNG · -1.00R",
+        "verdictCorner": "top-right",
+        "progressValue": "04 / 04"
+      },
+      "narration": [
+        "Ngay sau đó ở lệnh #19, vẫn đúng vùng mua US500 quanh 7.375 từng thắng ở lệnh 17.",
+        "Nhưng lần này giá phá vỡ giả rồi cắm thẳng khớp *cắt lỗ* cứng âm 1R, lỗ 3,36$.",
+        "Đúng lúc ức chế nhất, giữ kỷ luật không nhồi gỡ giúp cả 4 kèo sóng gió chỉ mất đúng 4,57$."
+      ],
+      "badge": {
+        "text": "-$3.36 (-1.00R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Cắt gọn SL cứng -$3.36 (-1.00R) — không để ức chế biến lỗ nhỏ thành cháy tài khoản.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -33.5 giá · Giữ 2 giờ 31 phút"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG KẾT TẬP 05 · MỐC 019 / 100 LỆNH MT5",
+      "heading": "CHỊU CHUỖI THUA ĐỂ CHỜ SÓNG LỚN · MỐC #019",
+      "accent": "red",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44,
+          899.08,
+          892.27,
+          890.81,
+          890.86,
+          897.08,
+          901.57,
+          900.83,
+          901.84,
+          896.17,
+          897.55,
+          892.27,
+          842.99,
+          841.9,
+          842.75,
+          841.78,
+          838.42
+        ],
+        "results": [
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "W",
+          "W",
+          "W",
+          "L",
+          "W",
+          "L",
+          "W",
+          "L",
+          "L",
+          "L",
+          "W",
+          "L",
+          "L"
+        ],
+        "winRatePct": 31.6,
+        "totalR": -6.36,
+        "maxDdPct": 16.2
+      },
+      "midnight": {
+        "kicker": "TỔNG KẾT TẬP 05 · MỐC 019 / 100 LỆNH MT5",
+        "headlineParts": [
+          "Chịu chuỗi thua ",
+          "để chờ sóng lớn."
+        ],
+        "subtitle": "19 lệnh đầu: 13 đỏ, 6 xanh (Winrate 31.6%) — Số dư còn $838.42 nhờ khóa chặt rủi ro từng kèo.",
+        "episodeNet": -4.57,
+        "summaryRows": [
+          {
+            "tag": "#016",
+            "title": "ETHUSD BUY",
+            "detail": "H2  ·  THOÁT SỚM GIỮ VỐN",
+            "netProfit": -1.09,
+            "rMultiple": -0.17
+          },
+          {
+            "tag": "#017",
+            "title": "US500 BUY",
+            "detail": "M15  ·  CHỐT GỌN NHỊP TĂNG",
+            "netProfit": 0.85,
+            "rMultiple": 0.31
+          },
+          {
+            "tag": "#018",
+            "title": "USDJPY BUY",
+            "detail": "H1  ·  TỪNG +61 PIP · VỀ HÒA",
+            "netProfit": -0.97,
+            "rMultiple": -0.13
+          },
+          {
+            "tag": "#019",
+            "title": "US500 BUY",
+            "detail": "M15  ·  BẪY 7,375 · KHỚP SL",
+            "netProfit": -3.36,
+            "rMultiple": -1
+          }
+        ],
+        "ctaQuote": "“Gặp chuỗi 13 lệnh đỏ trên 19 kèo — bạn giữ kỷ luật chờ sóng lớn (A) hay đổi phương pháp (B)?”",
+        "finalePoll": {
+          "nextTradeNo": 20,
+          "nextLabel": "LỆNH TIẾP THEO · TẬP 6",
+          "title": "CHUỖI 13 LỆNH ĐỎ / 19 KÈO · BẠN CHỌN A HAY B?",
+          "optionA": "A · KIÊN TRÌ TREND FOLLOWING",
+          "subA": "Chấp nhận winrate thấp, giữ kỷ luật chờ sóng lớn",
+          "optionB": "B · DỪNG LẠI ĐỔI PHƯƠNG PHÁP",
+          "subB": "Không chịu nổi chuỗi thua bào mòn tâm lý",
+          "ctaBar": "THEO DÕI KÊNH  ·  SAO CHÉP QUA XM COPY TRADING (LINK Ở MÔ TẢ)"
+        }
+      },
+      "narration": [
+        "Khép lại tập 5 mốc 19 trên 100 lệnh, 13 lệnh đỏ, tỷ lệ thắng 31,6%, số dư còn 838,42$.",
+        "Bản chất của phương pháp đánh theo xu hướng là phải chịu nổi chuỗi thua lắt nhắt khó chịu để còn sống khi con sóng lớn tới.",
+        "Gặp chuỗi 13 lệnh thua như vậy — bạn chọn A: Kiên trì giữ hệ thống chờ sóng lớn, hay B: Đổi phương pháp ngay?",
+        "Bình luận A hoặc B bên dưới, theo dõi mình trên kênh và qua Copy Trade XM ở phần mô tả nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $838.42",
+        "color": "red",
+        "style": "underline"
+      },
+      "notes": [
+        "Winrate 31.6% · MaxDD -16.2%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình tới lệnh #100",
+        "subtext": "Cập nhật mỗi ngày · Minh bạch dữ liệu thật MT5",
+        "buttonText": "Theo dõi kênh",
+        "accent": "red"
+      }
+    }
+  ]
+}

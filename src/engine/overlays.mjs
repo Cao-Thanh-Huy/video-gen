@@ -1,4 +1,5 @@
 import { FONT_CATALOG } from '../core/config.mjs';
+import { isVietnameseCompoundPair } from './captions.mjs';
 import { applyEasing, clamp, lerp } from './motion-fx.mjs';
 
 /**
@@ -22,9 +23,9 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
   ctx.fillStyle = theme?.sky || '#0284C7';
   ctx.fillRect(0, 0, plane.width * progress, 4.5);
 
-  const py = 14;
-  const fontSize = plane.isPortrait ? 18 : 13;
-  const pillH = plane.isPortrait ? 38 : 28;
+  const py = plane.isCompactVertical ? 18 : 14;
+  const fontSize = plane.isPortrait ? 18 : (plane.isCompactVertical ? 16 : 13);
+  const pillH = plane.isPortrait ? 38 : (plane.isCompactVertical ? 34 : 28);
 
   // Pill tiến độ nhỏ gọn góc trên trái
   const label = typeof hudCfg === 'string'
@@ -49,7 +50,7 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.globalAlpha *= pulse;
     ctx.fillStyle = theme?.green || '#22C55E';
     ctx.beginPath();
-    ctx.arc(px + 15, py + pillH / 2, plane.isPortrait ? 5.5 : 4.2, 0, Math.PI * 2);
+    ctx.arc(px + 15, py + pillH / 2, plane.isPortrait ? 5.5 : (plane.isCompactVertical ? 4.8 : 4.2), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -103,6 +104,64 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.textBaseline = 'middle';
     ctx.fillText(balText, bx + bw / 2, py + pillH / 2 + 0.5);
 
+    // Thanh mở khóa bí ẩn [#1 ?] [#2 ?] [#3 ?] ở giữa HUD (Zeigarnik Effect giữ người xem tới lệnh cuối!)
+    const evList = Array.isArray(acct.events) ? acct.events : [];
+    if (evList.length >= 2 && evList.length <= 4 && !plane.isPortrait) {
+      const chipGap = 8;
+      const chipFont = plane.isCompactVertical ? 14 : 12;
+      const chipW = plane.isCompactVertical ? 114 : 98;
+      const totalStripW = evList.length * chipW + (evList.length - 1) * chipGap;
+      const leftBound = label ? (24 + Math.min(plane.width * 0.42, 340) + 52) : 24;
+      const rightBound = bx - 14;
+      if (rightBound - leftBound >= totalStripW + 8) {
+        const stripX = Math.round((leftBound + rightBound - totalStripW) / 2);
+        const activeTradeNo = shot?.layers?.find(l => l.type === 'live_candlestick' && l.trade)?.trade?.tradeNo ?? null;
+
+        evList.forEach((ev, idx) => {
+          const cx = stripX + idx * (chipW + chipGap);
+          const unlocked = globalTime >= ev.hitTime;
+          const isCurrent = !unlocked && !shot?.isColdOpen && activeTradeNo === ev.tradeNo;
+          const unlockElapsed = unlocked ? (globalTime - ev.hitTime) : -1;
+          const popScale = unlocked && unlockElapsed < 0.40
+            ? lerp(0.84, 1.0, applyEasing(clamp(unlockElapsed / 0.36, 0, 1), 'out-back'))
+            : 1.0;
+
+          const isWin = Number(ev.delta || 0) >= 0;
+          const resCol = isWin ? (theme?.green || '#15803D') : (theme?.red || '#DC2626');
+          const absDelta = Math.abs(Number(ev.delta || 0));
+          const chipLabel = unlocked
+            ? `#${ev.tradeNo} ${isWin ? '+' : '-'}$${absDelta >= 10 ? absDelta.toFixed(0) : absDelta.toFixed(2)}`
+            : `#${ev.tradeNo}  ?`;
+
+          ctx.save();
+          ctx.translate(cx + chipW / 2, py + pillH / 2);
+          ctx.scale(popScale, popScale);
+          ctx.fillStyle = unlocked
+            ? (isWin
+                ? (theme?.isDark ? 'rgba(20, 83, 45, 0.86)' : 'rgba(220, 252, 231, 0.96)')
+                : (theme?.isDark ? 'rgba(127, 29, 29, 0.86)' : 'rgba(254, 226, 226, 0.96)'))
+            : (theme?.isDark ? 'rgba(15, 23, 42, 0.86)' : 'rgba(255, 255, 255, 0.90)');
+          ctx.strokeStyle = unlocked
+            ? resCol
+            : (isCurrent ? '#F59E0B' : (theme?.isDark ? 'rgba(148, 163, 184, 0.34)' : 'rgba(30, 28, 26, 0.16)'));
+          ctx.lineWidth = unlocked || isCurrent ? 2.0 : 1.3;
+          ctx.beginPath();
+          ctx.roundRect(-chipW / 2, -pillH / 2, chipW, pillH, pillH / 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `700 ${chipFont}px "${FONT_CATALOG.sansBold.family}"`;
+          ctx.fillStyle = unlocked
+            ? (theme?.isDark ? '#FFFFFF' : resCol)
+            : (isCurrent ? '#D97706' : (theme?.isDark ? '#FACC15' : '#475569'));
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(chipLabel, 0, 0.5, chipW - 14);
+          ctx.restore();
+        });
+      }
+    }
+
     // Pop-up biến động (+$14.86 / -$6.30) bay nổi ngay bên dưới pill khi lệnh vừa chốt!
     if (activeDelta !== null && deltaElapsed < 2.6) {
       const popIn = applyEasing(clamp(deltaElapsed / 0.25, 0, 1), 'out-back');
@@ -137,10 +196,12 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.save();
     ctx.globalAlpha *= 0.62;
     ctx.fillStyle = theme?.muted || '#64748B';
-    ctx.font = `600 ${plane.isPortrait ? 16 : 11.5}px "${FONT_CATALOG.sans.family}"`;
+    ctx.font = `600 ${plane.isPortrait ? 16 : (plane.isCompactVertical ? 14.5 : 11.5)}px "${FONT_CATALOG.sans.family}"`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    const discY = plane.isPortrait ? plane.height - 395 : plane.height - 6;
+    const discY = plane.isPortrait
+      ? plane.height - 395
+      : (plane.isCompactVertical ? plane.height - 14 : plane.height - 6);
     ctx.fillText(disclaimerText, plane.width / 2, discY, plane.width - 80);
     ctx.restore();
   }
@@ -150,10 +211,12 @@ export function drawPersistentHud(ctx, plane, project, shot, globalTime, theme) 
     ctx.save();
     ctx.globalAlpha *= 0.42;
     ctx.fillStyle = theme?.muted || '#64748B';
-    ctx.font = `700 ${plane.isPortrait ? 18 : 12.5}px "${FONT_CATALOG.sansBold.family}"`;
+    ctx.font = `700 ${plane.isPortrait ? 18 : (plane.isCompactVertical ? 15 : 12.5)}px "${FONT_CATALOG.sansBold.family}"`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    const wmY = plane.isPortrait ? plane.height - 420 : plane.height - 8;
+    const wmY = plane.isPortrait
+      ? plane.height - 420
+      : (plane.isCompactVertical ? plane.height - 16 : plane.height - 8);
     ctx.fillText(project.channelBrand.trim(), plane.width - 24, wmY);
     ctx.restore();
   }
@@ -295,6 +358,10 @@ export function buildKaraokeChunks(words, lead, shot, maxWordsPerChunk) {
     let idx = 0;
     while (idx < cl.length) {
       let endIdx = Math.min(cl.length, idx + targetPerPart);
+      // Tránh cắt đôi từ ghép Tiếng Việt (vd: "vượt | bão", "thị | trường")
+      if (endIdx < cl.length && endIdx - idx > 2 && isVietnameseCompoundPair(cl[endIdx - 1].text, cl[endIdx].text)) {
+        endIdx -= 1;
+      }
       // Không bao giờ để phần còn lại chỉ có đúng 1 từ mồ côi
       if (cl.length - endIdx === 1) {
         endIdx = (endIdx - idx > 2) ? endIdx - 1 : cl.length;
@@ -321,7 +388,7 @@ export function drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme
   const tVoice = globalTime - lead;
   if (tVoice < -0.05) return;
 
-  const maxWordsPerChunk = plane.isPortrait ? 5 : 8;
+  const maxWordsPerChunk = plane.isPortrait ? 5 : (plane.isCompactVertical ? 6 : 8);
   const chunks = buildKaraokeChunks(words, lead, shot, maxWordsPerChunk);
   if (!chunks.length) return;
 
@@ -339,10 +406,10 @@ export function drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme
   }
   if (!activeChunk || !activeChunk.length) return;
 
-  const fontSize = plane.isPortrait ? 34 : 22;
-  const gap = plane.isPortrait ? 12 : 9;
-  const padX = plane.isPortrait ? 26 : 22;
-  const boxH = plane.isPortrait ? 66 : 44;
+  const fontSize = plane.isPortrait ? 34 : (plane.isFeed45 ? 30 : (plane.isSquare ? 28 : 22));
+  const gap = plane.isPortrait ? 12 : (plane.isCompactVertical ? 10 : 9);
+  const padX = plane.isPortrait ? 26 : (plane.isCompactVertical ? 24 : 22);
+  const boxH = plane.isPortrait ? 66 : (plane.isFeed45 ? 60 : (plane.isSquare ? 56 : 44));
 
   ctx.save();
   ctx.font = `700 ${fontSize}px "${FONT_CATALOG.sansBold.family}"`;
@@ -353,10 +420,14 @@ export function drawKaraokeCaptions(ctx, plane, project, shot, globalTime, theme
   const scaleFit = totalTextW + padX * 2 > maxBoxW ? maxBoxW / (totalTextW + padX * 2) : 1;
   const boxW = Math.min(maxBoxW, totalTextW + padX * 2);
   const bx = (plane.width - boxW) / 2;
-  // Safe-zone: 16:9 thoáng trên thanh tua YT/FB, 9:16 nằm trên vùng UI đáy ~20% của FB Reels / YT Shorts
+  // Safe-zone: 16:9 thoáng trên thanh tua YT/FB, 1:1 & 4:5 gọn đáy Feed trên disclaimer, 9:16 nằm trên vùng UI đáy Reels/Shorts
   const by = plane.isPortrait
     ? Math.round(plane.height - boxH - 460)
-    : (plane.height - boxH - 26);
+    : (plane.isFeed45
+        ? Math.round(plane.height - boxH - 48)
+        : (plane.isSquare
+            ? Math.round(plane.height - boxH - 42)
+            : (plane.height - boxH - 26)));
 
   ctx.fillStyle = theme?.captionBg || 'rgba(15, 23, 42, 0.86)';
   ctx.beginPath();

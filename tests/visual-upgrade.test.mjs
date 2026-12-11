@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { ASSETS_DIR, PROJECTS_DIR } from '../src/core/config.mjs';
-import { THEME_PRESET_NAMES, loadAndValidateProject } from '../src/core/schema.mjs';
+import { THEME_PRESET_NAMES, getDesignPlane, loadAndValidateProject } from '../src/core/schema.mjs';
 import { synthesizeProceduralSfxWav } from '../src/engine/audio-sfx.mjs';
 import { createProjectPainter } from '../src/engine/canvas-renderer.mjs';
 import { prepareSketchAsset } from '../src/engine/sketch-tracer.mjs';
@@ -285,7 +285,7 @@ test('Quy tắc giao dịch biểu đồ động: lệnh thắng tuyệt đối 
   assert.ok(midPeak.liveNet > 0, `Live P&L lúc đỉnh xanh đầu phiên phải dương, nhận được ${midPeak.liveNet}`);
 });
 
-test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đề không spoiler, Bot thoại theo lệnh & Thumbnail 1280x720', () => {
+test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đề không spoiler, Bot thoại theo lệnh & Thumbnail dọc 9:16 (1080x1920)', async () => {
   // 1. Kiểm tra warpTradeProgress & inverseWarpTradeProgress khép kín
   const eventP = getEventCandleProgress(16);
   const dramaRatio = 0.48;
@@ -322,13 +322,17 @@ test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đ
     assert.ok(botAtDrama.line.includes('29.5'), `Lời thoại Bot phải nhắc đúng 29.5 pip: "${botAtDrama.line}"`);
   }
 
-  // 3. Thumbnail 1280x720 PNG tự động
+  // 3. Thumbnail Poster dọc 9:16 (1080x1920) PNG tự động
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-v4-'));
   try {
-    const thumbPath = generateEpisodeThumbnail(manifest, path.join(tmpDir, 'thumbnail.png'));
+    const thumbPath = await generateEpisodeThumbnail(manifest, path.join(tmpDir, 'thumbnail.png'));
     assert.ok(fs.existsSync(thumbPath) && fs.statSync(thumbPath).size > 20000);
-    const sig = fs.readFileSync(thumbPath).subarray(0, 8);
-    assert.equal(sig.toString('hex'), '89504e470d0a1a0a', 'Thumbnail phải là file PNG hợp lệ');
+    const hdr = fs.readFileSync(thumbPath).subarray(0, 24);
+    assert.equal(hdr.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Thumbnail phải là file PNG hợp lệ');
+    const pngW = hdr.readUInt32BE(16);
+    const pngH = hdr.readUInt32BE(20);
+    assert.equal(pngW, 1080, `Thumbnail rộng phải là 1080px, nhận ${pngW}`);
+    assert.equal(pngH, 1920, `Thumbnail cao phải là 1920px (9:16), nhận ${pngH}`);
 
     // Kiểm tra thêm các SFX mới click + bell + heartbeat + riser + page_turn
     const wavPath = path.join(tmpDir, 'sfx-v4.wav');
@@ -349,8 +353,8 @@ test('Nâng cấp v4: đồng bộ 2 mốc giọng đọc (dramaRatio), tiêu đ
   }
 });
 
-test('Nâng cấp v5 Broadcast & Real-MT5: phát âm "e rờ", R-Meter thật, nến MT5 <=20 cây, phụ đề không cắt từ ghép & Bot không spoil sớm', () => {
-  // 1. Phát âm Tiếng Việt "R" -> "e rờ" (không đọc thành "rờ"/"giờ") + hỗ trợ khung TF M5/M15/H1
+test('Nâng cấp v5 Broadcast & Real-MT5: phát âm "rờ", R-Meter thật, nến MT5 <=20 cây, phụ đề không cắt từ ghép & Bot không spoil sớm', () => {
+  // 1. Phát âm Tiếng Việt "R" -> "rờ" tự nhiên kiểu dân trade Việt + hỗ trợ khung TF M5/M15/H1
   const py = getPythonBinary();
   const pyRes = spawnSync(
     py,
@@ -360,15 +364,16 @@ test('Nâng cấp v5 Broadcast & Real-MT5: phát âm "e rờ", R-Meter thật, n
       'import importlib.util; ' +
       `spec = importlib.util.spec_from_file_location("vt", ${JSON.stringify(path.join(STUDIO_ROOT, 'src', 'pipeline', 'vieneu-tts.py'))}); ` +
       'vt = importlib.util.module_from_spec(spec); spec.loader.exec_module(vt); ' +
-      'print(vt.normalize_vi_spoken("Cắt lỗ -1,05R và chốt lời +2,48R trên khung M15 tỷ lệ R:R 1:2"))'
+      'print(vt.normalize_vi_spoken("Cắt lỗ -1,05R và chốt lời +2,48R trên khung M15 tỷ lệ R:R 1:2, lỗ R giảm mạnh"))'
     ],
     { encoding: 'utf8' }
   );
   assert.equal(pyRes.status, 0, pyRes.stderr);
   const spoken = pyRes.stdout.trim();
-  assert.ok(spoken.includes('e rờ'), `Phải phiên âm R thành "e rờ": ${spoken}`);
+  assert.ok(spoken.includes('rờ') && !spoken.includes('e rờ'), `Phải phiên âm R thành "rờ" (không dùng "e rờ"): ${spoken}`);
   assert.ok(spoken.includes('mờ mười lăm'), `Phải phiên âm M15 thành "mờ mười lăm": ${spoken}`);
-  assert.ok(spoken.includes('e rờ trên e rờ'), `Phải phiên âm R:R thành "e rờ trên e rờ": ${spoken}`);
+  assert.ok(spoken.includes('rờ trên rờ'), `Phải phiên âm R:R thành "rờ trên rờ": ${spoken}`);
+  assert.ok(spoken.includes('lỗ rờ'), `Phải phiên âm "lỗ R" thành "lỗ rờ": ${spoken}`);
 
   // 2. R-Meter tính chuẩn từ khoảng cách SL/TP thật
   const b1 = computeTradeRMeterBounds({ entryPrice: 82450, sl: 82250, tp: 82950, netProfit: -6.3, rMultiple: -1.05, exitReason: 'SL' });
@@ -431,4 +436,142 @@ test('Nâng cấp v5 Broadcast & Real-MT5: phát âm "e rờ", R-Meter thật, n
   const line2 = chunks[1].map(w => w.text).join(' ');
   assert.ok(line1.includes('ổn định,'), `Không được cắt đôi từ ghép "ổn định," ở dòng 1: "${line1}"`);
   assert.ok(!line2.startsWith('định'), `Dòng 2 không được mở đầu bằng âm tiết rơi "định": "${line2}"`);
+});
+
+test('Nâng cấp v7 Voice Fluency: chuẩn hóa song ngữ tự nhiên, số thập phân Việt & Fluency Guard bắt ngắt giữa MT5', () => {
+  const py = getPythonBinary();
+  const pyCode = `
+import importlib.util, json, numpy as np
+spec = importlib.util.spec_from_file_location("vt", ${JSON.stringify(path.join(STUDIO_ROOT, 'src', 'pipeline', 'vieneu-tts.py'))})
+vt = importlib.util.module_from_spec(spec); spec.loader.exec_module(vt)
+
+samples = {
+  "s0": vt.normalize_vi_spoken("CEO Nvidia Jensen Huang tăng 30%, kéo Bitcoin và ETH giật sóng."),
+  "s1": vt.normalize_vi_spoken("Tài khoản $1,000 chạy Bot MT5 vừa đóng 3 lệnh!"),
+  "s2": vt.normalize_vi_spoken("USDJPY ở 159,85 rồi âm 4,55$ và còn 905,44$ từ 1.810,68."),
+  "s3": vt.normalize_vi_spoken("Bot mua BTCUSD tại 63.873 trên khung S5.")
+}
+
+sr = 48000
+spoken_mt5 = vt.normalize_vi_spoken("Tài khoản 1.000$ chạy Bot MT5 vừa đóng ngay 3 lệnh mở màn trong hành trình 100 lệnh!")
+# Tạo sóng mượt liên tục 4.2s vs sóng cố tình chèn khoảng lặng 0.30s ngay giữa 'mờ tê' và 'năm' (~34% độ dài)
+t = np.arange(int(4.2 * sr), dtype=np.float32) / sr
+smooth_wav = (0.18 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+broken_wav = smooth_wav.copy()
+broken_wav[int(1.30 * sr):int(1.62 * sr)] = 0.0
+
+ev_smooth = vt.score_tts_fluency(vt.trim_and_fade_speech(smooth_wav, sr), sr, spoken_mt5)
+ev_broken = vt.score_tts_fluency(vt.trim_and_fade_speech(broken_wav, sr), sr, spoken_mt5)
+print(json.dumps({"samples": samples, "smooth": ev_smooth, "broken": ev_broken}, ensure_ascii=False))
+`;
+  const res = spawnSync(py, ['-c', pyCode], { encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr);
+  const out = JSON.parse(res.stdout.trim());
+
+  assert.ok(out.samples.s0.includes('CEO Nvidia Jensen Huang'), `Giữ song ngữ gốc cho sea-g2p: ${out.samples.s0}`);
+  assert.ok(out.samples.s0.includes('Bitcoin') && out.samples.s0.includes('e tê hát'), out.samples.s0);
+  assert.ok(out.samples.s1.includes('một nghìn đô') && out.samples.s1.includes('bot mờ tê năm'), out.samples.s1);
+  assert.ok(out.samples.s2.includes('phẩy tám lăm'), out.samples.s2);
+  assert.ok(out.samples.s2.includes('bốn phẩy năm lăm đô'), out.samples.s2);
+  assert.ok(out.samples.s2.includes('chín trăm lẻ năm phẩy bốn tư đô'), out.samples.s2);
+  assert.ok(out.samples.s2.includes('một nghìn tám trăm mười phẩy sáu tám'), out.samples.s2);
+  assert.ok(out.samples.s3.includes('bot mua Bitcoin') && out.samples.s3.includes('ét năm'), out.samples.s3);
+
+  assert.equal(out.smooth.protectedBreaks, 0);
+  assert.equal(out.smooth.unexpectedLongPauses, 0);
+  assert.ok(out.smooth.penalty <= 12.0, `Sóng mượt phải đạt chuẩn: ${JSON.stringify(out.smooth)}`);
+  assert.ok(out.broken.protectedBreaks >= 1, `Phải bắt được lỗi ngắt giữa 'mờ tê - năm': ${JSON.stringify(out.broken)}`);
+  assert.ok(out.broken.penalty >= 100.0, `Phạt nặng lỗi ngắt cụm MT5: ${JSON.stringify(out.broken)}`);
+});
+
+test('Hỗ trợ tỷ lệ gốc 1:1 (1080x1080) và 4:5 (1080x1350): bố cục cân đối, không đè phụ đề & 0 cảnh báo QA', () => {
+  const sampleEp = JSON.parse(
+    fs.readFileSync(path.join(STUDIO_ROOT, 'projects', 'tap-01-bao-tin-nvidia-16x9', 'episode.json'), 'utf8')
+  );
+  for (const [ratio, expW, expH, expPlaneH, maxSafeY] of [
+    ['1:1', 1080, 1080, 1280, 1140],
+    ['4:5', 1080, 1350, 1600, 1455]
+  ]) {
+    const ep = { ...sampleEp, ratio };
+    const manifest = compileEpisodeToManifest(ep, { voiceDurationSec: 70.75 });
+    assert.equal(manifest.width, expW);
+    assert.equal(manifest.height, expH);
+    const plane = getDesignPlane(manifest.width, manifest.height);
+    assert.equal(plane.ratioKind, ratio);
+    assert.equal(plane.height, expPlaneH);
+    assert.equal(plane.isCompactVertical, true);
+    assert.equal(plane.isPortrait, false);
+
+    // Xác minh mọi layer thẻ chính trong chart-focus và equity-scoreboard nằm gọn phía trên safe-zone phụ đề
+    for (const sh of manifest.shots) {
+      for (const l of sh.layers) {
+        if (typeof l.y === 'number' && typeof l.h === 'number') {
+          assert.ok(l.y + l.h <= maxSafeY, `${ratio} ${sh.id} layer ${l.type} tràn đáy: ${l.y + l.h} > ${maxSafeY}`);
+        }
+      }
+    }
+  }
+});
+
+test('Nâng cấp v8 Retention Hook + Midnight Capital đồng nhất: không nhảy màu giữa các cảnh, Sonic Hook boom & accountTimeline bỏ qua teaser', () => {
+  const ep = JSON.parse(
+    fs.readFileSync(path.join(STUDIO_ROOT, 'projects', 'tap-01-bao-tin-nvidia-4x5', 'episode.json'), 'utf8')
+  );
+  const manifest = compileEpisodeToManifest(ep, { voiceDurationSec: 60.6 });
+  const shot0 = manifest.shots[0];
+  assert.equal(manifest.theme, 'midnight-capital');
+  assert.equal(shot0.isColdOpen, true);
+  assert.equal(shot0.theme, undefined, 'Theme midnight-capital phải đồng nhất toàn bộ 5 cảnh, không override sang dark-fintech');
+  assert.ok(shot0.midnightMeta?.headlineParts?.length === 2, 'Phải truyền đủ metadata tiêu đề Split-Serif cho Midnight Capital');
+  assert.ok(shot0.layers.some(l => l.type === 'live_candlestick' && l.from === 0), 'Cold Open phải chạy nến ngay từ Frame 0');
+  assert.ok(manifest.sfx.some(s => s.kind === 'boom' && s.time <= 0.05), 'Phải có Sonic Hook boom ngay giây 0.02s');
+  assert.ok(!manifest.sfx.some(s => s.kind === 'marker' || s.kind === 'page_turn'), 'Theme Midnight Capital không dùng tiếng sột soạt bút bảng trắng');
+  // accountTimeline chỉ tính 3 lệnh thật (bỏ qua cảnh teaser Cold Open)
+  assert.equal(manifest.accountTimeline.events.length, 3, 'accountTimeline không được tính trùng lệnh teaser Cold Open');
+
+  // Tương thích ngược: nếu tập dùng whiteboard-pro có coldOpen vẫn giữ override dark-fintech + alarm
+  const wbEp = { ...ep, theme: 'whiteboard-pro' };
+  const wbManifest = compileEpisodeToManifest(wbEp, { voiceDurationSec: 60.6 });
+  assert.equal(wbManifest.shots[0].theme, 'dark-fintech');
+  assert.ok(wbManifest.sfx.some(s => s.kind === 'alarm'));
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-v8-'));
+  try {
+    const wavPath = path.join(tmpDir, 'boom-alarm.wav');
+    synthesizeProceduralSfxWav([{ time: 0.02, kind: 'boom', gain: 0.42 }, { time: 0.7, kind: 'alarm', gain: 0.34 }], 1.3, wavPath);
+    assert.ok(fs.existsSync(wavPath) && fs.statSync(wavPath).size > 44);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Nâng cấp v9 Multi-Trade Midnight Capital: Rapid Recap, Entry Ladder 13 chân, Equity >=15 mốc, GOLDmicro -> Vàng & STOP_OUT mapping', async () => {
+  const py = getPythonBinary();
+  const pyRes = spawnSync(
+    py,
+    [
+      '-c',
+      `import importlib.util; ` +
+      `spec = importlib.util.spec_from_file_location("vt", ${JSON.stringify(path.join(STUDIO_ROOT, 'src', 'pipeline', 'vieneu-tts.py'))}); ` +
+      'vt = importlib.util.module_from_spec(spec); spec.loader.exec_module(vt); ' +
+      'print(vt.normalize_vi_spoken("GOLDmicro và SGold bật ngược khi DXY giảm chờ tin NFP, âm 1,00R"))'
+    ],
+    { encoding: 'utf8' }
+  );
+  assert.equal(pyRes.status, 0, pyRes.stderr);
+  const spoken = pyRes.stdout.trim();
+  assert.ok(spoken.includes('Vàng') && !spoken.includes('GOLDmicro'), `Phải phiên âm GOLDmicro thành Vàng: ${spoken}`);
+  assert.ok(spoken.includes('đê ích y') && spoken.includes('en ép pê'), `Phải phiên âm DXY & NFP: ${spoken}`);
+  assert.ok(spoken.includes('một rờ') && !spoken.includes('e rờ'), `Phải phát âm rờ: ${spoken}`);
+
+  const { buildPublishDescription, resolvePublishHashtags } = await import('../src/pipeline/telegram-sender.mjs');
+  const tags = resolvePublishHashtags({ mt5Context: { trades: [{ symbol: 'GOLDmicro' }] } });
+  assert.ok(tags.includes('#XAUUSD') && tags.includes('#trending') && tags.length <= 5, `Hashtags GOLDmicro sai: ${tags}`);
+  const desc = buildPublishDescription({
+    mt5Context: {
+      trades: [{ tradeNo: 15, symbol: 'GOLDmicro', side: 'SELL', waveTimeframe: 'H2', netProfit: -49.28, rMultiple: -1.0, exitReason: 'STOP_OUT' }],
+      ledgerStats: { closedCount: 15, targetTrades: 100, netProfit: -157.03, totalR: -5.37, currentBalance: 842.99, maxDrawdownPct: 15.7 }
+    }
+  });
+  assert.ok(!desc.includes('STOP_OUT') && desc.includes('Chạm trần cắt lỗ tiểu tài khoản'), `Không được lọt mã STOP_OUT: ${desc}`);
 });

@@ -83,11 +83,12 @@ export function extractEpisodeZonesPayload(episode) {
 
 export function computeTtsSignature(voiceCfg = {}, script = '', zonesPayload = null) {
   return sha256(JSON.stringify({
-    version: 'v6-er-phonetics',
+    version: 'v9-natural-pacing-ro',
     script,
     zonesPayload,
     provider: 'vieneu',
     voiceId: voiceCfg.voiceId || 'Hải Đăng',
+    speed: Number(voiceCfg.speed ?? 1.0),
     refAudio: voiceCfg.refAudio || '',
     refText: voiceCfg.refText || ''
   }));
@@ -162,6 +163,7 @@ function computeZoneTimings(zones, lead, tail, wordsData, voiceDurationSec) {
 
 function resolveEffectiveLayout(zone) {
   if (zone.layout && zone.layout !== 'auto') return zone.layout;
+  if (zone.coldOpen) return 'cold-open';
   if (zone.tradeData) return 'chart-focus';
   if (zone.equityData) return 'equity-scoreboard';
   if (zone.compare) return 'split-compare';
@@ -250,6 +252,8 @@ function pushHeaderLayers(
     index,
     shotDur,
     isPortrait,
+    isSquare = false,
+    isFeed45 = false,
     cx,
     topY,
     accentColor,
@@ -258,8 +262,9 @@ function pushHeaderLayers(
     revealAccentColor = null
   }
 ) {
-  const kickerH = zone.kicker ? (isPortrait ? 44 : 26) : 0;
-  const underOffset = isPortrait ? 70 : 48;
+  const isCompactFeed = isSquare || isFeed45;
+  const kickerH = zone.kicker ? (isPortrait ? 44 : (isFeed45 ? 38 : (isSquare ? 34 : 26))) : 0;
+  const underOffset = isPortrait ? 70 : (isFeed45 ? 62 : (isSquare ? 58 : 48));
   const seqHeadingFrom = index === 0 ? 0.12 : 0.24;
   const headWriteDur = Number(Math.min(0.68, Math.max(0.48, shotDur * 0.068)).toFixed(2));
   const seqUnderFrom = Number((seqHeadingFrom + headWriteDur + 0.06).toFixed(2));
@@ -271,11 +276,11 @@ function pushHeaderLayers(
       type: 'text',
       text: zone.kicker,
       font: 'sansBold',
-      size: isPortrait ? 26 : 18,
+      size: isPortrait ? 26 : (isFeed45 ? 24 : (isSquare ? 22 : 18)),
       color: 'muted',
       x: cx,
       y: headerCurY,
-      w: isPortrait ? 1140 : 1120,
+      w: isPortrait || isCompactFeed ? 1140 : 1120,
       align: 'center',
       from: seqHeadingFrom,
       enter: 'fade',
@@ -287,10 +292,18 @@ function pushHeaderLayers(
   const displayHeading = initialHeading || zone.heading;
   const hasRevealSwap = Boolean(initialHeading && typeof revealAt === 'number' && initialHeading !== zone.heading);
   const longestLen = Math.max(displayHeading.length, zone.heading.length);
-  const titleSize = isPortrait ? (longestLen > 28 ? 44 : 48) : (longestLen > 34 ? 34 : 38);
+  const titleSize = isPortrait
+    ? (longestLen > 28 ? 44 : 48)
+    : (isFeed45
+        ? (longestLen > 30 ? 42 : 46)
+        : (isSquare
+            ? (longestLen > 32 ? 40 : 44)
+            : (longestLen > 34 ? 34 : 38)));
   const underW = isPortrait
     ? Math.min(820, Math.max(460, Math.round(longestLen * 22)))
-    : Math.min(700, Math.max(380, Math.round(longestLen * 18)));
+    : (isCompactFeed
+        ? Math.min(800, Math.max(440, Math.round(longestLen * 20)))
+        : Math.min(700, Math.max(380, Math.round(longestLen * 18))));
 
   // Vệt bút dạ quang: nếu có chống spoiler thì quét đúng khoảnh khắc chốt kết quả (revealAt)
   const hlW = Math.min(360, Math.max(190, Math.round(underW * 0.48)));
@@ -314,7 +327,7 @@ function pushHeaderLayers(
       color: 'ink',
       x: cx,
       y: headerCurY,
-      w: 1120,
+      w: 1140,
       align: 'center',
       from: seqHeadingFrom,
       handWrite: true,
@@ -327,7 +340,7 @@ function pushHeaderLayers(
       w: underW,
       color: hasRevealSwap ? ACCENT_HEX.sky : accentColor,
       ...(hasRevealSwap && revealAccentColor ? { revealAt: Number(revealAt.toFixed(2)), revealColor: revealAccentColor } : {}),
-      lineWidth: isPortrait ? 7 : 5.5,
+      lineWidth: isPortrait ? 7 : (isCompactFeed ? 6.5 : 5.5),
       from: seqUnderFrom,
       keys: [
         { t: seqUnderFrom, progress: 0 },
@@ -337,7 +350,7 @@ function pushHeaderLayers(
   );
 
   return {
-    contentTopY: headerCurY + underOffset + (isPortrait ? 28 : 22),
+    contentTopY: headerCurY + underOffset + (isPortrait ? 28 : (isFeed45 ? 28 : (isSquare ? 24 : 22))),
     afterHeaderSec: Number((seqUnderFrom + underDur + 0.08).toFixed(2)),
     earlyContentSec: Number((seqHeadingFrom + headWriteDur - 0.04).toFixed(2))
   };
@@ -345,6 +358,9 @@ function pushHeaderLayers(
 
 function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, accentColor, extraSfx, vfxEvents }) {
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
   const cx = 640;
   const layers = [];
   const trade = zone.tradeData || {};
@@ -382,19 +398,21 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     index,
     shotDur,
     isPortrait,
+    isSquare,
+    isFeed45,
     cx,
-    topY: isPortrait ? 136 : 42,
+    topY: isPortrait ? 136 : (isFeed45 ? 84 : (isSquare ? 70 : 42)),
     accentColor,
     initialHeading: neutralHeading,
     revealAt: neutralHeading ? hitLocalSec : null,
     revealAccentColor: accentColor
   });
 
-  // Đảo bố cục trái/phải xen kẽ + đổi nhẹ kiểu vào khung giữa các lệnh để nhịp xem luôn mới mẻ
-  const chartOnRight = !isPortrait && (zone.imageSide === 'right' || (!zone.imageSide && index % 2 === 0));
-  const chartW = isPortrait ? 1140 : 736;
-  const chartH = isPortrait ? 720 : 482;
-  const chartX = isPortrait ? 70 : (chartOnRight ? 490 : 52);
+  // Đảo bố cục trái/phải xen kẽ (16:9); 1:1 & 4:5 đặt biểu đồ lớn phía trên + lưới 2 cột cân đối phía dưới
+  const chartOnRight = !isPortrait && !isCompactFeed && (zone.imageSide === 'right' || (!zone.imageSide && index % 2 === 0));
+  const chartW = isPortrait ? 1140 : (isCompactFeed ? 1176 : 736);
+  const chartH = isPortrait ? 720 : (isFeed45 ? 730 : (isSquare ? 536 : 482));
+  const chartX = isPortrait ? 70 : (isCompactFeed ? 52 : (chartOnRight ? 490 : 52));
   const chartY = contentTopY;
   const chartEnter = index % 3 === 1 ? 'slide-up' : (index % 3 === 2 ? (chartOnRight ? 'slide-left' : 'slide-right') : 'pop');
 
@@ -412,13 +430,14 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     enterDuration: 0.42
   });
 
-  const colW = isPortrait ? 1100 : 414;
-  const colX = isPortrait ? 90 : (chartOnRight ? 52 : 812);
-  const sideEnter = isPortrait ? 'slide-up' : (chartOnRight ? 'slide-right' : 'slide-left');
-  let curY = isPortrait ? chartY + chartH + 24 : chartY;
+  const colW = isPortrait ? 1100 : (isCompactFeed ? 576 : 414);
+  const colX = isPortrait ? 90 : (isCompactFeed ? 52 : (chartOnRight ? 52 : 812));
+  const sideEnter = isPortrait || isCompactFeed ? 'slide-up' : (chartOnRight ? 'slide-right' : 'slide-left');
+  const dashTopY = isCompactFeed ? chartY + chartH + (isFeed45 ? 30 : 22) : (isPortrait ? chartY + chartH + 24 : chartY);
+  let curY = dashTopY;
 
   // 1. Thẻ Live P&L chạy số thực tế theo giá nến (KHÔNG lộ spoiler kết quả trước khi chốt!)
-  const counterH = isPortrait ? 168 : 134;
+  const counterH = isPortrait ? 168 : (isFeed45 ? 172 : (isSquare ? 150 : 134));
   const moveNote = zone.notes?.[0] || '';
   layers.push({
     type: 'rolling_counter',
@@ -446,10 +465,11 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     enterDuration: 0.40
   });
   extraSfx.push({ timeOffset: Number((chartFrom + 0.08).toFixed(2)), kind: 'pop', gain: 0.14 });
-  curY += counterH + (isPortrait ? 18 : 12);
+  const counterGap = isPortrait ? 18 : (isFeed45 ? 20 : (isSquare ? 14 : 12));
+  curY += counterH + counterGap;
 
   // 2. Thước đo cảm xúc Risk-Reward (R-Meter) tính chuẩn theo khoảng cách Entry -> SL / TP thực tế
-  const meterH = isPortrait ? 86 : 66;
+  const meterH = isPortrait ? 86 : (isFeed45 ? 90 : (isSquare ? 80 : 66));
   const { minR, maxR } = computeTradeRMeterBounds(trade);
   layers.push({
     type: 'r_meter',
@@ -467,18 +487,20 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     enter: sideEnter,
     enterDuration: 0.38
   });
-  curY += meterH + (isPortrait ? 18 : 12);
+  curY += meterH + (isPortrait ? 18 : (isFeed45 ? 32 : (isSquare ? 34 : 12)));
 
   // 3. Nhân vật Bot MT5 hoạt hình phản ứng cảm xúc thật theo diễn biến giá (thoại theo đúng thông số từng lệnh!)
-  const botH = isPortrait ? 210 : 164;
+  const botX = isCompactFeed ? 652 : colX;
+  const botY = isCompactFeed ? dashTopY : curY;
+  const botH = isPortrait ? 210 : (isCompactFeed ? (counterH + counterGap + meterH) : 164);
   layers.push({
     type: 'bot_mascot',
     trade,
     ...(dramaRatio !== null ? { dramaRatio } : {}),
     syncFrom: chartFrom,
     syncDuration: chartDur,
-    x: colX,
-    y: curY,
+    x: botX,
+    y: botY,
     w: colW,
     h: botH,
     from: Number((chartFrom + 0.28).toFixed(2)),
@@ -486,7 +508,9 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     enterDuration: 0.42
   });
   extraSfx.push({ timeOffset: Number((chartFrom + 0.28).toFixed(2)), kind: 'pop', gain: 0.12 });
-  curY += botH + (isPortrait ? 20 : 14);
+  if (!isCompactFeed) {
+    curY += botH + (isPortrait ? 20 : 14);
+  }
 
   // 4. Con dấu đóng mạnh TP HIT / SL CUT khớp 100% khoảnh khắc nến chạm TP/SL & giọng đọc
   const rVal = Number(trade.rMultiple || 0);
@@ -495,8 +519,14 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
   const stampSub = zone.stamp?.subtext || (isWin
     ? `+$${Math.abs(Number(trade.netProfit || 0)).toFixed(2)} · BẮT TRỌN SÓNG`
     : `-$${Math.abs(Number(trade.netProfit || 0)).toFixed(2)} · KHÔNG DỜI SL`);
-  const stampW = isPortrait ? 380 : 284;
-  const stampH = isPortrait ? 112 : 84;
+  const stampW = isPortrait ? 380 : (isFeed45 ? 460 : (isSquare ? 420 : 284));
+  const stampH = isPortrait ? 112 : (isFeed45 ? 112 : (isSquare ? 96 : 84));
+  const stampX = isCompactFeed ? Math.round(cx - stampW / 2) : Math.round(colX + (colW - stampW) / 2);
+  const stampY = isPortrait
+    ? Math.min(1980, curY)
+    : (isFeed45
+        ? Math.min(1340, curY)
+        : (isSquare ? Math.min(1044, curY) : Math.min(538, curY)));
   const stampFrom = Number(Math.min(shotDur - 0.55, hitLocalSec).toFixed(2));
 
   layers.push({
@@ -504,8 +534,8 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
     text: stampText,
     subtext: stampSub,
     color: accentKey,
-    x: Math.round(colX + (colW - stampW) / 2),
-    y: Math.min(isPortrait ? 1980 : 538, curY),
+    x: stampX,
+    y: stampY,
     w: stampW,
     h: stampH,
     from: stampFrom,
@@ -535,6 +565,9 @@ function buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, ve
 
 function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLocal, followCueLocal, accentColor, extraSfx }) {
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
   const cx = 640;
   const layers = [];
   const eq = zone.equityData || {};
@@ -544,8 +577,10 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
     index,
     shotDur,
     isPortrait,
+    isSquare,
+    isFeed45,
     cx,
-    topY: isPortrait ? 136 : 42,
+    topY: isPortrait ? 136 : (isFeed45 ? 84 : (isSquare ? 70 : 42)),
     accentColor
   });
 
@@ -558,8 +593,8 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
 
   const eqX = isPortrait ? 70 : 52;
   const eqY = contentTopY;
-  const eqW = isPortrait ? 1140 : 684;
-  const eqH = isPortrait ? 680 : 474;
+  const eqW = isPortrait ? 1140 : (isCompactFeed ? 1176 : 684);
+  const eqH = isPortrait ? 680 : (isFeed45 ? 740 : (isSquare ? 560 : 474));
 
   layers.push({
     type: 'live_equity',
@@ -574,15 +609,23 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
     enterDuration: 0.44
   });
 
-  const colX = isPortrait ? 90 : 760;
-  const colW = isPortrait ? 1100 : 466;
-  let curY = isPortrait ? eqY + eqH + 26 : eqY;
+  const bottomRowY = eqY + eqH + (isFeed45 ? 34 : (isSquare ? 28 : 26));
+  const gridX = isPortrait ? 90 : (isCompactFeed ? 52 : 760);
+  const gridY = isPortrait ? bottomRowY : (isCompactFeed ? bottomRowY : eqY);
+  const gridW = isPortrait ? 1100 : (isCompactFeed ? 600 : 466);
+  const gridH = isPortrait ? 340 : (isFeed45 ? 330 : (isSquare ? 300 : 264));
+
+  const ctaX = isCompactFeed ? 676 : gridX;
+  const ctaY = isCompactFeed ? bottomRowY : (gridY + gridH + (isPortrait ? 26 : 18));
+  const ctaW = isCompactFeed ? 552 : gridW;
+  const ctaH = isPortrait ? 215 : (isCompactFeed ? gridH : 192);
 
   // Bảng lưới 10x10 tiến độ 100 lệnh
-  const gridH = isPortrait ? 340 : 264;
   const gridFrom = Number((eqFrom + 0.35).toFixed(2));
+  const winRateVal = Number(eq.winRatePct || 0);
+  const winRateColor = winRateVal >= 50 ? 'green' : (winRateVal > 0 ? 'amber' : 'red');
   const stats = [
-    { label: 'Winrate', value: `${Number(eq.winRatePct || 0).toFixed(1)}%`, color: 'green' },
+    { label: 'Winrate', value: `${winRateVal.toFixed(1)}%`, color: winRateColor },
     { label: 'Tổng R', value: `${Number(eq.totalR || 0) >= 0 ? '+' : ''}${Number(eq.totalR || 0).toFixed(2)}R`, color: Number(eq.totalR || 0) >= 0 ? 'green' : 'red' },
     { label: 'Max DD', value: `-${Math.abs(Number(eq.maxDdPct || 0)).toFixed(1)}%`, color: 'amber' }
   ];
@@ -593,16 +636,15 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
     targetTrades: eq.targetTrades || 100,
     stats,
     accentColor: 'sky',
-    x: colX,
-    y: curY,
-    w: colW,
+    x: gridX,
+    y: gridY,
+    w: gridW,
     h: gridH,
     from: gridFrom,
-    enter: isPortrait ? 'slide-up' : 'slide-left',
+    enter: isPortrait || isCompactFeed ? 'slide-up' : 'slide-left',
     enterDuration: 0.45
   });
   extraSfx.push({ timeOffset: gridFrom, kind: 'pop', gain: 0.14 });
-  curY += gridH + (isPortrait ? 26 : 18);
 
   if (zone.cta) {
     const ctaFrom = Number(
@@ -623,10 +665,10 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
       subtext: zone.cta.subtext || '',
       buttonText: zone.cta.buttonText,
       accentColor: ACCENT_HEX[zone.cta.accent || 'red'] || '#DC2626',
-      x: colX,
-      y: curY,
-      w: colW,
-      h: isPortrait ? 215 : 192,
+      x: ctaX,
+      y: ctaY,
+      w: ctaW,
+      h: ctaH,
       from: ctaFrom,
       clickAt,
       enter: 'pop',
@@ -644,10 +686,10 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
       value: zone.card.value,
       subtext: zone.card.subtext,
       accentColor: ACCENT_HEX[zone.card.accent || zone.accent || 'green'],
-      x: colX,
-      y: curY,
-      w: colW,
-      h: 172,
+      x: ctaX,
+      y: ctaY,
+      w: ctaW,
+      h: isCompactFeed ? gridH : 172,
       from: cardFrom,
       enter: 'pop',
       enterDuration: 0.42
@@ -659,6 +701,9 @@ function buildEquityScoreboardLayout({ zone, index, shotDur, plane, balanceCueLo
 
 function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSfx }) {
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
   const cx = 640;
   const layers = [];
 
@@ -667,14 +712,20 @@ function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSf
     index,
     shotDur,
     isPortrait,
+    isSquare,
+    isFeed45,
     cx,
-    topY: isPortrait ? 160 : 54,
+    topY: isPortrait ? 160 : (isFeed45 ? 124 : (isSquare ? 92 : 54)),
     accentColor
   });
 
   const kpis = Array.isArray(zone.kpis) && zone.kpis.length ? zone.kpis.slice(0, 3) : [];
-  if (isPortrait) {
-    let curY = contentTopY + 24;
+  if (isPortrait || isCompactFeed) {
+    const cardW = isPortrait ? 1100 : 1140;
+    const cardX = isPortrait ? 90 : 70;
+    const cardH = isPortrait ? 210 : (isFeed45 ? 240 : 210);
+    const cardGap = isPortrait ? 28 : (isFeed45 ? 34 : 24);
+    let curY = contentTopY + (isFeed45 ? 30 : 20);
     kpis.forEach((kpi, idx) => {
       const kFrom = Number((afterHeaderSec + idx * 0.35).toFixed(2));
       layers.push({
@@ -683,10 +734,10 @@ function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSf
         value: kpi.value,
         subtext: kpi.subtext || '',
         accentColor: ACCENT_HEX[kpi.accent || zone.accent || 'green'] || kpi.accent || accentColor,
-        x: 90,
+        x: cardX,
         y: curY,
-        w: 1100,
-        h: 210,
+        w: cardW,
+        h: cardH,
         from: kFrom,
         enter: 'pop',
         enterDuration: 0.44,
@@ -695,10 +746,11 @@ function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSf
         idleAmp: 3
       });
       extraSfx.push({ timeOffset: kFrom, kind: 'pop', gain: 0.13 });
-      curY += 238;
+      curY += cardH + cardGap;
     });
     if (zone.callout) {
       const co = typeof zone.callout === 'string' ? { text: zone.callout, kind: 'note' } : zone.callout;
+      const coFrom = Number(Math.min(shotDur - 1.0, afterHeaderSec + 1.2).toFixed(2));
       layers.push({
         type: 'callout',
         kind: co.kind || 'note',
@@ -707,14 +759,15 @@ function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSf
         align: 'center',
         accentColor: ACCENT_HEX[co.accent || zone.accent || 'green'] || accentColor,
         text: co.text,
-        x: 90,
-        y: curY + 12,
-        w: 1100,
-        size: 32,
-        from: Number(Math.min(shotDur - 1.0, afterHeaderSec + 1.2).toFixed(2)),
+        x: cardX,
+        y: curY + (isFeed45 ? 16 : 8),
+        w: cardW,
+        size: isFeed45 ? 33 : (isSquare ? 30 : 32),
+        from: coFrom,
         enter: 'slide-up',
         enterDuration: 0.45
       });
+      extraSfx.push({ timeOffset: coFrom, kind: 'pop', gain: 0.12 });
     }
     return layers;
   }
@@ -777,6 +830,8 @@ function buildHeroHookLayout({ zone, index, shotDur, plane, accentColor, extraSf
 
 function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, extraSfx }) {
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
   const cx = 640;
   const layers = [];
   const cmp = zone.compare || {};
@@ -786,15 +841,19 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
     index,
     shotDur,
     isPortrait,
+    isSquare,
+    isFeed45,
     cx,
-    topY: isPortrait ? 140 : 44,
+    topY: isPortrait ? 140 : (isFeed45 ? 88 : (isSquare ? 74 : 44)),
     accentColor
   });
 
   const leftFrom = Number(afterHeaderSec.toFixed(2));
   const rightFrom = Number(Math.min(shotDur - 1.4, afterHeaderSec + 0.95).toFixed(2));
 
-  if (isPortrait) {
+  if (isPortrait || isFeed45) {
+    const panH = isPortrait ? 640 : 540;
+    const panGap = isPortrait ? 54 : 32;
     layers.push(
       {
         type: 'compare_panel',
@@ -804,7 +863,7 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
         x: 70,
         y: contentTopY + 18,
         w: 1140,
-        h: 640,
+        h: panH,
         from: leftFrom,
         enter: 'slide-right',
         enterDuration: 0.48
@@ -816,15 +875,16 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
         tone: cmp.rightTone || 'good',
         highlightIndex: cmp.highlightRightIndex ?? 1,
         x: 70,
-        y: contentTopY + 694,
+        y: contentTopY + 18 + panH + panGap,
         w: 1140,
-        h: 640,
+        h: panH,
         from: rightFrom,
         enter: 'slide-left',
         enterDuration: 0.48
       }
     );
   } else {
+    const panH = isSquare ? 820 : 458;
     layers.push(
       {
         type: 'compare_panel',
@@ -832,9 +892,9 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
         items: cmp.leftItems || [],
         tone: cmp.leftTone || 'bad',
         x: 56,
-        y: contentTopY + 14,
+        y: contentTopY + 18,
         w: 556,
-        h: 458,
+        h: panH,
         from: leftFrom,
         enter: 'slide-right',
         enterDuration: 0.48
@@ -846,9 +906,9 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
         tone: cmp.rightTone || 'good',
         highlightIndex: cmp.highlightRightIndex ?? 1,
         x: 668,
-        y: contentTopY + 14,
+        y: contentTopY + 18,
         w: 556,
-        h: 458,
+        h: panH,
         from: rightFrom,
         enter: 'slide-left',
         enterDuration: 0.48
@@ -863,6 +923,9 @@ function buildSplitCompareLayout({ zone, index, shotDur, plane, accentColor, ext
 
 function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, extraSfx }) {
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
   const cx = 640;
   const layers = [];
   const steps = (zone.steps || []).slice(0, 3);
@@ -872,12 +935,16 @@ function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, ex
     index,
     shotDur,
     isPortrait,
+    isSquare,
+    isFeed45,
     cx,
-    topY: isPortrait ? 140 : 44,
+    topY: isPortrait ? 140 : (isFeed45 ? 88 : (isSquare ? 74 : 44)),
     accentColor
   });
 
-  if (isPortrait) {
+  if (isPortrait || isCompactFeed) {
+    const stepH = isPortrait ? 360 : (isFeed45 ? 345 : 276);
+    const stepStride = isPortrait ? 410 : (isFeed45 ? 378 : 300);
     steps.forEach((st, idx) => {
       const sFrom = Number((afterHeaderSec + idx * 0.55).toFixed(2));
       layers.push({
@@ -886,10 +953,10 @@ function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, ex
         title: st.title || '',
         body: st.body || '',
         accentColor: st.accent || (idx === steps.length - 1 ? 'green' : 'sky'),
-        x: 80,
-        y: contentTopY + 24 + idx * 410,
-        w: 1120,
-        h: 360,
+        x: 70,
+        y: contentTopY + 22 + idx * stepStride,
+        w: 1140,
+        h: stepH,
         from: sFrom,
         enter: 'pop',
         enterDuration: 0.45
@@ -950,10 +1017,273 @@ function buildTimelineStepsLayout({ zone, index, shotDur, plane, accentColor, ex
   return layers;
 }
 
-function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, balanceCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
+function pickColdOpenFlashTrade(allTrades, flashTradeNo) {
+  if (!Array.isArray(allTrades) || !allTrades.length) return null;
+  if (flashTradeNo) {
+    const exact = allTrades.find(t => Number(t.tradeNo) === Number(flashTradeNo));
+    if (exact) return exact;
+  }
+  // Ưu tiên lệnh có nhịp quét nhanh/kịch tính nhất để kéo chú ý ngay 3 giây đầu
+  return [...allTrades].sort((a, b) => {
+    const score = (t) => {
+      const quickBonus = Number(t.holdMinutes || 99) <= 2 ? 4 : 0;
+      return quickBonus + Math.abs(Number(t.rMultiple || 0)) * 2 + Math.abs(Number(t.netProfit || 0)) / 30;
+    };
+    return score(b) - score(a);
+  })[0];
+}
+
+/**
+ * Cold Open / Flash-Forward 3-5 giây đầu (Zero-Blank Frame 0.00s):
+ * Mở thẳng cảnh cao trào nến thật MT5 đang chạy + Live P&L nhảy số + Bot MT5 + 3 ô bí ẩn ?/?/? trên nền Dark Fintech,
+ * kích hoạt Sonic Hook (boom + alarm) và câu hỏi mở trước khi chuyển sang bảng trắng phân tích từng lệnh.
+ */
+function buildColdOpenLayout({ zone, shotDur, plane, allTrades = [], accentColor, extraSfx, vfxEvents }) {
+  const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
+  const cx = 640;
+  const layers = [];
+  const cfg = zone.coldOpen && typeof zone.coldOpen === 'object' ? zone.coldOpen : {};
+  const flashTrade = zone.tradeData || pickColdOpenFlashTrade(allTrades, cfg.flashTradeNo);
+  const isWin = flashTrade ? Number(flashTrade.netProfit || 0) >= 0 : false;
+  const accentKey = isWin ? 'green' : 'red';
+
+  // Sonic Hook đập mạnh ngay giây 0.02s giữ chân khi bật âm thanh
+  extraSfx.push({ timeOffset: 0.02, kind: 'boom', gain: 0.42 });
+
+  const topY = isPortrait ? 136 : (isFeed45 ? 92 : (isSquare ? 74 : 42));
+  const kickerText = cfg.badge || zone.kicker || 'CẢNH BÁO BIẾN ĐỘNG · MT5 LIVE';
+  const headlineText = cfg.headline || zone.heading || 'BÃO TIN THỊ TRƯỜNG';
+
+  // 1. Kicker & Headline hiện NGAY TỪ FRAME 0 (Zero-Blank Frame 0, không chờ bàn tay viết!)
+  layers.push(
+    {
+      type: 'text',
+      text: kickerText,
+      font: 'sansBold',
+      size: isPortrait ? 26 : (isFeed45 ? 23 : (isSquare ? 21 : 17)),
+      color: '#FACC15',
+      x: cx,
+      y: topY,
+      w: 1140,
+      align: 'center',
+      from: 0,
+      enter: 'none'
+    },
+    {
+      type: 'text',
+      text: headlineText,
+      font: 'sansBold',
+      size: isPortrait ? 52 : (isFeed45 ? 49 : (isSquare ? 44 : 38)),
+      color: '#F8FAFC',
+      x: cx,
+      y: topY + (isPortrait ? 44 : (isFeed45 ? 36 : (isSquare ? 32 : 24))),
+      w: 1160,
+      align: 'center',
+      from: 0,
+      enter: 'none'
+    },
+    {
+      type: 'underline',
+      x: cx - 360,
+      y: topY + (isPortrait ? 116 : (isFeed45 ? 102 : (isSquare ? 90 : 72))),
+      w: 720,
+      color: accentColor,
+      lineWidth: 6.5,
+      from: 0.02,
+      keys: [
+        { t: 0.02, progress: 0.25 },
+        { t: 0.34, progress: 1, easing: 'out' }
+      ]
+    }
+  );
+
+  const contentTopY = topY + (isPortrait ? 138 : (isFeed45 ? 120 : (isSquare ? 106 : 86)));
+
+  // 2. Nến thật MT5 cao trào CHẠY NGAY TỪ FRAME 0.00s (cán mốc SL/TP ngay trong ~2.0–2.4s đầu!)
+  const chartDur = Number(Math.min(2.65, Math.max(1.65, shotDur * 0.44)).toFixed(2));
+  const hitLocalSec = Number((chartDur * 0.96).toFixed(2));
+
+  if (flashTrade) {
+    const chartW = isPortrait ? 1140 : (isCompactFeed ? 1176 : 730);
+    const chartH = isPortrait ? 720 : (isFeed45 ? 620 : (isSquare ? 490 : 466));
+    const chartX = isPortrait ? 70 : 52;
+    const chartY = contentTopY;
+
+    layers.push({
+      type: 'live_candlestick',
+      trade: flashTrade,
+      x: chartX,
+      y: chartY,
+      w: chartW,
+      h: chartH,
+      from: 0,
+      drawDuration: chartDur,
+      enter: 'none'
+    });
+
+    // Live P&L + R-Meter + Bot MT5 hoạt động đồng bộ NGAY TỪ FRAME 0
+    const colW = isPortrait ? 1100 : (isCompactFeed ? 576 : 420);
+    const colX = isPortrait ? 90 : (isCompactFeed ? 52 : 808);
+    const dashTopY = isPortrait || isCompactFeed ? chartY + chartH + (isFeed45 ? 24 : 18) : chartY;
+    const counterH = isPortrait ? 160 : (isFeed45 ? 148 : (isSquare ? 138 : 132));
+    const meterH = isPortrait ? 82 : (isFeed45 ? 74 : (isSquare ? 70 : 66));
+    const gapY = isFeed45 ? 14 : 12;
+
+    layers.push(
+      {
+        type: 'rolling_counter',
+        label: cfg.counterLabel || 'CÚ QUÉT THỰC TẾ (LIVE)',
+        trade: flashTrade,
+        syncFrom: 0,
+        startValue: 0,
+        endValue: Number(flashTrade.netProfit || 0),
+        prefix: '$',
+        decimals: 2,
+        showSign: true,
+        subStart: 0,
+        subEnd: Number(flashTrade.rMultiple || 0),
+        subSuffix: 'R',
+        subNote: cfg.flashNote || `${flashTrade.symbol} · ${flashTrade.waveTimeframe || 'MT5'}`,
+        accentColor: accentKey,
+        x: colX,
+        y: dashTopY,
+        w: colW,
+        h: counterH,
+        from: 0,
+        countDuration: chartDur,
+        enter: 'none'
+      },
+      {
+        type: 'r_meter',
+        trade: flashTrade,
+        syncFrom: 0,
+        syncDuration: chartDur,
+        ...computeTradeRMeterBounds(flashTrade),
+        x: colX,
+        y: dashTopY + counterH + gapY,
+        w: colW,
+        h: meterH,
+        from: 0,
+        enter: 'none'
+      }
+    );
+
+    const botX = isCompactFeed ? 652 : colX;
+    const botY = isCompactFeed ? dashTopY : (dashTopY + counterH + gapY + meterH + gapY);
+    const botH = isCompactFeed ? (counterH + gapY + meterH) : (isPortrait ? 196 : 156);
+    layers.push({
+      type: 'bot_mascot',
+      trade: flashTrade,
+      syncFrom: 0,
+      syncDuration: chartDur,
+      x: botX,
+      y: botY,
+      w: colW,
+      h: botH,
+      from: 0,
+      enter: 'none'
+    });
+
+    // Con dấu sốc đóng vào vùng trống sạch trên biểu đồ (không đè nến cuối, không đè chữ SL / Trượt giá)
+    const stampW = isCompactFeed || isPortrait ? 430 : 300;
+    const stampH = isCompactFeed || isPortrait ? 100 : 84;
+    const stampText = cfg.stampText || (isWin
+      ? `TP HIT +${Math.abs(Number(flashTrade.rMultiple || 0)).toFixed(2)}R`
+      : `SL CUT ${Number(flashTrade.rMultiple || 0).toFixed(2)}R`);
+    const stampSub = cfg.stampSub || `${Number(flashTrade.netProfit || 0) >= 0 ? '+' : '-'}$${Math.abs(Number(flashTrade.netProfit || 0)).toFixed(2)} · XEM CHUYỆN GÌ XẢY RA!`;
+    layers.push({
+      type: 'stamp_verdict',
+      text: stampText,
+      subtext: stampSub,
+      color: accentKey,
+      x: isCompactFeed || isPortrait ? (chartX + 46) : Math.round(colX + (colW - stampW) / 2),
+      y: isCompactFeed || isPortrait
+        ? (isWin ? (chartY + 86) : (chartY + chartH - stampH - 72))
+        : Math.min(538, botY + botH + 12),
+      w: stampW,
+      h: stampH,
+      from: hitLocalSec,
+      stampDuration: 0.42
+    });
+
+    extraSfx.push({ timeOffset: hitLocalSec, kind: isWin ? 'confetti' : 'alarm', gain: 0.34 });
+    extraSfx.push({ timeOffset: hitLocalSec, kind: 'stamp', gain: 0.28 });
+    vfxEvents.push({ kind: 'shake', at: hitLocalSec, duration: 0.46, amplitude: 9.0 });
+
+    // 3. Hàng mở vòng lặp tò mò (Open Loop) ở đáy cho 4:5 / 1:1 / 9:16
+    if (isFeed45 || isPortrait) {
+      const belowY = dashTopY + counterH + gapY + meterH + 24;
+      if (allTrades.length >= 2) {
+        layers.push({
+          type: 'mystery_hook',
+          trades: allTrades.slice(0, 3).map(t => ({
+            tradeNo: t.tradeNo,
+            symbol: t.symbol,
+            side: t.side
+          })),
+          x: 52,
+          y: belowY,
+          w: 1176,
+          h: isFeed45 ? 168 : 210,
+          from: 0.16
+        });
+        extraSfx.push({ timeOffset: 0.22, kind: 'pop', gain: 0.14 });
+      }
+      const qText = cfg.question || zone.callout?.text || '';
+      if (qText) {
+        layers.push({
+          type: 'callout',
+          kind: 'alert',
+          tailDir: 'none',
+          fullWidth: true,
+          align: 'center',
+          accentColor,
+          text: qText,
+          x: 52,
+          y: belowY + (allTrades.length >= 2 ? (isFeed45 ? 186 : 234) : 12),
+          w: 1176,
+          size: isFeed45 ? 30 : 34,
+          from: Number(Math.min(shotDur - 0.85, hitLocalSec + 0.08).toFixed(2)),
+          enter: 'pop',
+          enterDuration: 0.38
+        });
+      }
+    } else if (isSquare) {
+      const qText = cfg.question || zone.callout?.text || '';
+      if (qText) {
+        layers.push({
+          type: 'callout',
+          kind: 'alert',
+          tailDir: 'none',
+          fullWidth: true,
+          align: 'center',
+          accentColor,
+          text: qText,
+          x: 52,
+          y: dashTopY + counterH + gapY + meterH + 22,
+          w: 1176,
+          size: 27,
+          from: Number(Math.min(shotDur - 0.85, hitLocalSec + 0.08).toFixed(2)),
+          enter: 'pop',
+          enterDuration: 0.38
+        });
+      }
+    }
+  }
+
+  return layers;
+}
+
+function buildZoneLayers({ zone, index, totalZones, shotDur, plane, allTrades = [], badgeFromLocal, verdictCueLocal = null, dramaCueLocal = null, balanceCueLocal = null, followCueLocal = null, extraSfx = [], vfxEvents = [] }) {
   const accentColor = ACCENT_HEX[zone.accent || 'red'] || '#DC2626';
   const layout = resolveEffectiveLayout(zone);
 
+  if (layout === 'cold-open') {
+    return buildColdOpenLayout({ zone, shotDur, plane, allTrades, accentColor, extraSfx, vfxEvents });
+  }
   if (layout === 'chart-focus' && zone.tradeData) {
     return buildChartFocusLayout({ zone, index, shotDur, plane, badgeFromLocal, verdictCueLocal, dramaCueLocal, accentColor, extraSfx, vfxEvents });
   }
@@ -971,70 +1301,94 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
   }
 
   const isPortrait = plane.isPortrait;
+  const isSquare = Boolean(plane.isSquare);
+  const isFeed45 = Boolean(plane.isFeed45);
+  const isCompactFeed = isSquare || isFeed45;
+  const isStacked = isPortrait || isCompactFeed;
   const isChartZone = /images\/(trade-wave-|equity-)/i.test(zone.image || '');
   const cx = 640;
   const layers = [];
 
-  const imgW = isPortrait ? (isChartZone ? 1140 : 920) : (isChartZone ? 684 : (zone.arrowToBadge ? 520 : 540));
-  const imgH = isPortrait ? (isChartZone ? 1020 : 690) : (isChartZone ? 512 : 432);
+  const imgW = isPortrait
+    ? (isChartZone ? 1140 : 920)
+    : (isFeed45
+        ? (isChartZone ? 1080 : 820)
+        : (isSquare
+            ? (isChartZone ? 960 : 680)
+            : (isChartZone ? 684 : (zone.arrowToBadge ? 520 : 540))));
+  const imgH = isPortrait
+    ? (isChartZone ? 1020 : 690)
+    : (isFeed45
+        ? (isChartZone ? 620 : 480)
+        : (isSquare
+            ? (isChartZone ? 480 : 380)
+            : (isChartZone ? 512 : 432)));
   const marginX = 56;
-  const side = isPortrait
+  const side = isStacked
     ? 'center'
     : (isChartZone ? 'left' : (zone.imageSide || (index % 2 === 1 && index < totalZones - 1 && !zone.cta ? 'right' : 'left')));
   const colGap = isChartZone ? 28 : (zone.arrowToBadge ? 112 : 32);
-  const imgX = isPortrait ? cx - imgW / 2 : (side === 'left' ? marginX : 1280 - marginX - imgW);
-  const colW = isPortrait ? 1080 : (1280 - marginX * 2 - imgW - colGap);
-  const colX = isPortrait ? cx - colW / 2 : (side === 'left' ? imgX + imgW + colGap : marginX);
-  const cardW = isPortrait ? 1100 : colW;
-  const cardX = isPortrait ? cx - cardW / 2 : colX;
+  const imgX = isStacked ? cx - imgW / 2 : (side === 'left' ? marginX : 1280 - marginX - imgW);
+  const colW = isStacked ? 1080 : (1280 - marginX * 2 - imgW - colGap);
+  const colX = isStacked ? cx - colW / 2 : (side === 'left' ? imgX + imgW + colGap : marginX);
+  const cardW = isStacked ? 1100 : colW;
+  const cardX = isStacked ? cx - cardW / 2 : colX;
 
-  // 1. Khối thông tin đi kèm biểu đồ / tranh (dùng chung 1 vòng lặp cho cả 16:9 và 9:16)
+  // 1. Khối thông tin đi kèm biểu đồ / tranh (dùng chung 1 vòng lặp cho cả 16:9, 4:5, 1:1 và 9:16)
   const noteList = zone.notes || [];
-  const notesFirst = Boolean(!isPortrait && isChartZone && zone.badge && !zone.cta && noteList.length > 0);
+  const notesFirst = Boolean(!isStacked && isChartZone && zone.badge && !zone.cta && noteList.length > 0);
   const blocks = [];
 
   const pushNotes = () => {
     for (const [nIdx, note] of noteList.entries()) {
-      const fSize = isPortrait ? 34 : (isChartZone ? 25 : 27);
+      const fSize = isPortrait ? 34 : (isCompactFeed ? 28 : (isChartZone ? 25 : 27));
       const charsPerLine = Math.max(20, Math.floor(colW / (fSize * 0.50)));
-      const estLines = isPortrait ? 1 : Math.max(1, Math.min(2, Math.ceil(note.length / charsPerLine)));
-      blocks.push({ kind: 'note', nIdx, text: note, fSize, h: isPortrait ? 64 : estLines * Math.round(fSize * 1.28) + 18 });
+      const estLines = isStacked ? 1 : Math.max(1, Math.min(2, Math.ceil(note.length / charsPerLine)));
+      blocks.push({ kind: 'note', nIdx, text: note, fSize, h: isPortrait ? 64 : (isCompactFeed ? 52 : estLines * Math.round(fSize * 1.28) + 18) });
     }
   };
 
   if (notesFirst) pushNotes();
   if (zone.subhead) {
     const sh = typeof zone.subhead === 'string' ? { text: zone.subhead, color: 'muted' } : zone.subhead;
-    blocks.push({ kind: 'subhead', sh, h: isPortrait ? 66 : 52 });
+    blocks.push({ kind: 'subhead', sh, h: isPortrait ? 66 : (isCompactFeed ? 54 : 52) });
   }
   if (zone.card) {
-    blocks.push({ kind: 'card', card: zone.card, h: isPortrait ? 220 : 172, gap: isPortrait ? 28 : 22 });
+    blocks.push({ kind: 'card', card: zone.card, h: isPortrait ? 220 : (isFeed45 ? 196 : (isSquare ? 172 : 172)), gap: isPortrait ? 28 : (isCompactFeed ? 20 : 22) });
   }
   if (zone.badge) {
-    const bSize = isPortrait ? (zone.badge.text.length > 22 ? 44 : 50) : (zone.badge.text.length > 20 ? 35 : 40);
-    const h = isPortrait ? (zone.badge.style === 'underline' ? 108 : 116) : 96;
-    blocks.push({ kind: 'badge', badge: zone.badge, bSize, h, gap: isPortrait ? 0 : 16 });
+    const bSize = isPortrait
+      ? (zone.badge.text.length > 22 ? 44 : 50)
+      : (isCompactFeed
+          ? (zone.badge.text.length > 22 ? 38 : 44)
+          : (zone.badge.text.length > 20 ? 35 : 40));
+    const h = isPortrait ? (zone.badge.style === 'underline' ? 108 : 116) : (isCompactFeed ? 96 : 96);
+    blocks.push({ kind: 'badge', badge: zone.badge, bSize, h, gap: isPortrait ? 0 : (isCompactFeed ? 16 : 16) });
   }
   if (zone.callout) {
     const co = typeof zone.callout === 'string' ? { text: zone.callout, kind: 'alert' } : zone.callout;
-    const fSize = isPortrait ? 33 : (isChartZone ? 25 : 26);
-    const charsPerLine = isPortrait ? 44 : Math.max(24, Math.floor((colW - 52) / (fSize * 0.48)));
+    const fSize = isPortrait ? 33 : (isCompactFeed ? 28 : (isChartZone ? 25 : 26));
+    const charsPerLine = isStacked ? 44 : Math.max(24, Math.floor((colW - 52) / (fSize * 0.48)));
     const estLines = Math.max(1, Math.min(4, Math.ceil(co.text.length / charsPerLine)));
     const boxH = Math.round(estLines * (fSize * 1.34) + (isPortrait ? 50 : 38));
     blocks.push({ kind: 'callout', co, fSize, h: boxH, gap: isPortrait ? 26 : 20 });
   }
   if (!notesFirst) pushNotes();
   if (zone.cta) {
-    blocks.push({ kind: 'cta', cta: zone.cta, h: isPortrait ? 215 : 194, gap: 14 });
+    blocks.push({ kind: 'cta', cta: zone.cta, h: isPortrait ? 215 : (isFeed45 ? 196 : (isSquare ? 184 : 194)), gap: 14 });
   }
 
   // 2. Tính vị trí Header & Ảnh căn tâm
   const totalBlockH = blocks.reduce((acc, b, idx) => acc + b.h + (idx < blocks.length - 1 ? (b.gap || 0) : 0), 0);
-  const kickerH = zone.kicker ? (isPortrait ? 44 : 28) : 0;
-  const underOffset = isPortrait ? 72 : 50;
-  const headerH = isPortrait ? (kickerH + 102) : (kickerH + 72);
-  const bodyH = isPortrait ? imgH : Math.max(imgH, totalBlockH);
-  const topY = isPortrait ? 148 : Math.max(34, Math.min(92, Math.round((plane.height - (headerH + bodyH)) / 2)));
+  const kickerH = zone.kicker ? (isPortrait ? 44 : (isFeed45 ? 38 : (isSquare ? 34 : 28))) : 0;
+  const underOffset = isPortrait ? 72 : (isFeed45 ? 62 : (isSquare ? 58 : 50));
+  const headerH = isPortrait ? (kickerH + 102) : (isCompactFeed ? (kickerH + underOffset + 24) : (kickerH + 72));
+  const bodyH = isStacked ? imgH : Math.max(imgH, totalBlockH);
+  const topY = isPortrait
+    ? 148
+    : (isFeed45
+        ? 86
+        : (isSquare ? 72 : Math.max(34, Math.min(92, Math.round((plane.height - (headerH + bodyH)) / 2)))));
 
   const seqHeadingFrom = index === 0 ? 0.08 : 0.42;
   const headWriteDur = index === 0
@@ -1049,11 +1403,11 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
       type: 'text',
       text: zone.kicker,
       font: 'sansBold',
-      size: isPortrait ? 27 : 20,
+      size: isPortrait ? 27 : (isFeed45 ? 24 : (isSquare ? 22 : 20)),
       color: 'muted',
       x: cx,
       y: headerCurY,
-      w: isPortrait ? 1140 : 1120,
+      w: isStacked ? 1140 : 1120,
       align: 'center',
       from: seqHeadingFrom,
       keys: [{ t: seqHeadingFrom, alpha: 0 }, { t: seqHeadingFrom + 0.25, alpha: 1 }]
@@ -1061,16 +1415,22 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     headerCurY += kickerH;
   }
 
-  const titleSize = isPortrait ? (zone.heading.length > 28 ? 44 : 48) : (zone.heading.length > 34 ? 36 : 40);
+  const titleSize = isPortrait
+    ? (zone.heading.length > 28 ? 44 : 48)
+    : (isCompactFeed
+        ? (zone.heading.length > 30 ? 40 : 44)
+        : (zone.heading.length > 34 ? 36 : 40));
   const underW = isPortrait
     ? Math.min(820, Math.max(460, Math.round(zone.heading.length * 22)))
-    : Math.min(720, Math.max(400, Math.round(zone.heading.length * 19)));
-  const imgY = isPortrait ? (headerCurY + underOffset + 30) : (topY + headerH + Math.round((bodyH - imgH) / 2));
+    : (isCompactFeed
+        ? Math.min(780, Math.max(440, Math.round(zone.heading.length * 20)))
+        : Math.min(720, Math.max(400, Math.round(zone.heading.length * 19))));
+  const imgY = isStacked ? (headerCurY + underOffset + (isPortrait ? 30 : 22)) : (topY + headerH + Math.round((bodyH - imgH) / 2));
 
   const chartFrom = index === 0
     ? Number(Math.min(0.62, seqHeadingFrom + headWriteDur * 0.72).toFixed(2))
     : Number((seqUnderFrom + underDur + 0.20).toFixed(2));
-  const baseChartDur = isPortrait
+  const baseChartDur = isStacked
     ? Math.min(2.80, Math.max(1.75, shotDur * 0.28))
     : (isChartZone
         ? (zone.cta ? Math.min(3.35, Math.max(2.05, shotDur * 0.30)) : Math.min(3.75, Math.max(2.15, shotDur * 0.33)))
@@ -1097,14 +1457,16 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
   );
 
   // 3. Xếp tuần tự 3 nhịp tay (Tiêu đề -> Biểu đồ -> Kết quả), các thẻ phụ pop/slide sống động
-  let cursorY = isPortrait ? (imgY + imgH + 28) : (topY + headerH + Math.round((bodyH - totalBlockH) / 2));
+  let cursorY = isStacked ? (imgY + imgH + (isPortrait ? 28 : 22)) : (topY + headerH + Math.round((bodyH - totalBlockH) / 2));
   let lastHandEnd = chartEnd;
-  const textAlign = isPortrait ? 'center' : 'left';
-  const textX = isPortrait ? cx : colX;
+  const textAlign = isStacked ? 'center' : 'left';
+  const textX = isStacked ? cx : colX;
+  const stackedMaxNoteY = isPortrait ? 1960 : (isFeed45 ? 1390 : 1085);
+  const stackedMaxCtaY = isPortrait ? 1850 : (isFeed45 ? 1245 : 950);
 
   for (const [bIdx, block] of blocks.entries()) {
-    if (block.kind === 'note' && isPortrait && cursorY > 1960) break;
-    if (block.kind === 'cta' && isPortrait && cursorY > 1850) break;
+    if (block.kind === 'note' && isStacked && cursorY > stackedMaxNoteY) break;
+    if (block.kind === 'cta' && isStacked && cursorY > stackedMaxCtaY) break;
 
     if (block.kind === 'subhead') {
       const shFrom = Number(Math.min(shotDur - 1.2, lastHandEnd + 0.14).toFixed(2));
@@ -1112,7 +1474,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
         type: 'text',
         text: block.sh.text,
         font: 'hand',
-        size: isPortrait ? 35 : 28,
+        size: isPortrait ? 35 : (isCompactFeed ? 30 : 28),
         color: SUBHEAD_HEX[block.sh.color || 'muted'],
         x: textX,
         y: cursorY,
@@ -1124,7 +1486,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
       });
       lastHandEnd = Number(Math.max(lastHandEnd, shFrom + 0.28).toFixed(2));
     } else if (block.kind === 'card') {
-      const cardFrom = Number(Math.min(shotDur - 1.4, Math.max(lastHandEnd + 0.12, isPortrait ? 2.95 : 2.55)).toFixed(2));
+      const cardFrom = Number(Math.min(shotDur - 1.4, Math.max(lastHandEnd + 0.12, isStacked ? 2.95 : 2.55)).toFixed(2));
       if (zone.mysteryTrades && zone.mysteryTrades.length > 0) {
         // Hook gây tò mò (?/?/?) bung ngay trong 1.5 giây đầu để tối ưu giữ chân FB/YouTube!
         const mysteryFrom = Number(Math.min(1.05, Math.max(0.75, chartFrom + 0.30)).toFixed(2));
@@ -1133,7 +1495,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
           trades: zone.mysteryTrades,
           x: colX,
           y: cursorY,
-          w: isPortrait ? colW : Math.min(colW, 596),
+          w: isStacked ? colW : Math.min(colW, 596),
           h: Math.max(176, block.h),
           from: mysteryFrom
         });
@@ -1146,7 +1508,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
           subtext: block.card.subtext,
           x: colX,
           y: cursorY,
-          w: isPortrait ? colW : Math.min(colW, 596),
+          w: isStacked ? colW : Math.min(colW, 596),
           h: block.h,
           accentColor: ACCENT_HEX[block.card.accent || zone.accent || 'red'],
           from: cardFrom,
@@ -1159,13 +1521,13 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     } else if (block.kind === 'note') {
       const nFrom = notesFirst && block.nIdx === 0
         ? Number(Math.min(shotDur - 1.5, Math.max(chartFrom + 1.2, chartEnd - 0.35)).toFixed(2))
-        : Number(Math.min(shotDur - 0.85, lastHandEnd + 0.16 + (isPortrait ? block.nIdx * 0.65 : 0)).toFixed(2));
+        : Number(Math.min(shotDur - 0.85, lastHandEnd + 0.16 + (isStacked ? block.nIdx * 0.65 : 0)).toFixed(2));
       layers.push({
         type: 'text',
         text: block.text,
         font: 'hand',
         size: block.fSize,
-        color: (block.nIdx === 0 && !zone.card && !(isPortrait && zone.badge)) ? 'ink' : 'muted',
+        color: (block.nIdx === 0 && !zone.card && !(isStacked && zone.badge)) ? 'ink' : 'muted',
         x: textX,
         y: cursorY,
         w: colW,
@@ -1184,7 +1546,7 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
       const bFrom = Number(Math.min(shotDur - (bWriteDur + hlDur + 0.42), Math.max(lastHandEnd + 0.18, badgeFromLocal)).toFixed(2));
       const hlFrom = Number(Math.min(shotDur - (hlDur + 0.18), bFrom + bWriteDur + 0.18).toFixed(2));
 
-      if (!isPortrait && zone.arrowToBadge && side === 'left') {
+      if (!isStacked && zone.arrowToBadge && side === 'left') {
         const aDur = 0.38;
         const aFrom = Number(Math.max(chartEnd + 0.14, bFrom - aDur - 0.16).toFixed(2));
         layers.push({
@@ -1215,11 +1577,11 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
       });
 
       if (block.badge.style === 'underline') {
-        const uw = isPortrait ? 780 : Math.min(colW - 24, 380);
+        const uw = isStacked ? Math.min(780, Math.max(380, block.badge.text.length * 24)) : Math.min(colW - 24, 380);
         layers.push({
           type: 'underline',
           x: colX + (colW - uw) / 2,
-          y: cursorY + (isPortrait ? 66 : 54),
+          y: cursorY + (isPortrait ? 66 : 56),
           w: uw,
           color: bColor,
           lineWidth: isPortrait ? 7 : 6,
@@ -1227,13 +1589,13 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
           keys: [{ t: hlFrom, progress: 0 }, { t: Number((hlFrom + hlDur).toFixed(2)), progress: 1, easing: 'smooth' }]
         });
       } else {
-        const cw = isPortrait ? 860 : Math.min(colW - 8, Math.max(268, block.badge.text.length * 20 + 68));
+        const cw = isStacked ? Math.min(860, Math.max(420, block.badge.text.length * 24 + 90)) : Math.min(colW - 8, Math.max(268, block.badge.text.length * 20 + 68));
         layers.push({
           type: 'circle_highlight',
           x: colX + (colW - cw) / 2,
           y: cursorY - (isPortrait ? 14 : 12),
           w: cw,
-          h: isPortrait ? 92 : 78,
+          h: isPortrait ? 92 : 80,
           color: bColor,
           lineWidth: isPortrait ? 6 : 5.5,
           from: hlFrom,
@@ -1244,10 +1606,10 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
     } else if (block.kind === 'callout') {
       const co = block.co;
       const coAccent = ACCENT_HEX[co.accent || (co.kind === 'alert' ? 'red' : zone.accent || 'green')] || accentColor;
-      const isHookPaced = !isPortrait && !zone.badge && Boolean(zone.card);
+      const isHookPaced = !isStacked && !zone.badge && Boolean(zone.card);
       const coTarget = isHookPaced
         ? Math.max(lastHandEnd + 0.80, shotDur * 0.58)
-        : Math.max(lastHandEnd + 0.16, isPortrait ? badgeFromLocal + 0.45 : 0);
+        : Math.max(lastHandEnd + 0.16, isStacked ? badgeFromLocal + 0.45 : 0);
       const coFrom = Number(Math.min(shotDur - 1.05, coTarget).toFixed(2));
       layers.push({
         type: 'callout',
@@ -1300,20 +1662,27 @@ function buildZoneLayers({ zone, index, totalZones, shotDur, plane, badgeFromLoc
 export function compileEpisodeToManifest(episodeInput, { wordsData = null, voiceDurationSec = 0, mt5Context = null } = {}) {
   const ep = parseEpisode(episodeInput);
   const enrichedZones = enrichZonesWithMt5Context(ep.zones, mt5Context);
-  const isPortrait = ep.ratio === '9:16';
-  const width = isPortrait ? 1080 : 1920;
-  const height = isPortrait ? 1920 : 1080;
+  const RATIO_DIMS = {
+    '16:9': [1920, 1080],
+    '9:16': [1080, 1920],
+    '1:1': [1080, 1080],
+    '4:5': [1080, 1350]
+  };
+  const [width, height] = RATIO_DIMS[ep.ratio] || [1920, 1080];
   const plane = getDesignPlane(width, height);
+  const isPortrait = plane.isPortrait;
   const lead = ep.voice?.lead ?? 0.15;
   const tail = ep.voice?.tail ?? (ep.zoomOutAtEnd ? 3.15 : 1.15);
 
   const { starts, ends } = computeZoneTimings(enrichedZones, lead, tail, wordsData, voiceDurationSec);
   const words = wordsData?.words || [];
-  const captions = words.length ? buildCaptionsFromWords(words, { lead, isPortrait }) : [];
+  const captions = words.length
+    ? buildCaptionsFromWords(words, { lead, isPortrait, ratioKind: plane.ratioKind })
+    : [];
 
-  const cols = isPortrait ? 2 : (enrichedZones.length <= 4 ? 2 : 3);
+  const cols = isPortrait || plane.isCompactVertical ? 2 : (enrichedZones.length <= 4 ? 2 : 3);
   const stepX = isPortrait ? 1560 : 1580;
-  const stepY = isPortrait ? 2520 : 980;
+  const stepY = isPortrait ? 2520 : (plane.isFeed45 ? 1860 : (plane.isSquare ? 1540 : 980));
   const zonesXY = enrichedZones.map((_, i) => {
     const row = Math.floor(i / cols);
     const inRow = i % cols;
@@ -1321,6 +1690,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     return { x: col * stepX, y: row * stepY, zoom: 1 };
   });
 
+  const allTrades = enrichedZones.map(z => z.tradeData).filter(Boolean);
   const sfx = [];
   const shots = [];
 
@@ -1330,9 +1700,12 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     const end = ends[i];
     const dur = Number((end - start).toFixed(3));
     const isLast = i === enrichedZones.length - 1;
+    const isColdOpenShot = resolveEffectiveLayout(zone) === 'cold-open';
 
     if (i === 0) {
-      sfx.push({ time: 0.20, kind: 'marker', gain: 0.11 });
+      if (!isColdOpenShot) {
+        sfx.push({ time: 0.20, kind: 'marker', gain: 0.11 });
+      }
     } else {
       sfx.push({ time: Number(Math.max(0.05, start - 0.04).toFixed(2)), kind: 'swoosh', gain: 0.13 });
       sfx.push({ time: Number(Math.max(0.05, start + 0.02).toFixed(2)), kind: 'page_turn', gain: 0.15 });
@@ -1355,10 +1728,10 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       }
     }
 
-    // Tìm chính xác giây giọng đọc nhắc điểm kịch tính ("quét ngược", "xanh nhẹ", "quét râu"...) để khóa cây nến MAE/MFE
+    // Tìm chính xác giây giọng đọc nhắc điểm kịch tính ("quét ngược", "rũ ngược", "giật mạnh"...) để khóa cây nến MAE/MFE
     let dramaCueLocal = null;
     if (zone.tradeData && words.length > 0) {
-      const dramaPhrases = ['quét ngược', 'xanh nhẹ', 'quét râu', 'quét sát', 'đảo chiều', 'đầu phiên', 'đầu sóng'];
+      const dramaPhrases = ['quét ngược', 'rũ ngược', 'giật mạnh', 'giật hai đầu', 'rung lắc', 'xanh nhẹ', 'quét râu', 'quét sát', 'đảo chiều', 'đầu phiên', 'đầu sóng'];
       for (const phrase of dramaPhrases) {
         const hitSec = findPhraseTimeInWindow(words, phrase, lead, start, end);
         if (hitSec !== null) {
@@ -1399,6 +1772,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       totalZones: enrichedZones.length,
       shotDur: dur,
       plane,
+      allTrades,
       badgeFromLocal,
       verdictCueLocal,
       dramaCueLocal,
@@ -1420,14 +1794,25 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     const isLiveChartShot = Boolean(liveChartLayer) || layers.some(l => l.type === 'live_equity');
 
     let cameraKeys;
-    if (ep.zoomOutAtEnd) {
+    if (isColdOpenShot) {
+      // Cold Open Zoom Punch gọn sạch không chạm HUD trên (1.028 -> 1.00) rồi đẩy mạnh lúc nến chạm SL/TP!
+      const cDur = liveChartLayer?.drawDuration ?? 2.2;
+      const hitT = Number(Math.min(dur - 0.45, cDur * 0.96).toFixed(2));
+      cameraKeys = [
+        { t: 0, x: 0, y: 0, zoom: 1.026, easing: 'out' },
+        { t: 0.34, x: 0, y: 0, zoom: 1.0, easing: 'smooth' },
+        { t: Math.max(0.6, Number((hitT - 0.15).toFixed(2))), x: 0, y: 12, zoom: 1.044, easing: 'smooth' },
+        { t: Math.min(dur - 0.15, Number((hitT + 0.55).toFixed(2))), x: 0, y: 0, zoom: 1.006, easing: 'out' },
+        { t: Number(Math.max(hitT + 0.6, dur - 0.05).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
+      ];
+    } else if (ep.zoomOutAtEnd) {
       cameraKeys = [
         { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
         { t: Number((dur * 0.52).toFixed(2)), x: i % 2 === 0 ? 18 : -20, y: i % 2 === 0 ? -6 : 6, zoom: 1.045, easing: 'smooth' },
         { t: Number((dur * 0.94).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
       ];
     } else if (liveChartLayer) {
-      // Director Cut khóa khớp cao trào kịch tính: đẩy nhẹ 1.055x đúng lúc quét sát SL / đỉnh xanh (không cắt mép), kéo về 1.0 khi chạm TP/SL
+      // Director Cut khóa khớp cao trào kịch tính: đẩy 1.075x đúng lúc quét sát SL / đỉnh xanh, kéo về 1.0 khi chạm TP/SL
       const cFrom = liveChartLayer.from ?? 0.8;
       const cDur = liveChartLayer.drawDuration ?? 4.5;
       const dRatio = liveChartLayer.dramaRatio ?? 0.34;
@@ -1435,12 +1820,12 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       const sweepT = Number(Math.max(cFrom + 0.35, cFrom + cDur * dRatio).toFixed(2));
       const holdSweepT = Number(Math.min(dur - 0.85, sweepT + 0.75).toFixed(2));
       const hitT = Number(Math.min(dur - 0.3, cFrom + cDur * 0.94).toFixed(2));
-      const peakZoom = isDramaticMae ? 1.055 : 1.042;
+      const peakZoom = isDramaticMae ? 1.075 : 1.058;
       cameraKeys = [
         { t: 0, x: 0, y: 0, zoom: 1, easing: 'smooth' },
-        { t: sweepT, x: 0, y: 10, zoom: peakZoom, easing: 'smooth' },
-        { t: Math.max(sweepT + 0.15, holdSweepT), x: 0, y: 8, zoom: peakZoom - 0.008, easing: 'smooth' },
-        { t: Math.max(holdSweepT + 0.2, hitT), x: 0, y: 0, zoom: 1.006, easing: 'out' },
+        { t: sweepT, x: 0, y: 12, zoom: peakZoom, easing: 'smooth' },
+        { t: Math.max(sweepT + 0.15, holdSweepT), x: 0, y: 10, zoom: peakZoom - 0.008, easing: 'smooth' },
+        { t: Math.max(holdSweepT + 0.2, hitT), x: 0, y: 0, zoom: 1.008, easing: 'out' },
         { t: Number(Math.max(hitT + 0.2, dur - 0.1).toFixed(2)), x: 0, y: 0, zoom: 1, easing: 'smooth' }
       ];
     } else if (isLiveChartShot) {
@@ -1486,6 +1871,108 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       : (zone.equityData ? 'TỔNG KẾT · ĐƯỜNG CONG VỐN' : undefined);
     const chapterAccent = ACCENT_HEX[zone.accent || 'red'] || '#0284C7';
 
+    const isMidnightCapital = (typeof ep.theme === 'string' ? ep.theme : ep.theme?.id || ep.theme?.preset) === 'midnight-capital';
+    const calloutText = typeof zone.callout === 'string' ? zone.callout : (zone.callout?.text || '');
+    const midnightMeta = {
+      kicker: zone.midnight?.kicker || zone.kicker || '',
+      heading: zone.heading || '',
+      ...(Array.isArray(zone.midnight?.headlineParts) ? { headlineParts: zone.midnight.headlineParts } : {}),
+      ...(zone.midnight?.subtitle ? { subtitle: zone.midnight.subtitle } : {}),
+      ...(zone.midnight?.quote ? { quote: zone.midnight.quote } : {}),
+      ...(zone.midnight?.ctaQuote ? { ctaQuote: zone.midnight.ctaQuote } : {}),
+      ...(typeof zone.midnight?.episodeNet === 'number' && Number.isFinite(zone.midnight.episodeNet)
+        ? { episodeNet: zone.midnight.episodeNet }
+        : {}),
+      ...(zone.midnight?.hook && typeof zone.midnight.hook === 'object' ? { hook: zone.midnight.hook } : {}),
+      ...(zone.midnight?.newsFlash && typeof zone.midnight.newsFlash === 'object' ? { newsFlash: zone.midnight.newsFlash } : {}),
+      ...(Array.isArray(zone.midnight?.taOverlays) && zone.midnight.taOverlays.length ? { taOverlays: zone.midnight.taOverlays } : {}),
+      ...(typeof zone.midnight?.verdictBadge === 'string' && zone.midnight.verdictBadge.trim()
+        ? { verdictBadge: zone.midnight.verdictBadge.trim() }
+        : {}),
+      ...(typeof zone.midnight?.verdictCorner === 'string' && zone.midnight.verdictCorner.trim()
+        ? { verdictCorner: zone.midnight.verdictCorner.trim() }
+        : {}),
+      ...(typeof zone.midnight?.progressValue === 'string' && zone.midnight.progressValue.trim()
+        ? { progressValue: zone.midnight.progressValue.trim() }
+        : {}),
+      ...(typeof zone.midnight?.entryLabel === 'string' && zone.midnight.entryLabel.trim()
+        ? { entryLabel: zone.midnight.entryLabel.trim() }
+        : {}),
+      ...(zone.midnight?.finalePoll && typeof zone.midnight.finalePoll === 'object'
+        ? { finalePoll: zone.midnight.finalePoll }
+        : {}),
+      ...(zone.midnight?.rapidRecap && typeof zone.midnight.rapidRecap === 'object'
+        ? { rapidRecap: zone.midnight.rapidRecap }
+        : {}),
+      ...(Array.isArray(zone.midnight?.entryLadder) && zone.midnight.entryLadder.length
+        ? { entryLadder: zone.midnight.entryLadder }
+        : {}),
+      ...(Array.isArray(zone.midnight?.summaryRows) && zone.midnight.summaryRows.length
+        ? { summaryRows: zone.midnight.summaryRows }
+        : {}),
+      ...(zone.midnight?.story && typeof zone.midnight.story === 'object'
+        ? { story: zone.midnight.story }
+        : {}),
+      ...(calloutText ? { calloutText } : {})
+    };
+
+    // Âm thanh kể chuyện nâng cao cho Midnight Capital v2 (Cinema Hook riser, News Flash pop, Rapid Recap pops, TA callout tick, Phase 2 Finale swoosh)
+    if (isMidnightCapital) {
+      if (isColdOpenShot && midnightMeta.hook) {
+        sfx.push({ time: Number((start + 0.55).toFixed(2)), kind: 'riser', gain: 0.14 });
+        sfx.push({ time: Number((start + Math.min(dur - 0.6, 1.35)).toFixed(2)), kind: 'pop', gain: 0.16 });
+      }
+      if (midnightMeta.rapidRecap && Array.isArray(midnightMeta.rapidRecap.items)) {
+        const items = midnightMeta.rapidRecap.items;
+        items.forEach((it, rIdx) => {
+          const rAt = typeof it.atSec === 'number'
+            ? it.atSec
+            : Number(Math.min(dur - 1.0, 0.45 + rIdx * ((dur - 1.6) / Math.max(1, items.length))).toFixed(2));
+          sfx.push({ time: Number((start + rAt).toFixed(2)), kind: 'pop', gain: 0.16 });
+        });
+      }
+      if (midnightMeta.newsFlash) {
+        const nfAt = typeof midnightMeta.newsFlash.atSec === 'number'
+          ? midnightMeta.newsFlash.atSec
+          : Number(Math.min(dur - 1.5, Math.max(0.45, dur * (midnightMeta.newsFlash.at ?? 0.14))).toFixed(2));
+        sfx.push({ time: Number((start + nfAt).toFixed(2)), kind: 'pop', gain: 0.16 });
+      }
+      if (Array.isArray(midnightMeta.taOverlays) && liveChartLayer) {
+        const cFrom = liveChartLayer.from ?? 0.6;
+        const cDur = liveChartLayer.drawDuration ?? 4.0;
+        for (const ov of midnightMeta.taOverlays) {
+          if (ov && ov.type === 'callout') {
+            const pAt = typeof ov.atProgress === 'number' ? ov.atProgress : 0.35;
+            const tOff = Math.min(dur - 0.8, cFrom + cDur * pAt);
+            sfx.push({ time: Number((start + tOff).toFixed(2)), kind: 'pop', gain: 0.15 });
+          }
+        }
+      }
+      if (isLast && zone.equityData && dur > 8.5) {
+        const p2Local = typeof midnightMeta.story?.phase2AtSec === 'number'
+          ? midnightMeta.story.phase2AtSec
+          : Number(Math.min(dur - 3.8, Math.max(5.0, dur * 0.48)).toFixed(2));
+        sfx.push({ time: Number((start + p2Local).toFixed(2)), kind: 'swoosh', gain: 0.18 });
+        sfx.push({ time: Number((start + p2Local + 0.32).toFixed(2)), kind: 'pop', gain: 0.15 });
+      }
+      if (midnightMeta.story && Array.isArray(midnightMeta.story.beats)) {
+        for (const b of midnightMeta.story.beats) {
+          const bAt = Number(b?.atSec ?? 0);
+          if (bAt >= 1.2 && bAt <= dur - 0.6) {
+            sfx.push({ time: Number((start + bAt).toFixed(2)), kind: 'swoosh', gain: 0.14 });
+          }
+        }
+      }
+      if (midnightMeta.story && Array.isArray(midnightMeta.story.pills)) {
+        for (const p of midnightMeta.story.pills) {
+          const pAt = Number(p?.atSec ?? 0);
+          if (pAt >= 0.4 && pAt <= dur - 0.5) {
+            sfx.push({ time: Number((start + pAt).toFixed(2)), kind: 'pop', gain: 0.15 });
+          }
+        }
+      }
+    }
+
     shots.push({
       id: zone.id || `shot-${String(i + 1).padStart(2, '0')}`,
       name: zone.name || zone.heading,
@@ -1494,8 +1981,15 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
       boardZone: zonesXY[i],
       connectorFromPrev: Boolean(ep.zoomOutAtEnd && i > 0),
       camera: { keys: cameraKeys },
+      ...(isColdOpenShot
+        ? {
+            isColdOpen: true,
+            ...(isMidnightCapital || zone.coldOpen?.darkMode === false ? {} : { theme: 'dark-fintech' })
+          }
+        : {}),
       ...(chapterBadge ? { chapterBadge, chapterAccent } : {}),
       ...(vfxEvents.length ? { vfxEvents } : {}),
+      midnightMeta,
       layers
     });
   }
@@ -1516,6 +2010,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     const events = [];
     for (let sIdx = 0; sIdx < shots.length; sIdx++) {
       const sh = shots[sIdx];
+      if (sh.isColdOpen) continue;
       const liveLayer = sh.layers.find(l => l.type === 'live_candlestick' && l.trade);
       if (!liveLayer) continue;
       const delta = Number(liveLayer.trade.netProfit || 0);
@@ -1569,6 +2064,20 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     ? `HÀNH TRÌNH 100 LỆNH · ${ep.seriesMeta.progressLabel}`
     : ep.title;
 
+  const isMidnightTheme = (typeof ep.theme === 'string' ? ep.theme : ep.theme?.id || ep.theme?.preset) === 'midnight-capital';
+  const hasCinemaHook = Boolean(shots[0]?.isColdOpen && shots[0]?.midnightMeta?.hook);
+  const coldOpenEnd = shots[0]?.end ?? 0;
+  const finalSfx = isMidnightTheme
+    ? sfx
+        .filter(item => item.kind !== 'marker' && item.kind !== 'page_turn')
+        .filter(item => !(hasCinemaHook && item.time < coldOpenEnd - 0.1 && (item.kind === 'stamp' || item.kind === 'confetti' || item.kind === 'alarm')))
+        .map(item => {
+          if (item.kind === 'alarm') return { ...item, kind: 'boom', gain: 0.24 };
+          if (item.kind === 'swoosh') return { ...item, gain: Math.max(0.20, item.gain ?? 0.20) };
+          return item;
+        })
+    : sfx;
+
   return {
     version: 1,
     title: ep.title,
@@ -1580,6 +2089,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     hudLabel,
     ...(ep.channelBrand ? { channelBrand: ep.channelBrand } : {}),
     ...(ep.disclaimer !== undefined ? { disclaimer: ep.disclaimer } : {}),
+    ...(ep.thumbnail ? { thumbnail: ep.thumbnail } : {}),
     ...(accountTimeline ? { accountTimeline } : {}),
     ...(tensionWindows.length ? { audioCues: { tensionWindows } } : {}),
     handConfig: {
@@ -1602,7 +2112,7 @@ export function compileEpisodeToManifest(episodeInput, { wordsData = null, voice
     ...(ep.resources ? { resources: ep.resources } : {}),
     captions,
     ...(words.length ? { captionWords: words } : {}),
-    sfx,
+    sfx: finalSfx,
     shots
   };
 }
@@ -1614,9 +2124,10 @@ export const followCta = (title, subtext) => ({
   accent: 'red'
 });
 
-export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, ratio, voiceId = 'Hải Đăng', theme = 'whiteboard-pro' } = {}) {
+export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, ratio, voiceId = 'Hải Đăng', theme } = {}) {
+  const resolvedTheme = theme || (SERIES_100_TEMPLATES.includes(template) ? 'midnight-capital' : 'whiteboard-pro');
   const isSeries100 = SERIES_100_TEMPLATES.includes(template);
-  const resolvedRatio = ratio || '16:9';
+  const resolvedRatio = ratio || (isSeries100 ? '4:5' : '16:9');
   const defaultBgmByTpl = {
     daily: 'B1',
     weekly: 'B7',
@@ -1634,8 +2145,8 @@ export function createEpisodeTemplate(slug, { template = 'daily', bgmPreset, rat
     template,
     ratio: resolvedRatio,
     fps: 30,
-    zoomOutAtEnd: !isSeries100 && resolvedRatio !== '9:16',
-    theme,
+    zoomOutAtEnd: !isSeries100 && resolvedRatio === '16:9',
+    theme: resolvedTheme,
     visualStyle: { hud: true, captionsOverlay: 'karaoke', vfx: true, wobble: true },
     hand: { style: 'illustrated', scale: 0.92, parkOffscreen: true },
     voice: { provider: 'vieneu', voiceId, lead: 0.15, tail: isSeries100 ? 1.15 : 3.15 },

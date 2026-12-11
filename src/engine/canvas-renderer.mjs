@@ -14,6 +14,7 @@ import {
   pseudoRand
 } from './motion-fx.mjs';
 import { drawBotMascotCard } from './bot-mascot.mjs';
+import { createMidnightCapitalPainter } from './midnight-capital.mjs';
 import {
   computeTradeRMeterBounds,
   drawLiveCandlestick,
@@ -239,9 +240,13 @@ export async function prepareProjectSketches(project) {
 export async function createProjectPainter(project) {
   ensureFontsRegistered();
 
-  const theme = resolveThemePreset(project.theme);
+  const baseTheme = resolveThemePreset(project.theme);
+  if (baseTheme.id === 'midnight-capital') {
+    return createMidnightCapitalPainter(project);
+  }
+  let theme = baseTheme;
   const vfxEnabled = project.visualStyle?.vfx !== false;
-  const wobbleEnabled = project.visualStyle?.wobble !== false && theme.roughBorder !== false;
+  const wobbleEnabled = project.visualStyle?.wobble !== false && baseTheme.roughBorder !== false;
 
   const canvas = createCanvas(project.width, project.height);
   const ctx = canvas.getContext('2d');
@@ -1293,7 +1298,9 @@ export async function createProjectPainter(project) {
     const shotIdx = shotIdxFound >= 0 ? shotIdxFound : project.shots.length - 1;
     const shot = project.shots[shotIdx];
 
-    // 1. Nền theo Theme (Whiteboard Pro dot-grid / Editorial Warm / Dark Fintech)
+    // 1. Nền theo Theme (hỗ trợ override riêng từng shot, VD: Cold Open Dark Fintech -> Bảng trắng Whiteboard Pro)
+    const shotTheme = shot?.theme ? resolveThemePreset(shot.theme) : baseTheme;
+    theme = shotTheme;
     paintThemeBackground(ctx, plane, theme, paperTex, shot?.background || null);
 
     let handPose = null;
@@ -1346,10 +1353,13 @@ export async function createProjectPainter(project) {
         }
 
         if (visible) {
+          const prevTheme = prevShot.theme ? resolveThemePreset(prevShot.theme) : baseTheme;
+          theme = prevTheme;
           ctx.save();
           ctx.translate(kz.x, kz.y);
           renderLayerList(prevShot.layers, Math.max(0, prevShot.end - prevShot.start), prevShot.end, null);
           ctx.restore();
+          theme = shotTheme;
         }
       }
 

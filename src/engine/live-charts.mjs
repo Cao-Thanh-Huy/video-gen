@@ -9,6 +9,9 @@ function formatPrice(val, digits = 2) {
 }
 
 function formatHold(minutes = 0) {
+  if (minutes > 0 && minutes < 1) {
+    return `${Math.max(1, Math.round(minutes * 60))} giây`;
+  }
   const m = Math.max(0, Math.round(minutes));
   if (m < 60) return `${m} phút`;
   const h = Math.floor(m / 60);
@@ -644,7 +647,9 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
     drawMiniPill(ctx, clamp(xIn + 14, plotX + 42, plotX + plotW - 42), inTagY, 'VÀO', sky, theme, 14);
   }
 
-  // Điểm sự kiện nổi bật (Quét ngược MAE sát SL nhưng KHÔNG chạm SL, hoặc Đỉnh xanh MFE) + vòng pulse
+  // Điểm sự kiện nổi bật (Quét ngược MAE sát SL nhưng KHÔNG chạm SL, hoặc Đỉnh xanh MFE thật sự vượt vùng Entry) + vòng pulse
+  const bestInProfit = (isBuy ? bestPrice > entryPrice : bestPrice < entryPrice) &&
+    Math.abs(bestPrice - entryPrice) >= span * 0.04;
   const exc = (isWin && Number(trade.maePips || 0) > 0 && worstIdx > entryIdx && worstIdx < exitIdx)
     ? {
         idx: worstIdx,
@@ -653,7 +658,7 @@ export function drawLiveCandlestick(ctx, layer, progress, localTime, globalTime,
         text: `Quét sát SL (-${formatMoveValue(trade.maePips, trade.moveUnit)} ${trade.moveUnit || 'pip'})`,
         preferBelow: isBuy
       }
-    : (!isWin && Number(trade.mfePips || 0) > 0 && bestIdx > entryIdx && bestIdx < exitIdx)
+    : (!isWin && Number(trade.mfePips || 0) > 0 && bestInProfit && bestIdx > entryIdx && bestIdx < exitIdx)
       ? {
           idx: bestIdx,
           price: bestPrice,

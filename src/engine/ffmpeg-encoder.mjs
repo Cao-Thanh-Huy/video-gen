@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { ASSETS_DIR, getMediaBinaries, supportsIntelQsv, probeMedia, runCmd } from '../core/config.mjs';
@@ -179,10 +179,79 @@ function buildMasterAudioMix(project, duration, cacheDir, outMasterM4a, { ffmpeg
     mixNodes.push('[voice]');
   }
 
-  // Chuẩn hóa âm lượng -14 LUFS chuẩn YouTube/Facebook, resample chuẩn 48 kHz & khóa True Peak <= -1.0 dBTP (tắt auto-gain của alimiter)
-  const loudnormStep = duration >= 3.0 ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : '';
+  // Chuẩn hóa âm lượng -14 LUFS chuẩn YouTube/Facebook (2-pass linear tránh bơm/giật âm lượng ở khoảng nghỉ),
+  // resample chuẩn 48 kHz & khóa True Peak <= -1.0 dBTP (tắt auto-gain của alimiter)
+  const mixRawExpr = `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length}`;
+  let loudnormStep = '';
+  if (duration >= 3.0) {
+    const preMixWav = path.join(cacheDir, 'master-pre-loudnorm.wav');
+    const preFilters = [...filters, `${mixRawExpr},aresample=48000[amix_raw]`];
+    runCmd(ffmpeg, [
+      '-v', 'error', '-y',
+      ...(ffmpegThreads > 0 ? ['-threads', String(ffmpegThreads)] : []),
+      ...inputs,
+      '-filter_complex', preFilters.join(';'),
+      '-map', '[amix_raw]',
+      '-t', duration.toFixed(3),
+      '-ar', '48000', '-ac', '2',
+      '-c:a', 'pcm_f32le',
+      preMixWav
+    ]);
+
+    let linearFilter = 'loudnorm=I=-14:TP=-1.5:LRA=11';
+    try {
+      const probeRes = spawnSync(
+        ffmpeg,
+        [
+          '-hide_banner', '-nostats', '-y',
+          ...(ffmpegThreads > 0 ? ['-threads', String(ffmpegThreads)] : []),
+          '-i', preMixWav,
+          '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json',
+          '-f', 'null', '-'
+        ],
+        { encoding: 'utf8', windowsHide: true, maxBuffer: 8 * 1024 * 1024 }
+      );
+      const stderrTxt = probeRes.stderr || '';
+      const jsonMatch = stderrTxt.match(/\{[\s\S]*?"input_i"[\s\S]*?\}/);
+      if (jsonMatch) {
+        const m = JSON.parse(jsonMatch[0]);
+        if (
+          Number.isFinite(Number(m.input_i)) &&
+          Number.isFinite(Number(m.input_tp)) &&
+          Number.isFinite(Number(m.input_lra)) &&
+          Number.isFinite(Number(m.input_thresh)) &&
+          Number.isFinite(Number(m.target_offset))
+        ) {
+          linearFilter =
+            `loudnorm=I=-14:TP=-1.5:LRA=11:linear=true` +
+            `:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
+            `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}` +
+            `:offset=${m.target_offset}`;
+        }
+      }
+    } catch {
+      /* fallback single-pass loudnorm */
+    }
+
+    try {
+      runCmd(ffmpeg, [
+        '-v', 'error', '-y',
+        ...(ffmpegThreads > 0 ? ['-threads', String(ffmpegThreads)] : []),
+        '-i', preMixWav,
+        '-af', `${linearFilter},aresample=48000,alimiter=limit=0.88:level=disabled:attack=3:release=50`,
+        '-t', duration.toFixed(3),
+        '-ar', '48000', '-ac', '2',
+        '-c:a', 'aac', '-b:a', '192k',
+        outMasterM4a
+      ]);
+    } finally {
+      try { fs.unlinkSync(preMixWav); } catch { /* ignore */ }
+    }
+    return outMasterM4a;
+  }
+
   filters.push(
-    `${mixNodes.join('')}amix=inputs=${mixNodes.length}:duration=first:dropout_transition=0,volume=${mixNodes.length}${loudnormStep},aresample=48000,alimiter=limit=0.88:level=disabled:attack=3:release=50[aout]`
+    `${mixRawExpr}${loudnormStep},aresample=48000,alimiter=limit=0.88:level=disabled:attack=3:release=50[aout]`
   );
 
   runCmd(ffmpeg, [
@@ -243,7 +312,7 @@ function writeEpisodePlayerHtml({ outputDir, baseName, title, durationSec, resol
       <a href="./${baseName}.vtt" download>Tải Phụ đề .VTT</a>
       ${hasThumbnail ? '<a href="./thumbnail.png" download>Tải Thumbnail YouTube</a>' : ''}
     </div>
-    ${hasThumbnail ? '<h2>Thumbnail YouTube Tự Động (1280×720)</h2><img src="./thumbnail.png" alt="YouTube Thumbnail" />' : ''}
+    ${hasThumbnail ? '<h2>Thumbnail Dọc 9:16 Tự Động (1080×1920)</h2><img src="./thumbnail.png" alt="Poster Thumbnail 9:16" />' : ''}
     <h2>Contact Sheet Kiểm Tra Nhanh</h2>
     <img src="./${baseName}-contact-sheet.jpg" alt="Contact sheet" />
   </main>
@@ -464,7 +533,7 @@ export async function renderProjectVideo(project, { isPreview = false, maxSecond
 
   let thumbnailPath = null;
   if (!isPreview) {
-    thumbnailPath = generateEpisodeThumbnail(project, path.join(outputDir, 'thumbnail.png'));
+    thumbnailPath = await generateEpisodeThumbnail(project, path.join(outputDir, 'thumbnail.png'));
   }
 
   const probeResult = probeMedia(finalMp4);

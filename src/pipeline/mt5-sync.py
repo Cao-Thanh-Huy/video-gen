@@ -109,6 +109,7 @@ def format_move(value, decimals):
 
 
 TF_SECONDS = {
+    "S5": 5,
     "M1": 60,
     "M2": 120,
     "M3": 180,
@@ -121,6 +122,23 @@ TF_SECONDS = {
     "D1": 86400,
 }
 TF_COMMENT_RE = re.compile(r"(?:^|[^A-Za-z0-9])(M1|M2|M3|M5|M10|M15|M30|H1|H4|D1)(?:$|[^A-Za-z0-9])", re.IGNORECASE)
+SL_COMMENT_RE = re.compile(r"\[sl\s+([0-9]+(?:\.[0-9]+)?)\]", re.IGNORECASE)
+TP_COMMENT_RE = re.compile(r"\[tp\s+([0-9]+(?:\.[0-9]+)?)\]", re.IGNORECASE)
+
+
+def extract_comment_price(pattern, texts):
+    for text in texts:
+        if not text:
+            continue
+        m = pattern.search(str(text))
+        if m:
+            try:
+                val = float(m.group(1))
+                if val > 0:
+                    return val
+            except ValueError:
+                pass
+    return 0.0
 
 
 def detect_timeframe_from_comment(comment):
@@ -134,13 +152,13 @@ def detect_timeframe_from_comment(comment):
 
 
 def pick_wave_timeframe(hold_sec, override_tf=None, comment=None):
-    """Chọn khung thời gian MT5 khớp lệnh thực tế (ưu tiên override -> comment EA -> tự chọn sao cho <= 20 nến)."""
+    """Chọn khung thời gian MT5 khớp lệnh thực tế (ưu tiên override -> comment EA nếu đủ >=1 nến -> tự chọn sao cho <= 20 nến)."""
     if override_tf and str(override_tf).strip().lower() != "auto":
         tf = str(override_tf).strip().upper()
         if tf in TF_SECONDS:
             return tf, TF_SECONDS[tf]
     from_comment = detect_timeframe_from_comment(comment)
-    if from_comment:
+    if from_comment and hold_sec >= TF_SECONDS[from_comment]:
         return from_comment, TF_SECONDS[from_comment]
     sec = max(1, int(hold_sec))
     if sec <= 20 * 60:
@@ -328,6 +346,9 @@ class FixtureClient:
         t_to = int(dt_to.timestamp())
         return [r for r in rates if t_from <= r["time"] <= t_to]
 
+    def copy_ticks_range(self, symbol, dt_from, dt_to):
+        return []
+
     def tf_const(self, tf_name):
         return tf_name
 
@@ -367,6 +388,12 @@ class Mt5LiveClient:
             }
             for r in arr
         ]
+
+    def copy_ticks_range(self, symbol, dt_from, dt_to):
+        arr = self.mt5.copy_ticks_range(symbol, dt_from, dt_to, self.mt5.COPY_TICKS_ALL)
+        if arr is None:
+            return []
+        return arr
 
     def tf_const(self, tf_name):
         return getattr(self.mt5, f"TIMEFRAME_{tf_name}")
@@ -490,11 +517,16 @@ def recompute_ledger_stats(ledger, current_balance):
 
 def extract_closed_trades(client, ledger, args):
     acc = client.account_info()
+    acc_balance = round(float(getattr(acc, "balance", 0.0)), 2) if acc else 0.0
+    acc_credit = round(float(getattr(acc, "credit", 0.0)), 2) if acc else 0.0
+    acc_effective_balance = round(acc_balance + acc_credit, 2) if acc else 0.0
     acc_dict = {
         "login": getattr(acc, "login", 0),
         "server": getattr(acc, "server", ""),
         "currency": getattr(acc, "currency", "USD"),
-        "balance": round(float(getattr(acc, "balance", 0.0)), 2),
+        "balance": acc_balance,
+        "credit": acc_credit,
+        "effectiveBalance": acc_effective_balance,
         "equity": round(float(getattr(acc, "equity", 0.0)), 2),
     } if acc else None
 
@@ -553,7 +585,7 @@ def extract_closed_trades(client, ledger, args):
     running_balance_ref = (
         ledger["trades"][-1]["balanceAfter"]
         if ledger.get("trades")
-        else (acc_dict["balance"] if acc_dict and acc_dict["balance"] > 0 else 1000.0)
+        else (acc_dict["effectiveBalance"] if acc_dict and acc_dict["effectiveBalance"] > 0 else 1000.0)
     )
 
     imported = []
@@ -593,6 +625,15 @@ def extract_closed_trades(client, ledger, args):
         )
         sl_vals = [float(getattr(o, "sl", 0.0)) for o in pos_orders if float(getattr(o, "sl", 0.0)) > 0]
         tp_vals = [float(getattr(o, "tp", 0.0)) for o in pos_orders if float(getattr(o, "tp", 0.0)) > 0]
+        all_comments = [getattr(d, "comment", "") for d in pos_deals] + [getattr(o, "comment", "") for o in pos_orders]
+        if not sl_vals:
+            c_sl = extract_comment_price(SL_COMMENT_RE, all_comments)
+            if c_sl > 0:
+                sl_vals.append(c_sl)
+        if not tp_vals:
+            c_tp = extract_comment_price(TP_COMMENT_RE, all_comments)
+            if c_tp > 0:
+                tp_vals.append(c_tp)
         initial_sl = sl_vals[0] if sl_vals else 0.0
         final_sl = sl_vals[-1] if sl_vals else 0.0
         final_tp = tp_vals[-1] if tp_vals else 0.0
@@ -658,6 +699,36 @@ def extract_closed_trades(client, ledger, args):
             in_trade_rates = [r for r in raw_rates if (entry_sec - tf_sec) <= r["time"] <= (exit_sec + tf_sec)]
         if not in_trade_rates:
             in_trade_rates = raw_rates
+
+        # Nếu lệnh đóng nhanh (< 2 phút) khiến khung M1 chỉ có < 2 nến, tổng hợp nến 5 giây (S5) từ tick thật MT5
+        if len(in_trade_rates) < 2 and (exit_sec - entry_sec) <= 120 and hasattr(client, "copy_ticks_range"):
+            ticks = client.copy_ticks_range(
+                symbol,
+                datetime.fromtimestamp(max(0, entry_sec - 5), tz=timezone.utc),
+                datetime.fromtimestamp(exit_sec + 5, tz=timezone.utc),
+            )
+            buckets = {}
+            for tk in ticks:
+                ts = int(tk["time"])
+                if ts < (entry_sec // 5) * 5 or ts > exit_sec + 1:
+                    continue
+                b = (ts // 5) * 5
+                price = float(tk["bid"]) if float(tk["bid"]) > 0 else float(tk["last"])
+                if price <= 0:
+                    continue
+                if b not in buckets:
+                    buckets[b] = {"time": b, "open": price, "high": price, "low": price, "close": price}
+                else:
+                    c = buckets[b]
+                    c["high"] = max(c["high"], price)
+                    c["low"] = min(c["low"], price)
+                    c["close"] = price
+            s5_bars = [buckets[k] for k in sorted(buckets)]
+            if len(s5_bars) >= 3:
+                tf_name = "S5"
+                tf_sec = 5
+                raw_rates = s5_bars
+                in_trade_rates = s5_bars
 
         if in_trade_rates:
             highs = [float(r["high"]) for r in in_trade_rates]
@@ -754,7 +825,7 @@ def extract_closed_trades(client, ledger, args):
     if acc_dict:
         ledger["account"] = acc_dict
     ledger["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    recompute_ledger_stats(ledger, acc_dict["balance"] if acc_dict else None)
+    recompute_ledger_stats(ledger, acc_dict["effectiveBalance"] if acc_dict else None)
     return imported
 
 

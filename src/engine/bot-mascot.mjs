@@ -105,8 +105,10 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
     pseudoRand
   });
 
-  // Vẽ nhân vật Bot bên trái thẻ
-  const botCx = 82;
+  // Vẽ nhân vật Bot bên trái thẻ (phóng nhẹ cho thẻ lớn 1:1 / 4:5 để cân đối khung)
+  const isSpacious = h >= 215 && w >= 500;
+  const botScale = isSpacious ? 1.14 : 1.0;
+  const botCx = isSpacious ? 90 : 82;
   const botCy = h * 0.54;
   const ink = '#1E1C1A';
 
@@ -126,6 +128,7 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
 
   ctx.save();
   ctx.translate(botCx, botCy + bobY);
+  ctx.scale(botScale, botScale);
   ctx.rotate(tilt);
 
   // Thân Bot
@@ -395,10 +398,10 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
   ctx.restore();
 
   // Bong bóng thoại cảm xúc bên phải Bot
-  const bubX = 148;
-  const bubY = 18;
+  const bubX = isSpacious ? 168 : 148;
+  const bubY = isSpacious ? 20 : 18;
   const bubW = w - bubX - 18;
-  const bubH = h - 36;
+  const bubH = h - bubY * 2;
 
   ctx.save();
   ctx.fillStyle = theme?.isDark ? 'rgba(15, 23, 42, 0.88)' : '#FFFFFF';
@@ -426,18 +429,24 @@ export function drawBotMascotCard(ctx, layer, progress, localTime, globalTime, t
       : mood === 'sweat'
         ? 'BOT MT5 · CHỊU RUNG LẮC'
         : 'BOT MT5 · ĐANG THEO DÕI';
+  const badgeFont = isSpacious ? 15 : 13;
+  const speechFont = isSpacious ? 24 : 20;
+  const speechLineH = isSpacious ? 33 : 26;
   ctx.fillStyle = pal.accent;
-  ctx.font = `700 13px "${FONT_CATALOG.sansBold.family}"`;
+  ctx.font = `700 ${badgeFont}px "${FONT_CATALOG.sansBold.family}"`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText(badgeTxt, bubX + 14, bubY + 12);
+  ctx.fillText(badgeTxt, bubX + 16, bubY + (isSpacious ? 16 : 12));
 
-  // Lời thoại cảm xúc vẽ tay
+  // Lời thoại cảm xúc vẽ tay (căn giữa gọn trong bong bóng khi thẻ lớn 1:1 / 4:5)
   ctx.fillStyle = theme?.ink || '#1E1C1A';
-  ctx.font = `700 20px "${FONT_CATALOG.hand.family}"`;
-  const lines = wrapVietnameseLines(ctx, line, bubW - 26);
-  lines.slice(0, 3).forEach((ln, idx) => {
-    ctx.fillText(ln, bubX + 14, bubY + 34 + idx * 26);
+  ctx.font = `700 ${speechFont}px "${FONT_CATALOG.hand.family}"`;
+  const lines = wrapVietnameseLines(ctx, line, bubW - 30).slice(0, 3);
+  const textStartY = isSpacious
+    ? Math.max(bubY + 46, Math.round(bubY + 34 + (bubH - 44 - lines.length * speechLineH) / 2))
+    : bubY + 34;
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, bubX + 16, textStartY + idx * speechLineH);
   });
   ctx.restore();
 }

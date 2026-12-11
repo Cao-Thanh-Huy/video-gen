@@ -131,15 +131,17 @@ test('Chart Sketch: render nến Nhật MT5 & đường cong vốn (1026x768) t�
   }
 });
 
-test('4 Template chuỗi 100 lệnh mặc định ngang 16:9 (1920x1080), đối xứng 4 cạnh, không Zoom-Out và có thẻ Follow CTA', () => {
-  const screenScale = 1920 / 1280;
+test('4 Template chuỗi 100 lệnh mặc định Feed 4:5 (1080x1350), đối xứng 4 cạnh, không Zoom-Out và có thẻ Follow CTA', () => {
+  const screenScale = 1080 / 1280;
   for (const tpl of SERIES_100_TEMPLATES) {
     const ep = createEpisodeTemplate(`test-${tpl}`, { template: tpl });
-    assert.equal(ep.ratio, '16:9');
+    assert.equal(ep.ratio, '4:5');
+    assert.equal(ep.theme, 'midnight-capital');
     assert.equal(ep.zoomOutAtEnd, false);
     const manifest = compileEpisodeToManifest(ep);
-    assert.equal(manifest.width, 1920);
-    assert.equal(manifest.height, 1080);
+    assert.equal(manifest.theme, 'midnight-capital');
+    assert.equal(manifest.width, 1080);
+    assert.equal(manifest.height, 1350);
 
     for (const shot of manifest.shots) {
       assert.equal(shot.connectorFromPrev, false, `${tpl} không bật connectorFromPrev khi tắt zoomOutAtEnd`);
@@ -150,19 +152,19 @@ test('4 Template chuỗi 100 lệnh mặc định ngang 16:9 (1920x1080), đối
         if (layer.type === 'text' && layer.align === 'center') {
           const leftPx = (layer.x - (layer.w || 0) / 2) * screenScale;
           const rightPx = (layer.x + (layer.w || 0) / 2) * screenScale;
-          assert.ok(leftPx >= 60 && rightPx <= 1860, `${tpl} centered text [${leftPx.toFixed(1)}..${rightPx.toFixed(1)}] ngoài safe zone 1920`);
+          assert.ok(leftPx >= 32 && rightPx <= 1048, `${tpl} centered text [${leftPx.toFixed(1)}..${rightPx.toFixed(1)}] ngoài safe zone 1080`);
         } else {
           if (typeof layer.x === 'number') {
-            assert.ok(layer.x * screenScale >= 72, `${tpl} layer ${layer.type} xPx=${(layer.x * screenScale).toFixed(1)} chạm mép trái`);
+            assert.ok(layer.x * screenScale >= 36, `${tpl} layer ${layer.type} xPx=${(layer.x * screenScale).toFixed(1)} chạm mép trái`);
           }
           if (typeof layer.x === 'number' && typeof layer.w === 'number') {
-            assert.ok((layer.x + layer.w) * screenScale <= 1848, `${tpl} layer ${layer.type} vượt phải: ${((layer.x + layer.w) * screenScale).toFixed(1)}`);
+            assert.ok((layer.x + layer.w) * screenScale <= 1044, `${tpl} layer ${layer.type} vượt phải: ${((layer.x + layer.w) * screenScale).toFixed(1)}`);
           }
         }
         if (typeof layer.y === 'number') {
           const topPx = layer.y * screenScale;
           const bottomPx = (layer.y + (layer.h || 0)) * screenScale;
-          assert.ok(topPx >= 48 && bottomPx <= 1032, `${tpl} layer ${layer.type} yPx=[${topPx.toFixed(1)}..${bottomPx.toFixed(1)}] ngoài safe zone 1080`);
+          assert.ok(topPx >= 56 && bottomPx <= 1255, `${tpl} layer ${layer.type} yPx=[${topPx.toFixed(1)}..${bottomPx.toFixed(1)}] ngoài safe zone 1350`);
         }
       }
     }
@@ -216,8 +218,8 @@ test('prepareMt5Episode + markEpisodeTradesFeatured + recommendNextEpisode hoạ
     assert.equal(ctxObj.trades[0].waveTimeframe, 'M5', 'Lệnh giữ 40 phút phải chọn khung M5 (<= 20 nến)');
 
     const loaded = loadAndValidateProject(prep.projectFile, { requireAudio: false });
-    assert.equal(loaded.width, 1920);
-    assert.equal(loaded.height, 1080);
+    assert.equal(loaded.width, 1080);
+    assert.equal(loaded.height, 1350);
 
     const marked = markEpisodeTradesFeatured(prep.baseDir, { ledgerPath });
     assert.equal(marked.markedCount, 2);

@@ -1,0 +1,1466 @@
+{
+  "version": 1,
+  "title": "Bão NFP Ăn Trọn Hai Chiều Vàng · Mốc 026/100",
+  "publishTitle": "Tập 6 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Bão NFP Ăn Trọn Hai Chiều Vàng (+$88.88)",
+  "publishDescription": "Tập 6 (Mốc 026/100): Bão tin NFP Mỹ âm 6.000 việc làm khiến USDJPY quét SL nhưng thổi bùng Vàng +67 giá — giữ kỷ luật Trend Following giúp ăn trọn cả hai chiều Vàng (+$94.66).\nKết quả Tập 6 (#020-#026): +$88.88 (+0.65R) | Lũy kế 026/100: -$72.72 (-5.71R, Winrate 38.5%) | Số dư: $927.30.\n\nTheo dõi & sao chép giao dịch trực tiếp trên XM Copy Trading: https://social.tp-redirect.com/s/YleLoAjg\n\nLưu ý: Đây là nhật ký kiểm chứng chiến lược giao dịch cá nhân trên MT5, không phải lời khuyên đầu tư tài chính.\n\n#MT5 #PhanTichKyThuat #HanhTrinh100Lenh #NFP #trending",
+  "telegramChannelUrl": "https://social.tp-redirect.com/s/YleLoAjg",
+  "hashtags": [
+    "#MT5",
+    "#PhanTichKyThuat",
+    "#HanhTrinh100Lenh",
+    "#NFP",
+    "#trending"
+  ],
+  "template": "trade-batch",
+  "ratio": "4:5",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "midnight-capital",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.05
+  },
+  "bgm": {
+    "preset": "B4",
+    "gain": 0.28,
+    "ducking": true
+  },
+  "thumbnail": {
+    "episodeNo": 6,
+    "badge": "HÀNH TRÌNH 100 LỆNH · VỐN $1,000",
+    "newsTag": "BREAKING NEWS",
+    "newsHeadline": "NFP ÂM 6.000 VIỆC",
+    "newsSub": "Vàng Giật +67 Giá · USD Bán Tháo",
+    "heroTop": "BÃO TIN NFP",
+    "heroMain": "ĂN 2 SÓNG VÀNG!",
+    "subBanner": "VỐN VỌT TỪ $835 LÊN $927",
+    "pnlText": "(+$88.88)",
+    "line1": "BÃO TIN NFP · ĂN 2 CHIỀU VÀNG",
+    "line2": "(+$88.88)",
+    "heroBgPath": "images/thumb-hero-bg.png",
+    "overlayRobot": false,
+    "heroTradeNo": 26,
+    "terminalTrades": [
+      {
+        "tradeNo": 20,
+        "symbol": "ETHUSD",
+        "side": "SELL",
+        "volume": 0.05,
+        "digits": 2,
+        "entryPrice": 1547.13,
+        "sl": 1613.13,
+        "netProfit": -3.39,
+        "balanceAfter": 835.03,
+        "rMultiple": -1.03
+      },
+      {
+        "tradeNo": 21,
+        "symbol": "US500Cash",
+        "displaySymbol": "US500",
+        "side": "BUY",
+        "volume": 0.1,
+        "digits": 2,
+        "entryPrice": 7351.28,
+        "sl": 7297.77,
+        "netProfit": 5.92,
+        "balanceAfter": 840.95,
+        "rMultiple": 1.11
+      },
+      {
+        "tradeNo": 22,
+        "symbol": "ETHUSD",
+        "side": "SELL",
+        "volume": 0.05,
+        "digits": 2,
+        "entryPrice": 1580.83,
+        "sl": 1645.89,
+        "netProfit": -3.26,
+        "balanceAfter": 837.69,
+        "rMultiple": -1
+      },
+      {
+        "tradeNo": 23,
+        "symbol": "GOLDmicro",
+        "displaySymbol": "GOLD",
+        "side": "SELL",
+        "volume": 1.4,
+        "digits": 2,
+        "entryPrice": 3679.27,
+        "sl": 3643.5,
+        "slText": "TP 3643.5",
+        "netProfit": 50.08,
+        "balanceAfter": 887.77,
+        "rMultiple": 1
+      },
+      {
+        "tradeNo": 24,
+        "symbol": "US500Cash",
+        "displaySymbol": "US500",
+        "side": "BUY",
+        "volume": 0.1,
+        "digits": 2,
+        "entryPrice": 7332.28,
+        "sl": 7293.71,
+        "netProfit": 2.89,
+        "balanceAfter": 890.66,
+        "rMultiple": 0.75
+      },
+      {
+        "tradeNo": 25,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.04,
+        "digits": 3,
+        "entryPrice": 161.121,
+        "sl": 160.822,
+        "netProfit": -7.94,
+        "balanceAfter": 882.72,
+        "rMultiple": -1.07
+      },
+      {
+        "tradeNo": 26,
+        "symbol": "GOLDmicro",
+        "displaySymbol": "GOLD",
+        "side": "BUY",
+        "volume": 1.8,
+        "digits": 2,
+        "entryPrice": 3709.42,
+        "sl": 3734.18,
+        "slText": "TP 3734.2",
+        "netProfit": 44.58,
+        "balanceAfter": 927.3,
+        "rMultiple": 0.89
+      }
+    ]
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "ledgerPath": "c:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "026/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "cold-open",
+      "kicker": "TẬP 06 · BÃO TIN NFP · 7 LỆNH THẬT MT5",
+      "heading": "TIN NFP ÂM VIỆC LÀM · VÀNG GIẬT HAI ĐẦU!",
+      "accent": "green",
+      "image": "@assets/illustrations/trading/wick-sweep-lens.png",
+      "coldOpen": {
+        "badge": "BÃO TIN NFP · TREND FOLLOWING · VỐN $1,000",
+        "headline": "TIN NFP ÂM VIỆC LÀM · VÀNG GIẬT HAI ĐẦU!",
+        "question": "Sáng bán Vàng, chiều bão NFP mua Vàng — 7 lệnh thật đã đẩy vốn bật mạnh ra sao?",
+        "flashTradeNo": 26,
+        "darkMode": true
+      },
+      "midnight": {
+        "kicker": "TẬP 06 · BÃO TIN NFP · VỐN $1,000",
+        "headlineParts": [
+          "Tin NFP âm việc làm, ",
+          "Vàng giật hai đầu!"
+        ],
+        "hook": {
+          "bgImage": "images/thumb-hero-bg.png",
+          "newsAccent": "gold",
+          "streakItems": [
+            {
+              "no": "#20-22",
+              "sym": "3 KÈO",
+              "pnl": "-$0.73"
+            },
+            {
+              "no": "#023",
+              "sym": "GOLD",
+              "pnl": "???"
+            },
+            {
+              "no": "#024",
+              "sym": "US500",
+              "pnl": "+$2.89"
+            },
+            {
+              "no": "#025",
+              "sym": "JPY",
+              "pnl": "-$7.94"
+            },
+            {
+              "no": "#026",
+              "sym": "GOLD",
+              "pnl": "???"
+            }
+          ]
+        },
+        "story": {
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Tin NFP âm việc làm,",
+              "line2": "Vàng giật hai đầu!",
+              "accent": "gold",
+              "mood": "gold"
+            }
+          ],
+          "heroTag": "BREAKING · NFP MỸ ÂM 6.000 VIỆC LÀM",
+          "heroTitle": "Hai sóng Vàng 1 ngày",
+          "heroSub": "Sáng bán -36 giá · Chiều tin giật +67 giá!",
+          "hpLabel": "TÀI KHOẢN MT5",
+          "hpValue": "$835 → ???",
+          "hpPct": 83.5
+        }
+      },
+      "narration": [
+        "Nếu ở tập 5, bạn đã bỏ cuộc giữa chuỗi 13 lệnh đỏ, thì hôm nay bạn đã lỡ mất cú lội ngược dòng mạnh nhất hành trình.",
+        "Trong đúng một ngày bão tin NFP Mỹ, hai con sóng Vàng hai chiều đã xoay chuyển tài khoản ra sao?"
+      ],
+      "callout": {
+        "text": "Bão tin NFP âm 6.000 việc làm và màn lội ngược dòng 7 lệnh thật MT5.",
+        "kind": "note",
+        "accent": "green"
+      }
+    },
+    {
+      "id": "zone-2-rapid-open",
+      "layout": "hero-hook",
+      "kicker": "NHỊP MỞ MÀN · #020, #021 & #022",
+      "heading": "BA KÈO GIẰNG CO THỬ THÁCH THẦN KINH",
+      "accent": "amber",
+      "midnight": {
+        "kicker": "NHỊP MỞ MÀN · #020, #021 & #022",
+        "headlineParts": [
+          "Ba kèo giằng co ",
+          "thử thách thần kinh"
+        ],
+        "rapidRecap": {
+          "startBalance": 838.42,
+          "items": [
+            {
+              "tradeNo": 20,
+              "symbol": "ETHUSD",
+              "displaySymbol": "ETHUSD",
+              "side": "SELL",
+              "timeframe": "M30",
+              "netProfit": -3.39,
+              "rMultiple": -1.03,
+              "shortNote": "Khớp cắt lỗ · Đáy $835",
+              "atSec": 3.3,
+              "sparkline": [
+                1547.13,
+                1529.32,
+                1531.92,
+                1520.37,
+                1525.54,
+                1520.34,
+                1507.08,
+                1508.53,
+                1528.43,
+                1547.43,
+                1565.95,
+                1568.57,
+                1596.24,
+                1609.82,
+                1615.01
+              ]
+            },
+            {
+              "tradeNo": 21,
+              "symbol": "US500Cash",
+              "displaySymbol": "US500",
+              "side": "BUY",
+              "timeframe": "M30",
+              "netProfit": 5.92,
+              "rMultiple": 1.11,
+              "shortNote": "Cách SL 6đ rồi bật mạnh",
+              "atSec": 10.5,
+              "sparkline": [
+                7351.28,
+                7350.47,
+                7365.6,
+                7352.48,
+                7349.22,
+                7331.48,
+                7311.97,
+                7314.6,
+                7331.23,
+                7349.72,
+                7344.48,
+                7370.64,
+                7376.21,
+                7381.83,
+                7399.18,
+                7405.6,
+                7410.08,
+                7410.43,
+                7397.96,
+                7410.44
+              ]
+            },
+            {
+              "tradeNo": 22,
+              "symbol": "ETHUSD",
+              "displaySymbol": "ETHUSD",
+              "side": "SELL",
+              "timeframe": "H1",
+              "netProfit": -3.26,
+              "rMultiple": -1,
+              "shortNote": "Dính cắt lỗ kỷ luật",
+              "atSec": 17.2,
+              "sparkline": [
+                1580.83,
+                1594.28,
+                1576.22,
+                1568.12,
+                1529.32,
+                1520.37,
+                1520.34,
+                1508.53,
+                1547.43,
+                1568.57,
+                1609.82,
+                1612.66,
+                1596.77,
+                1576.99,
+                1568.57,
+                1613.75,
+                1636.04,
+                1646.02
+              ]
+            }
+          ]
+        },
+        "story": {
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Ba kèo giằng co",
+              "line2": "thử thách thần kinh",
+              "accent": "red",
+              "mood": "red"
+            },
+            {
+              "atSec": 10.5,
+              "line1": "Lệnh #21 mua US500",
+              "line2": "bật mạnh +5,92$",
+              "accent": "green",
+              "mood": "green"
+            },
+            {
+              "atSec": 17.2,
+              "line1": "Nhưng ETH quay đầu",
+              "line2": "vốn lùi về 837,69$",
+              "accent": "red",
+              "mood": "red"
+            }
+          ]
+        }
+      },
+      "kpis": [
+        {
+          "label": "LỆNH #020",
+          "value": "-$3.39",
+          "subtext": "ETHUSD SL",
+          "accent": "red"
+        },
+        {
+          "label": "LỆNH #021",
+          "value": "+$5.92",
+          "subtext": "US500 chốt lời",
+          "accent": "green"
+        },
+        {
+          "label": "LỆNH #022",
+          "value": "-$3.26",
+          "subtext": "ETHUSD SL",
+          "accent": "red"
+        }
+      ],
+      "narration": [
+        "Mở đầu tập 6 vẫn là ba kèo giằng co thử thách thần kinh.",
+        "Ở lệnh #20, mình bán ETH và chạm cắt lỗ âm 3,39$, kéo tài khoản xuống đáy 835$.",
+        "Sang lệnh #21, kèo mua US500 từng tụt sát cắt lỗ rồi bật ngược rất mạnh, chốt lời 5,92$.",
+        "Đến lệnh #22, mình vào lại kèo bán ETH nhưng vẫn dính cắt lỗ 3,26$, lùi số dư về 837,69$."
+      ],
+      "callout": {
+        "text": "Sau 3 kèo giằng co, số dư giữ vững ở $837.69 ngay trước sóng Vàng.",
+        "kind": "note",
+        "accent": "amber"
+      }
+    },
+    {
+      "id": "zone-3-trade-023-gold-sell",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #023 · GOLD SELL M5",
+      "heading": "VÀNG RƠI NHƯ THÁC CHỐT LỜI +50,08$",
+      "accent": "green",
+      "image": "images/trade-wave-023.png",
+      "tradeData": {
+        "positionId": 245221340,
+        "accountLogin": 401653310,
+        "symbol": "GOLDmicro",
+        "side": "SELL",
+        "magic": 882026,
+        "volume": 1.4,
+        "digits": 2,
+        "entryTimeIso": "2026-12-04T06:45:00Z",
+        "exitTimeIso": "2026-12-04T08:09:40Z",
+        "entryTimeMsc": 1796366700000,
+        "exitTimeMsc": 1796371780258,
+        "holdMinutes": 84.7,
+        "entryPrice": 3679.27,
+        "avgEntryPrice": 3679.27,
+        "exitPrice": 3643.5,
+        "sl": 0,
+        "tp": 3643.5,
+        "initialSl": 0,
+        "grossProfit": 50.08,
+        "commission": 0,
+        "swap": 0,
+        "fee": 0,
+        "netProfit": 50.08,
+        "exitReason": "TP",
+        "pipsMoved": 35.8,
+        "moveUnit": "giá",
+        "slippagePips": 0,
+        "rMultiple": 1,
+        "rEstimated": false,
+        "waveTimeframe": "M5",
+        "inTradeCandleCount": 17,
+        "mfePrice": 3641.63,
+        "maePrice": 3684.41,
+        "mfePips": 37.6,
+        "maePips": 55.4,
+        "wave": [
+          {
+            "t": 1796366700,
+            "o": 3684.41,
+            "h": 3684.41,
+            "l": 3680.12,
+            "c": 3680.85
+          },
+          {
+            "t": 1796367000,
+            "o": 3680.88,
+            "h": 3681.03,
+            "l": 3674.48,
+            "c": 3677.55
+          },
+          {
+            "t": 1796367300,
+            "o": 3677.53,
+            "h": 3678.22,
+            "l": 3673.09,
+            "c": 3673.4
+          },
+          {
+            "t": 1796367600,
+            "o": 3673.32,
+            "h": 3673.53,
+            "l": 3668.38,
+            "c": 3668.72
+          },
+          {
+            "t": 1796367900,
+            "o": 3668.74,
+            "h": 3675.83,
+            "l": 3668.42,
+            "c": 3670.56
+          },
+          {
+            "t": 1796368200,
+            "o": 3670.63,
+            "h": 3671.76,
+            "l": 3668.96,
+            "c": 3670.16
+          },
+          {
+            "t": 1796368500,
+            "o": 3670.08,
+            "h": 3670.67,
+            "l": 3665.55,
+            "c": 3665.7
+          },
+          {
+            "t": 1796368800,
+            "o": 3665.68,
+            "h": 3667.64,
+            "l": 3665.33,
+            "c": 3666.49
+          },
+          {
+            "t": 1796369100,
+            "o": 3666.51,
+            "h": 3667.4,
+            "l": 3665.35,
+            "c": 3665.57
+          },
+          {
+            "t": 1796369400,
+            "o": 3665.56,
+            "h": 3666.75,
+            "l": 3654.61,
+            "c": 3656.1
+          },
+          {
+            "t": 1796369700,
+            "o": 3656.17,
+            "h": 3659.07,
+            "l": 3646.9,
+            "c": 3654.24
+          },
+          {
+            "t": 1796370000,
+            "o": 3654.23,
+            "h": 3654.23,
+            "l": 3645.21,
+            "c": 3651.63
+          },
+          {
+            "t": 1796370300,
+            "o": 3651.72,
+            "h": 3654.61,
+            "l": 3648.02,
+            "c": 3649.17
+          },
+          {
+            "t": 1796370600,
+            "o": 3649.24,
+            "h": 3651.58,
+            "l": 3645.13,
+            "c": 3645.81
+          },
+          {
+            "t": 1796370900,
+            "o": 3645.76,
+            "h": 3647.7,
+            "l": 3643.83,
+            "c": 3645.03
+          },
+          {
+            "t": 1796371200,
+            "o": 3644.93,
+            "h": 3649.05,
+            "l": 3644.26,
+            "c": 3647.64
+          },
+          {
+            "t": 1796371500,
+            "o": 3647.66,
+            "h": 3648.88,
+            "l": 3642.75,
+            "c": 3644.47
+          }
+        ],
+        "inTradeWave": [
+          {
+            "t": 1796366700,
+            "o": 3684.41,
+            "h": 3684.41,
+            "l": 3680.12,
+            "c": 3680.85
+          },
+          {
+            "t": 1796367000,
+            "o": 3680.88,
+            "h": 3681.03,
+            "l": 3674.48,
+            "c": 3677.55
+          },
+          {
+            "t": 1796367300,
+            "o": 3677.53,
+            "h": 3678.22,
+            "l": 3673.09,
+            "c": 3673.4
+          },
+          {
+            "t": 1796367600,
+            "o": 3673.32,
+            "h": 3673.53,
+            "l": 3668.38,
+            "c": 3668.72
+          },
+          {
+            "t": 1796367900,
+            "o": 3668.74,
+            "h": 3675.83,
+            "l": 3668.42,
+            "c": 3670.56
+          },
+          {
+            "t": 1796368200,
+            "o": 3670.63,
+            "h": 3671.76,
+            "l": 3668.96,
+            "c": 3670.16
+          },
+          {
+            "t": 1796368500,
+            "o": 3670.08,
+            "h": 3670.67,
+            "l": 3665.55,
+            "c": 3665.7
+          },
+          {
+            "t": 1796368800,
+            "o": 3665.68,
+            "h": 3667.64,
+            "l": 3665.33,
+            "c": 3666.49
+          },
+          {
+            "t": 1796369100,
+            "o": 3666.51,
+            "h": 3667.4,
+            "l": 3665.35,
+            "c": 3665.57
+          },
+          {
+            "t": 1796369400,
+            "o": 3665.56,
+            "h": 3666.75,
+            "l": 3654.61,
+            "c": 3656.1
+          },
+          {
+            "t": 1796369700,
+            "o": 3656.17,
+            "h": 3659.07,
+            "l": 3646.9,
+            "c": 3654.24
+          },
+          {
+            "t": 1796370000,
+            "o": 3654.23,
+            "h": 3654.23,
+            "l": 3645.21,
+            "c": 3651.63
+          },
+          {
+            "t": 1796370300,
+            "o": 3651.72,
+            "h": 3654.61,
+            "l": 3648.02,
+            "c": 3649.17
+          },
+          {
+            "t": 1796370600,
+            "o": 3649.24,
+            "h": 3651.58,
+            "l": 3645.13,
+            "c": 3645.81
+          },
+          {
+            "t": 1796370900,
+            "o": 3645.76,
+            "h": 3647.7,
+            "l": 3643.83,
+            "c": 3645.03
+          },
+          {
+            "t": 1796371200,
+            "o": 3644.93,
+            "h": 3649.05,
+            "l": 3644.26,
+            "c": 3647.64
+          },
+          {
+            "t": 1796371500,
+            "o": 3647.66,
+            "h": 3648.88,
+            "l": 3642.75,
+            "c": 3644.47
+          }
+        ],
+        "featuredIn": "tap-06-ky-luat-hai-qua-ngot-4x5",
+        "featuredAt": "2026-12-04T12:43:02.333Z",
+        "tradeNo": 23,
+        "balanceAfter": 887.77,
+        "cumNetProfit": -112.25,
+        "cumR": -6.28
+      },
+      "midnight": {
+        "kicker": "LỆNH #023 · GOLD SELL M5",
+        "headlineParts": [
+          "Vàng rơi như thác ",
+          "chốt lời +50,08$"
+        ],
+        "story": {
+          "chartFromSec": 0.25,
+          "hitLocalSec": 10.69,
+          "hpStartSec": 7.8,
+          "hpLiveLabel": "VỐN MT5 ĐANG BẬT",
+          "hpHitLabel": "VỐN MT5 BẬT MẠNH",
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Lệnh #23 bán Vàng",
+              "line2": "quanh 3.679$",
+              "subLine": "Con sóng lớn đầu tiên trong ngày bắt đầu.",
+              "accent": "gold",
+              "mood": "gold",
+              "stageTag": "#23 · GOLD M5",
+              "stageTagTone": "gold",
+              "focusFrom": 0,
+              "showHpBar": false
+            },
+            {
+              "atSec": 7.8,
+              "line1": "Vàng rơi như thác",
+              "line2": "hướng thẳng 3.643$",
+              "accent": "gold",
+              "mood": "green",
+              "stageTag": "#23 · GOLD M5",
+              "stageTagTone": "gold",
+              "focusFrom": 9,
+              "showHpBar": true
+            },
+            {
+              "atSec": 10.69,
+              "line1": "Vàng rơi như thác",
+              "line2": "chốt lời +50,08$",
+              "accent": "green",
+              "mood": "green",
+              "stageTag": "#23 · +1.00R",
+              "stageTagTone": "green",
+              "focusFrom": 9,
+              "showHpBar": true
+            }
+          ],
+          "lines": [
+            {
+              "price": 3679.27,
+              "tone": "gold",
+              "dashed": true,
+              "rightLabel": "AVG 3.679$",
+              "atSec": 0.2,
+              "dimAfterSec": 7.8
+            },
+            {
+              "price": 3643.5,
+              "tone": "green",
+              "dashed": true,
+              "leftLabel": "TP 3.643$",
+              "atSec": 10.55
+            }
+          ],
+          "pills": [
+            {
+              "idx": 1,
+              "anchor": "high",
+              "text": "Bán quanh 3.679$",
+              "dy": 148,
+              "align": "right",
+              "bg": "#E5C16B",
+              "fg": "#07090D",
+              "w": 280,
+              "atSec": 3.45,
+              "hideAfterSec": 7.8
+            },
+            {
+              "idx": 14,
+              "anchor": "low",
+              "text": "rơi -36 giá · +50,08$",
+              "dy": -215,
+              "align": "left",
+              "bg": "#2DD4A0",
+              "fg": "#07090D",
+              "w": 326,
+              "atSec": 10.69
+            }
+          ]
+        }
+      },
+      "narration": [
+        "Đúng lúc áp lực nhất, con sóng lớn đầu tiên trong ngày đã tới.",
+        "Ở lệnh #23, mình bán Vàng quanh mức giá trung bình 3.679$.",
+        "Giá rơi thẳng như thác về vùng 3.643$, *chốt lời* gọn 50,08$, gỡ sạch cú sốc Vàng ở tập 4!"
+      ],
+      "badge": {
+        "text": "+$50.08 (+1.00R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Bán Vàng giá trung bình 3,679.27, rơi về 3,643.50 chốt +$50.08.",
+        "kind": "note",
+        "accent": "green"
+      },
+      "sfx": {
+        "kind": "tp-kaching",
+        "matchPhrase": "chốt lời",
+        "gain": 0.6
+      }
+    },
+    {
+      "id": "zone-4-rapid-nfp",
+      "layout": "hero-hook",
+      "kicker": "BÃO TIN NFP MỸ · #024 & #025",
+      "heading": "TIN NFP ÂM 6.000 · USDJPY QUÉT CẮT LỖ",
+      "accent": "red",
+      "midnight": {
+        "kicker": "BÃO TIN NFP MỸ · #024 & #025",
+        "headlineParts": [
+          "Bão tin NFP âm 6.000 ",
+          "USDJPY quét SL"
+        ],
+        "rapidRecap": {
+          "startBalance": 887.77,
+          "items": [
+            {
+              "tradeNo": 24,
+              "symbol": "US500Cash",
+              "displaySymbol": "US500",
+              "side": "BUY",
+              "timeframe": "H2",
+              "netProfit": 2.89,
+              "rMultiple": 0.75,
+              "shortNote": "Bị xả sát SL 14đ rồi hồi chốt xanh",
+              "atSec": 0.25,
+              "sparkline": [
+                7332.28,
+                7331.48,
+                7349.72,
+                7381.83,
+                7410.43,
+                7388.97,
+                7401.26,
+                7394.35,
+                7399.23,
+                7332.73,
+                7309.22,
+                7324.1,
+                7335.6,
+                7362.35,
+                7367.35,
+                7362.47
+              ]
+            },
+            {
+              "tradeNo": 25,
+              "symbol": "USDJPY",
+              "displaySymbol": "USDJPY",
+              "side": "BUY",
+              "timeframe": "M15",
+              "netProfit": -7.94,
+              "rMultiple": -1.07,
+              "shortNote": "Tin NFP -6.000 thổi bay USD · Khớp SL",
+              "atSec": 16.7,
+              "sparkline": [
+                161.121,
+                161.012,
+                161.057,
+                161.075,
+                161.136,
+                161.074,
+                161.028,
+                161.063,
+                161.049,
+                161.023,
+                161.043,
+                161.017,
+                161.035,
+                161.008,
+                160.514,
+                160.802
+              ]
+            }
+          ]
+        },
+        "story": {
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Lệnh #24 mua US500",
+              "line2": "giữ kỷ luật chốt +2,89$",
+              "accent": "green",
+              "mood": "green"
+            },
+            {
+              "atSec": 8.2,
+              "line1": "NFP Mỹ bất ngờ",
+              "line2": "âm 6.000 việc làm!",
+              "subLine": "Dự báo +90.000 — đồng USD bị bán tháo lập tức.",
+              "accent": "gold",
+              "mood": "red"
+            },
+            {
+              "atSec": 16.7,
+              "line1": "Bão NFP quét USDJPY",
+              "line2": "cắt lỗ -7,94$",
+              "accent": "red",
+              "mood": "red"
+            }
+          ]
+        }
+      },
+      "kpis": [
+        {
+          "label": "LỆNH #024",
+          "value": "+$2.89",
+          "subtext": "US500 chốt lời +0.75R",
+          "accent": "green"
+        },
+        {
+          "label": "LỆNH #025",
+          "value": "-$7.94",
+          "subtext": "USDJPY SL bão NFP",
+          "accent": "red"
+        }
+      ],
+      "narration": [
+        "Tiếp nối đà đó ở lệnh #24, kèo mua US500 từng bị xả sát cắt lỗ nhưng mình giữ vững kỷ luật, chốt lời thêm 2,89$.",
+        "Nhưng tối nay, tin bảng lương phi nông nghiệp Mỹ bất ngờ âm 6.000 việc làm, trái ngược hoàn toàn dự báo dương 90.000.",
+        "Đồng USD bị bán tháo lập tức.",
+        "Lệnh #25, kèo mua USDJPY bị quét cắt lỗ âm 7,94$, kéo vốn lùi về 882,72$."
+      ],
+      "callout": {
+        "text": "Bão tin NFP âm 6.000 việc làm quét SL USDJPY -$7.94, vốn còn $882.72.",
+        "kind": "note",
+        "accent": "red"
+      }
+    },
+    {
+      "id": "zone-5-trade-026-gold-buy",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #026 · GOLD BUY M5 · BÃO TIN NFP",
+      "heading": "ĂN TRỌN HAI CHIỀU VÀNG · CHỐT THÊM +44,58$",
+      "accent": "green",
+      "image": "images/trade-wave-026.png",
+      "tradeData": {
+        "positionId": 245462078,
+        "accountLogin": 401653310,
+        "symbol": "GOLDmicro",
+        "side": "BUY",
+        "magic": 882026,
+        "volume": 1.8,
+        "digits": 2,
+        "entryTimeIso": "2026-12-04T15:30:03Z",
+        "exitTimeIso": "2026-12-04T16:42:14Z",
+        "entryTimeMsc": 1796398203021,
+        "exitTimeMsc": 1796402534058,
+        "holdMinutes": 72.2,
+        "entryPrice": 3709.42,
+        "avgEntryPrice": 3709.42,
+        "exitPrice": 3734.18,
+        "sl": 0,
+        "tp": 3734.18,
+        "initialSl": 0,
+        "grossProfit": 44.58,
+        "commission": 0,
+        "swap": 0,
+        "fee": 0,
+        "netProfit": 44.58,
+        "exitReason": "TP",
+        "pipsMoved": 24.8,
+        "moveUnit": "giá",
+        "slippagePips": 0,
+        "rMultiple": 0.89,
+        "rEstimated": false,
+        "waveTimeframe": "M5",
+        "inTradeCandleCount": 15,
+        "mfePrice": 3735.3,
+        "maePrice": 3636.58,
+        "mfePips": 25.9,
+        "maePips": 72.8,
+        "wave": [
+          {
+            "t": 1796398200,
+            "o": 3638.26,
+            "h": 3705.76,
+            "l": 3636.58,
+            "c": 3705.14
+          },
+          {
+            "t": 1796398500,
+            "o": 3705.08,
+            "h": 3710.35,
+            "l": 3690.04,
+            "c": 3703.73
+          },
+          {
+            "t": 1796398800,
+            "o": 3704.05,
+            "h": 3713.45,
+            "l": 3698.33,
+            "c": 3709.88
+          },
+          {
+            "t": 1796399100,
+            "o": 3709.71,
+            "h": 3711.77,
+            "l": 3698.76,
+            "c": 3705.24
+          },
+          {
+            "t": 1796399400,
+            "o": 3705.5,
+            "h": 3714.3,
+            "l": 3701.25,
+            "c": 3708.61
+          },
+          {
+            "t": 1796399700,
+            "o": 3708.53,
+            "h": 3714.83,
+            "l": 3703.37,
+            "c": 3707.96
+          },
+          {
+            "t": 1796400000,
+            "o": 3708.01,
+            "h": 3715.87,
+            "l": 3706.11,
+            "c": 3711.72
+          },
+          {
+            "t": 1796400300,
+            "o": 3711.82,
+            "h": 3728.2,
+            "l": 3711,
+            "c": 3727.92
+          },
+          {
+            "t": 1796400600,
+            "o": 3727.94,
+            "h": 3731.05,
+            "l": 3724.81,
+            "c": 3725.41
+          },
+          {
+            "t": 1796400900,
+            "o": 3725.43,
+            "h": 3726.05,
+            "l": 3710.73,
+            "c": 3712.67
+          },
+          {
+            "t": 1796401200,
+            "o": 3712.58,
+            "h": 3713.49,
+            "l": 3706.71,
+            "c": 3709.15
+          },
+          {
+            "t": 1796401500,
+            "o": 3709.26,
+            "h": 3720.06,
+            "l": 3708.75,
+            "c": 3716.19
+          },
+          {
+            "t": 1796401800,
+            "o": 3716.29,
+            "h": 3729.01,
+            "l": 3715.83,
+            "c": 3723.79
+          },
+          {
+            "t": 1796402100,
+            "o": 3723.94,
+            "h": 3729.05,
+            "l": 3720.86,
+            "c": 3728.46
+          },
+          {
+            "t": 1796402400,
+            "o": 3728.47,
+            "h": 3735.3,
+            "l": 3725.28,
+            "c": 3726.68
+          }
+        ],
+        "inTradeWave": [
+          {
+            "t": 1796398200,
+            "o": 3638.26,
+            "h": 3705.76,
+            "l": 3636.58,
+            "c": 3705.14
+          },
+          {
+            "t": 1796398500,
+            "o": 3705.08,
+            "h": 3710.35,
+            "l": 3690.04,
+            "c": 3703.73
+          },
+          {
+            "t": 1796398800,
+            "o": 3704.05,
+            "h": 3713.45,
+            "l": 3698.33,
+            "c": 3709.88
+          },
+          {
+            "t": 1796399100,
+            "o": 3709.71,
+            "h": 3711.77,
+            "l": 3698.76,
+            "c": 3705.24
+          },
+          {
+            "t": 1796399400,
+            "o": 3705.5,
+            "h": 3714.3,
+            "l": 3701.25,
+            "c": 3708.61
+          },
+          {
+            "t": 1796399700,
+            "o": 3708.53,
+            "h": 3714.83,
+            "l": 3703.37,
+            "c": 3707.96
+          },
+          {
+            "t": 1796400000,
+            "o": 3708.01,
+            "h": 3715.87,
+            "l": 3706.11,
+            "c": 3711.72
+          },
+          {
+            "t": 1796400300,
+            "o": 3711.82,
+            "h": 3728.2,
+            "l": 3711,
+            "c": 3727.92
+          },
+          {
+            "t": 1796400600,
+            "o": 3727.94,
+            "h": 3731.05,
+            "l": 3724.81,
+            "c": 3725.41
+          },
+          {
+            "t": 1796400900,
+            "o": 3725.43,
+            "h": 3726.05,
+            "l": 3710.73,
+            "c": 3712.67
+          },
+          {
+            "t": 1796401200,
+            "o": 3712.58,
+            "h": 3713.49,
+            "l": 3706.71,
+            "c": 3709.15
+          },
+          {
+            "t": 1796401500,
+            "o": 3709.26,
+            "h": 3720.06,
+            "l": 3708.75,
+            "c": 3716.19
+          },
+          {
+            "t": 1796401800,
+            "o": 3716.29,
+            "h": 3729.01,
+            "l": 3715.83,
+            "c": 3723.79
+          },
+          {
+            "t": 1796402100,
+            "o": 3723.94,
+            "h": 3729.05,
+            "l": 3720.86,
+            "c": 3728.46
+          },
+          {
+            "t": 1796402400,
+            "o": 3728.47,
+            "h": 3735.3,
+            "l": 3725.28,
+            "c": 3726.68
+          }
+        ],
+        "featuredIn": "tap-06-ky-luat-hai-qua-ngot-4x5",
+        "featuredAt": "2026-12-04T15:01:48Z",
+        "tradeNo": 26,
+        "balanceAfter": 927.3,
+        "cumNetProfit": -72.72,
+        "cumR": -5.71
+      },
+      "midnight": {
+        "kicker": "LỆNH #026 · GOLD BUY M5 · BÃO TIN NFP",
+        "headlineParts": [
+          "Ăn trọn hai chiều Vàng ",
+          "chốt thêm +44,58$!"
+        ],
+        "story": {
+          "chartFromSec": 0.25,
+          "hitLocalSec": 13.42,
+          "hpStartSec": 10.7,
+          "hpLiveLabel": "VỐN MT5 ĐANG VỌT",
+          "hpHitLabel": "VỐN MT5 VỌT LÊN",
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Tin NFP thổi bùng Vàng",
+              "line2": "dựng cột +67 giá!",
+              "subLine": "Bật thẳng từ 3.638$ lên 3.705$ chỉ trong 5 phút.",
+              "accent": "gold",
+              "mood": "gold",
+              "stageTag": "#26 · GOLD M5 · NFP",
+              "stageTagTone": "gold",
+              "focusFrom": 0,
+              "showHpBar": false
+            },
+            {
+              "atSec": 5.3,
+              "line1": "Lệnh #26 mua Vàng",
+              "line2": "bám sóng quanh 3.709$",
+              "accent": "gold",
+              "mood": "green",
+              "stageTag": "#26 · GOLD M5",
+              "stageTagTone": "gold",
+              "focusFrom": 1,
+              "showHpBar": false
+            },
+            {
+              "atSec": 13.42,
+              "line1": "Ăn trọn hai chiều Vàng",
+              "line2": "chốt thêm +44,58$!",
+              "accent": "green",
+              "mood": "green",
+              "stageTag": "#26 · +0.89R",
+              "stageTagTone": "green",
+              "focusFrom": 11,
+              "showHpBar": true
+            }
+          ],
+          "lines": [
+            {
+              "price": 3709.42,
+              "tone": "gold",
+              "dashed": true,
+              "leftLabel": "AVG 3.709$",
+              "atSec": 5.3,
+              "dimAfterSec": 13.42
+            },
+            {
+              "price": 3734.18,
+              "tone": "green",
+              "dashed": true,
+              "leftLabel": "TP 3.734$",
+              "atSec": 13.25
+            }
+          ],
+          "pills": [
+            {
+              "idx": 0,
+              "anchor": "close",
+              "text": "NFP dựng +67 giá!",
+              "dy": 96,
+              "align": "right",
+              "bg": "#E5C16B",
+              "fg": "#07090D",
+              "w": 290,
+              "atSec": 1.5,
+              "hideAfterSec": 5.3
+            },
+            {
+              "idx": 6,
+              "anchor": "low",
+              "text": "Mua quanh 3.709$",
+              "dy": 74,
+              "align": "center",
+              "bg": "rgba(229,193,107,0.22)",
+              "fg": "#E5C16B",
+              "border": "#E5C16B",
+              "w": 280,
+              "atSec": 5.65,
+              "hideAfterSec": 13.42
+            },
+            {
+              "idx": 14,
+              "anchor": "low",
+              "text": "ăn 2 chiều · +44,58$",
+              "dy": 96,
+              "align": "left",
+              "bg": "#2DD4A0",
+              "fg": "#07090D",
+              "w": 320,
+              "atSec": 13.42
+            }
+          ]
+        }
+      },
+      "narration": [
+        "Nhưng ngay khoảnh khắc tin Mỹ công bố, Vàng dựng thẳng một cây nến tăng 67 giá chỉ trong 5 phút.",
+        "Ở lệnh #26, mình bám trọn xu hướng mua Vàng quanh mức giá trung bình 3.709$.",
+        "Giá tiếp tục vọt lên 3.734$, *chốt lời* gọn thêm 44,58$, ăn trọn cả hai chiều Vàng trong đúng một ngày!"
+      ],
+      "badge": {
+        "text": "+$44.58 (+0.89R)",
+        "color": "green",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Bám trọn sóng NFP mua Vàng chốt +$44.58, đẩy số dư vọt lên $927.30.",
+        "kind": "note",
+        "accent": "green"
+      },
+      "sfx": {
+        "kind": "tp-kaching",
+        "matchPhrase": "chốt lời",
+        "gain": 0.6
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG KẾT TẬP 06 · MỐC 026 / 100 LỆNH MT5",
+      "heading": "BÙNG NỔ +$88.88 · VỐN VỌT LÊN $927.30",
+      "accent": "green",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44,
+          899.08,
+          892.27,
+          890.81,
+          890.86,
+          897.08,
+          901.57,
+          900.83,
+          901.84,
+          896.17,
+          897.55,
+          892.27,
+          842.99,
+          841.9,
+          842.75,
+          841.78,
+          838.42,
+          835.03,
+          840.95,
+          837.69,
+          887.77,
+          890.66,
+          882.72,
+          927.3
+        ],
+        "results": [
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "L",
+          "W",
+          "W",
+          "W",
+          "L",
+          "W",
+          "L",
+          "W",
+          "L",
+          "L",
+          "L",
+          "W",
+          "L",
+          "L",
+          "L",
+          "W",
+          "L",
+          "W",
+          "W",
+          "L",
+          "W"
+        ],
+        "winRatePct": 38.5,
+        "totalR": -5.71,
+        "maxDdPct": 16.5
+      },
+      "midnight": {
+        "kicker": "TỔNG KẾT TẬP 06 · MỐC 026 / 100 LỆNH MT5",
+        "headlineParts": [
+          "Khép lại Tập 6 ",
+          "cả cụm lãi +88,88$"
+        ],
+        "episodeNet": 88.88,
+        "story": {
+          "phase2AtSec": 17.2,
+          "focusBAtSec": 21.45,
+          "ctaAtSec": 24.2,
+          "optionA": "Giữ nguyên khối lượng nhỏ kỷ luật",
+          "optionB": "Tăng khối lượng đẩy nhanh về bờ",
+          "ctaBar": "Theo dõi kênh  ·  Copy Trade XM ở phần mô tả",
+          "beats": [
+            {
+              "atSec": 0,
+              "line1": "Khép lại Tập 6",
+              "line2": "cả cụm lãi +88,88$",
+              "accent": "green",
+              "mood": "green"
+            },
+            {
+              "atSec": 12.6,
+              "line1": "Thứ giết chết trader",
+              "line2": "là sự hưng phấn",
+              "accent": "gold",
+              "mood": "gold"
+            },
+            {
+              "atSec": 17.2,
+              "line1": "Sau cú bật gần +90$",
+              "line2": "bạn chọn A hay B?",
+              "subLine": "Chuỗi thua không đáng sợ — sự hưng phấn mới giết chết trader.",
+              "accent": "gold",
+              "mood": "gold"
+            }
+          ]
+        }
+      },
+      "narration": [
+        "Khép lại tập 6 ở mốc 26 trên 100 lệnh, cả cụm bùng nổ lãi 88,88$.",
+        "Số dư bật mạnh từ đáy 835$ vọt thẳng lên 927,30$, đưa tỷ lệ thắng lên 38,5%.",
+        "Thứ giết chết trader không chỉ là chuỗi thua, mà còn là sự hưng phấn ngay sau khi vừa gỡ mạnh.",
+        "Sau cú bật gần 90$ như vậy, bạn chọn A: giữ nguyên khối lượng nhỏ kỷ luật, hay B: tăng khối lượng đẩy nhanh về bờ?",
+        "Bình luận A hoặc B bên dưới, theo dõi mình trên kênh và qua Copy Trade XM ở phần mô tả nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $927.30",
+        "color": "green",
+        "style": "underline"
+      },
+      "notes": [
+        "Tập 6 +$88.88 · Winrate 38.5%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình tới lệnh #100",
+        "subtext": "Minh bạch 100% lệnh thật MT5",
+        "buttonText": "Theo dõi kênh",
+        "accent": "green"
+      }
+    }
+  ]
+}

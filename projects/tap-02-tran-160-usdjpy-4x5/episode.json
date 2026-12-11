@@ -1,0 +1,521 @@
+{
+  "version": 1,
+  "title": "Trần 160 USDJPY & Chuỗi 5 Thua · Vốn $1,000",
+  "publishTitle": "Tập 2 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Trần 160 USDJPY & Chuỗi 5 Thua (-$13.17)",
+  "publishDescription": "Tiếp tục hành trình kiểm chứng kỷ luật phân tích kỹ thuật và quản trị vốn qua 100 lệnh đóng thật trên MT5 với tài khoản gốc $1,000. Ghi nhận minh bạch đầy đủ cả chuỗi thua dài nhất, không giấu lệnh và tuyệt đối không dời dừng lỗ.\n\nTrong hai ngày 24–25/11, tỷ giá USDJPY liên tục đụng trần tâm lý 160 — vùng báo động can thiệp đồng Yên của Nhật Bản. Đặc biệt ngày 25/11, chỉ số giá dịch vụ doanh nghiệp Nhật (CSPI) vọt lên 4,2%, mức cao nhất 26 năm, củng cố kỳ vọng Ngân hàng Trung ương Nhật (BOJ) tiếp tục tăng lãi suất vào tháng 12. Giữa áp lực bán ròng ngay sát cản 160, 2 lệnh mua USDJPY trong Tập 2 đã đóng với kết quả:\n- Lệnh #004 | USDJPY BUY 0.03 lot (M30, 6 giờ 13 phút): -$6.36 (-1.00R, đầu sóng xanh +22 pip lên 159.573 rồi quay đầu khớp SL cứng 159.016, trượt giá 0 pip)\n- Lệnh #005 | USDJPY BUY 0.04 lot (M15, 3 giờ 30 phút): -$6.81 (-1.00R, giá không giữ được vùng 159.484 trước tin lạm phát Nhật 4,2%, khớp SL cứng 159.213)\n\nTổng kết Tập 2: -$13.17 (-2.00R) | Lũy kế mốc 005/100: -$107.75 (-4.83R) | Số dư còn $892.27 | MaxDD -10.8%.\nMới đi 5% chặng đường và đang trải qua bài kiểm tra tâm lý 5 lệnh thua liên tiếp — theo dõi kênh để xem tài khoản quản trị rủi ro và bật lại ra sao trên hành trình tới lệnh #100.\n\nTheo dõi nhật ký lệnh thực chiến tại Telegram: https://t.me/LEARNFROMEVERYTRADE\n\nLưu ý: Đây là nhật ký kiểm chứng chiến lược giao dịch cá nhân trên MT5, không phải lời khuyên đầu tư tài chính.\n\n#MT5 #PhanTichKyThuat #HanhTrinh100Lenh #USDJPY #trending",
+  "telegramChannelUrl": "https://t.me/LEARNFROMEVERYTRADE",
+  "hashtags": [
+    "#MT5",
+    "#PhanTichKyThuat",
+    "#HanhTrinh100Lenh",
+    "#USDJPY",
+    "#trending"
+  ],
+  "template": "trade-batch",
+  "ratio": "4:5",
+  "fps": 30,
+  "zoomOutAtEnd": false,
+  "theme": "midnight-capital",
+  "visualStyle": {
+    "hud": true,
+    "captionsOverlay": "karaoke",
+    "vfx": true,
+    "wobble": true
+  },
+  "hand": {
+    "style": "illustrated",
+    "scale": 0.92,
+    "parkOffscreen": true
+  },
+  "voice": {
+    "provider": "vieneu",
+    "voiceId": "Hải Đăng",
+    "lead": 0.15,
+    "tail": 1.15
+  },
+  "bgm": {
+    "preset": "B1",
+    "gain": 0.28,
+    "ducking": true
+  },
+  "thumbnail": {
+    "episodeNo": 2,
+    "badge": "HÀNH TRÌNH 100 LỆNH · VỐN $1,000",
+    "newsHeadline": "BOJ · YEN 160",
+    "newsSub": "Lạm Phát Nhật 4.2% · Cao Nhất 26 Năm",
+    "heroTop": "TRẦN CỨNG 160",
+    "heroMain": "USDJPY",
+    "subBanner": "& CHUỖI 5 LỆNH THUA",
+    "line1": "TRẦN 160 USDJPY",
+    "line2": "(-$13.17)",
+    "heroBgPath": "images/thumb-hero-bg.png",
+    "overlayRobot": false,
+    "heroTradeNo": 4
+  },
+  "seriesMeta": {
+    "tradeNumbers": [
+      4,
+      5
+    ],
+    "ledgerPath": "C:\\Users\\os\\Documents\\VideoGen\\data\\ledger-100.json",
+    "progressLabel": "005/100"
+  },
+  "zones": [
+    {
+      "id": "zone-1-hook",
+      "layout": "cold-open",
+      "kicker": "TẬP 02 · TRẦN TÂM LÝ 160 USDJPY · LỆNH #004",
+      "heading": "5 LỆNH THUA LIÊN TIẾP · TÂM LÝ CHỊU LỰC RA SAO?",
+      "accent": "red",
+      "image": "@assets/illustrations/trading/bot-mt5-desk.png",
+      "coldOpen": {
+        "badge": "TIN NÓNG BOJ · TRẦN CỨNG 160 USDJPY · VỐN $1,000",
+        "headline": "5 LỆNH THUA LIÊN TIẾP · CÓ VỠ KỶ LUẬT?",
+        "counterLabel": "XANH +22 PIP RỒI QUAY XE",
+        "flashNote": "USDJPY · Khung M30 · Khớp SL 159.016",
+        "stampText": "CHUỖI 5 THUA · -$13.17",
+        "stampSub": "VỐN $1,000 VẪN ĐỨNG VỮNG Ở $892.27",
+        "question": "2 lệnh USDJPY sát trần 160 — xem kỷ luật quản trị vốn chịu lực ra sao!",
+        "flashTradeNo": 4,
+        "darkMode": true
+      },
+      "midnight": {
+        "kicker": "TẬP 02 · TRẦN TÂM LÝ 160 USDJPY · LỆNH #004",
+        "headlineParts": [
+          "5 lệnh thua ",
+          "liên tiếp."
+        ],
+        "subtitle": "Đụng trần 160 và tin lạm phát Nhật 26 năm — tâm lý thực chiến chịu lực ra sao?",
+        "quote": "“Đầu sóng xanh 22 pip rồi quay đầu — bài kiểm tra kỷ luật khắc nghiệt nhất từ đầu hành trình.”"
+      },
+      "narration": [
+        "5 lệnh thua liên tiếp trên tài khoản 1.000$! [ngắt 0.42s] Cố bắt sóng mua USDJPY sát trần 160, liệu tâm lý có vỡ trận ngay ở tập 2?"
+      ],
+      "kpis": [
+        {
+          "label": "TIẾN ĐỘ CHUỖI",
+          "value": "005 / 100",
+          "subtext": "Lệnh đóng thật MT5",
+          "accent": "sky"
+        },
+        {
+          "label": "HIỆU SUẤT TẬP 2",
+          "value": "-2.00R",
+          "subtext": "-$13.17 · Số dư $892.27",
+          "accent": "red"
+        },
+        {
+          "label": "TIN NÓNG BOJ 25/11",
+          "value": "CSPI 4.2%",
+          "subtext": "Lạm phát dịch vụ cao nhất 26 năm",
+          "accent": "amber"
+        }
+      ],
+      "card": {
+        "label": "TIẾN ĐỘ 005 / 100",
+        "value": "-$13.17 (-2.00R)",
+        "subtext": "Số dư MT5: $892.27"
+      },
+      "callout": {
+        "text": "USDJPY liên tục đụng trần can thiệp 160 — cùng mổ xẻ thẳng 2 lệnh thực chiến #004 và #005.",
+        "kind": "alert",
+        "accent": "red"
+      }
+    },
+    {
+      "id": "zone-trade-004",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #004 · USDJPY BUY · KHÁNG CỰ CỨNG 160",
+      "heading": "LỆNH #004 · XANH 22 PIP RỒI QUAY XE",
+      "midnight": {
+        "kicker": "LỆNH #004 · USDJPY BUY · KHÁNG CỰ CỨNG 160",
+        "headlineParts": [
+          "Xanh 22 pip ",
+          "rồi quay xe."
+        ],
+        "subtitle": "Bật lên 159.573 trước áp lực can thiệp Yên, rồi đổ đèo thẳng về SL 159.016.",
+        "quote": "“Không chốt non khi xanh 22 pip, và cũng không dời SL khi gãy cấu trúc — đúng kỷ luật 1R.”"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-004.png",
+      "tradeData": {
+        "tradeNo": 4,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.03,
+        "digits": 3,
+        "entryTimeMsc": 1795510800643,
+        "exitTimeMsc": 1795533192120,
+        "holdMinutes": 373.2,
+        "entryPrice": 159.353,
+        "exitPrice": 159.016,
+        "sl": 159.016,
+        "tp": 0,
+        "initialSl": 159.016,
+        "netProfit": -6.36,
+        "balanceAfter": 899.08,
+        "exitReason": "SL",
+        "pipsMoved": -33.7,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": -1,
+        "waveTimeframe": "M30",
+        "inTradeCandleCount": 13,
+        "mfePrice": 159.573,
+        "maePrice": 158.979,
+        "mfePips": 22,
+        "maePips": 37.4,
+        "wave": [
+          {
+            "t": 1795510800,
+            "o": 159.336,
+            "h": 159.348,
+            "l": 159.234,
+            "c": 159.321
+          },
+          {
+            "t": 1795512600,
+            "o": 159.322,
+            "h": 159.391,
+            "l": 159.299,
+            "c": 159.329
+          },
+          {
+            "t": 1795514400,
+            "o": 159.328,
+            "h": 159.393,
+            "l": 159.275,
+            "c": 159.281
+          },
+          {
+            "t": 1795516200,
+            "o": 159.281,
+            "h": 159.348,
+            "l": 159.204,
+            "c": 159.343
+          },
+          {
+            "t": 1795518000,
+            "o": 159.343,
+            "h": 159.357,
+            "l": 159.273,
+            "c": 159.321
+          },
+          {
+            "t": 1795519800,
+            "o": 159.32,
+            "h": 159.573,
+            "l": 159.312,
+            "c": 159.545
+          },
+          {
+            "t": 1795521600,
+            "o": 159.544,
+            "h": 159.569,
+            "l": 159.468,
+            "c": 159.496
+          },
+          {
+            "t": 1795523400,
+            "o": 159.496,
+            "h": 159.511,
+            "l": 159.23,
+            "c": 159.24
+          },
+          {
+            "t": 1795525200,
+            "o": 159.24,
+            "h": 159.27,
+            "l": 159.119,
+            "c": 159.212
+          },
+          {
+            "t": 1795527000,
+            "o": 159.211,
+            "h": 159.264,
+            "l": 159.158,
+            "c": 159.199
+          },
+          {
+            "t": 1795528800,
+            "o": 159.197,
+            "h": 159.221,
+            "l": 159.084,
+            "c": 159.094
+          },
+          {
+            "t": 1795530600,
+            "o": 159.093,
+            "h": 159.164,
+            "l": 159.069,
+            "c": 159.148
+          },
+          {
+            "t": 1795532400,
+            "o": 159.147,
+            "h": 159.187,
+            "l": 158.979,
+            "c": 159.121
+          }
+        ]
+      },
+      "narration": [
+        "Lệnh #4 ngày 24 tháng 11, mình vào mua USDJPY vùng 159,35, kỳ vọng giá vượt đỉnh cũ tiến lên mốc 160.",
+        "Đầu sóng đi rất đẹp, chạy xanh tới 22 pip lên sát 159,57, nhưng lập tức gặp lực bán mạnh ngay dưới vùng cảnh báo can thiệp đồng Yên.",
+        "Sau hơn 6 tiếng giữ lệnh, giá đảo chiều khớp *cắt lỗ* cứng đúng -1R, lỗ gọn 6,36$, không trượt một pip nào."
+      ],
+      "badge": {
+        "text": "-$6.36 (-1.00R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Đầu sóng xanh +22 pip sát 159.573 rồi gặp lực bán trước trần 160 — khớp SL cứng đúng -1.00R.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -33.7 pip · Giữ 6 giờ 13p"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-trade-005",
+      "layout": "chart-focus",
+      "kicker": "LỆNH #005 · USDJPY BUY · LẠM PHÁT NHẬT 4.2%",
+      "heading": "LỆNH #005 · BỊ CHẶN BỞI TIN NÓNG BOJ",
+      "midnight": {
+        "kicker": "LỆNH #005 · USDJPY BUY · LẠM PHÁT NHẬT 4.2%",
+        "headlineParts": [
+          "Bị chặn bởi ",
+          "tin nóng BOJ."
+        ],
+        "subtitle": "Chỉ số giá dịch vụ Nhật vọt 4.2% cao nhất 26 năm — đồng Yên bật mạnh quét SL.",
+        "quote": "“Không gồng lệnh, không nhồi gấp thếp — lỗ đúng -1.00R là đóng gọn bảo vệ tài khoản.”"
+      },
+      "accent": "red",
+      "image": "images/trade-wave-005.png",
+      "tradeData": {
+        "tradeNo": 5,
+        "symbol": "USDJPY",
+        "side": "BUY",
+        "volume": 0.04,
+        "digits": 3,
+        "entryTimeMsc": 1795602951573,
+        "exitTimeMsc": 1795615565419,
+        "holdMinutes": 210.2,
+        "entryPrice": 159.484,
+        "exitPrice": 159.213,
+        "sl": 159.213,
+        "tp": 0,
+        "initialSl": 159.213,
+        "netProfit": -6.81,
+        "balanceAfter": 892.27,
+        "exitReason": "SL",
+        "pipsMoved": -27.1,
+        "moveUnit": "pip",
+        "slippagePips": 0,
+        "rMultiple": -1,
+        "waveTimeframe": "M15",
+        "inTradeCandleCount": 15,
+        "mfePrice": 159.484,
+        "maePrice": 159.171,
+        "mfePips": 0,
+        "maePips": 31.3,
+        "wave": [
+          {
+            "t": 1795602600,
+            "o": 159.385,
+            "h": 159.464,
+            "l": 159.382,
+            "c": 159.414
+          },
+          {
+            "t": 1795603500,
+            "o": 159.414,
+            "h": 159.457,
+            "l": 159.354,
+            "c": 159.386
+          },
+          {
+            "t": 1795604400,
+            "o": 159.385,
+            "h": 159.391,
+            "l": 159.316,
+            "c": 159.333
+          },
+          {
+            "t": 1795605300,
+            "o": 159.334,
+            "h": 159.369,
+            "l": 159.281,
+            "c": 159.296
+          },
+          {
+            "t": 1795606200,
+            "o": 159.295,
+            "h": 159.367,
+            "l": 159.275,
+            "c": 159.305
+          },
+          {
+            "t": 1795607100,
+            "o": 159.308,
+            "h": 159.441,
+            "l": 159.285,
+            "c": 159.434
+          },
+          {
+            "t": 1795608000,
+            "o": 159.435,
+            "h": 159.446,
+            "l": 159.333,
+            "c": 159.337
+          },
+          {
+            "t": 1795608900,
+            "o": 159.337,
+            "h": 159.366,
+            "l": 159.258,
+            "c": 159.26
+          },
+          {
+            "t": 1795609800,
+            "o": 159.261,
+            "h": 159.316,
+            "l": 159.26,
+            "c": 159.289
+          },
+          {
+            "t": 1795610700,
+            "o": 159.289,
+            "h": 159.362,
+            "l": 159.226,
+            "c": 159.356
+          },
+          {
+            "t": 1795611600,
+            "o": 159.36,
+            "h": 159.386,
+            "l": 159.334,
+            "c": 159.357
+          },
+          {
+            "t": 1795612500,
+            "o": 159.358,
+            "h": 159.384,
+            "l": 159.322,
+            "c": 159.345
+          },
+          {
+            "t": 1795613400,
+            "o": 159.345,
+            "h": 159.371,
+            "l": 159.316,
+            "c": 159.364
+          },
+          {
+            "t": 1795614300,
+            "o": 159.366,
+            "h": 159.366,
+            "l": 159.269,
+            "c": 159.283
+          },
+          {
+            "t": 1795615200,
+            "o": 159.282,
+            "h": 159.296,
+            "l": 159.171,
+            "c": 159.197
+          }
+        ]
+      },
+      "narration": [
+        "Sang lệnh #5 ngày 25 tháng 11, mình tiếp tục bắt nhịp mua USDJPY quanh vùng 159,48 trên khung M15.",
+        "Đúng lúc đó, dữ liệu giá dịch vụ Nhật Bản vọt lên 4,2%, mức cao nhất 26 năm, đẩy kỳ vọng Ngân hàng Nhật tăng lãi suất vào tháng 12.",
+        "Đồng Yên lập tức bật mạnh, giá không giữ nổi hỗ trợ, và khớp *cắt lỗ* cứng -1R sau hơn 3 tiếng, âm 6,81$."
+      ],
+      "badge": {
+        "text": "-$6.81 (-1.00R)",
+        "color": "red",
+        "style": "circle"
+      },
+      "callout": {
+        "text": "Tin lạm phát dịch vụ Nhật 4.2% kéo đồng Yên tăng mạnh — đóng dứt khoát -1.00R, không gồng lỗ.",
+        "kind": "alert",
+        "accent": "red"
+      },
+      "notes": [
+        "Biên độ -27.1 pip · Giữ 3 giờ 30p"
+      ],
+      "sfx": {
+        "kind": "sl-shield",
+        "matchPhrase": "cắt lỗ",
+        "gain": 0.58
+      }
+    },
+    {
+      "id": "zone-last-equity",
+      "layout": "equity-scoreboard",
+      "kicker": "TỔNG KẾT TẬP 02 · MỐC 005 / 100 LỆNH MT5",
+      "heading": "GIỮ KỶ LUẬT QUA CHUỖI THUA · MỐC #005",
+      "midnight": {
+        "kicker": "TỔNG KẾT TẬP 02 · MỐC 005 / 100 LỆNH MT5",
+        "headlineParts": [
+          "Giữ kỷ luật ",
+          "qua chuỗi thua."
+        ],
+        "subtitle": "Tập 2 chỉ âm $13.17 — Quản trị khối lượng chặt giúp tài khoản vẫn vững ở $892.27.",
+        "ctaQuote": "“Gặp chuỗi 5 lệnh thua liên tiếp, bạn giữ đúng kế hoạch hay dừng lại đổi chiến lược? Bình luận bên dưới!”"
+      },
+      "accent": "red",
+      "image": "images/equity-100.png",
+      "equityData": {
+        "initialBalance": 1000.02,
+        "targetTrades": 100,
+        "series": [
+          1000.02,
+          995.47,
+          967.44,
+          905.44,
+          899.08,
+          892.27
+        ],
+        "results": [
+          "L",
+          "L",
+          "L",
+          "L",
+          "L"
+        ],
+        "winRatePct": 0,
+        "totalR": -4.83,
+        "maxDdPct": 10.8
+      },
+      "narration": [
+        "Khép lại tập 2, hai lệnh USDJPY chỉ âm nhẹ 13,17$, nhờ siết chặt khối lượng rủi ro. [ngắt 0.42s]",
+        "Cộng dồn mốc 5 trên 100 lệnh, tài khoản còn 892,27$, sụt giảm 10,8%, và vẫn hoàn toàn trong vùng an toàn. [ngắt 0.45s]",
+        "Gặp chuỗi 5 lệnh thua liên tiếp như vậy, bạn sẽ giữ đúng kế hoạch ban đầu, hay dừng lại đổi phương pháp? [ngắt 0.38s]",
+        "Bình luận bên dưới, và theo dõi xem khi nào chuỗi xanh quay trở lại nhé!"
+      ],
+      "badge": {
+        "text": "SỐ DƯ $892.27",
+        "color": "red",
+        "style": "underline"
+      },
+      "notes": [
+        "Winrate 0% · MaxDD -10.8%"
+      ],
+      "cta": {
+        "title": "Theo dõi hành trình tới lệnh #100",
+        "subtext": "Cập nhật mỗi ngày · Minh bạch dữ liệu thật MT5",
+        "buttonText": "Theo dõi kênh",
+        "accent": "red"
+      }
+    }
+  ]
+}
