@@ -23,3 +23,10 @@ projects/*/audio/words.json
 
 # Sổ cái lệnh MT5 thực tế & dữ liệu tạm trên Server
 data/
+
+# Remotion Studio: bỏ file render nặng & giọng đọc .wav tạm, chỉ giữ bản tham khảo chuẩn Tập 8
+remotion-studio/out/*
+!remotion-studio/out/tap8-usdjpy-claymation-9x16.mp4
+!remotion-studio/out/tap8-usdjpy-claymation-contact-sheet.jpg
+remotion-studio/public/audio/voice/
+remotion-studio/public/images/takashi-clay/
