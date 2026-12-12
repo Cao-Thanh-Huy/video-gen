@@ -504,7 +504,10 @@ export async function sendProjectToTelegram(baseDir, options = {}, { fetchImpl =
   const isPreview = Boolean(options.isPreview);
   const baseName = isPreview ? 'preview' : 'film';
   const outputDir = path.join(baseDir, 'output');
-  const mp4Path = path.join(outputDir, `${baseName}.mp4`);
+  const hasCustomVideo = Boolean(options.videoPath && String(options.videoPath).trim());
+  const mp4Path = hasCustomVideo
+    ? path.resolve(String(options.videoPath).trim())
+    : path.join(outputDir, `${baseName}.mp4`);
 
   if (!fs.existsSync(mp4Path)) {
     throw new Error(`Không tìm thấy video để gửi Telegram: ${mp4Path}`);
@@ -537,7 +540,7 @@ export async function sendProjectToTelegram(baseDir, options = {}, { fetchImpl =
   let durationSec = 0;
   let resolution = '';
   const reportPath = path.join(outputDir, `${baseName}-report.json`);
-  if (fs.existsSync(reportPath)) {
+  if (!hasCustomVideo && fs.existsSync(reportPath)) {
     try {
       const rep = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
       if (rep.durationSec) durationSec = Number(rep.durationSec);
@@ -674,8 +677,10 @@ export async function sendProjectToTelegram(baseDir, options = {}, { fetchImpl =
     }
   }
 
-  // Tin nhắn 3/3: Ảnh bìa Thumbnail Mẫu A gửi kèm riêng 1 message (không caption thừa)
-  const thumbPath = path.join(outputDir, 'thumbnail.png');
+  // Tin nhắn 3/3: Ảnh bìa Thumbnail gửi kèm riêng 1 message (không caption thừa)
+  const thumbPath = options.thumbPath && String(options.thumbPath).trim()
+    ? path.resolve(String(options.thumbPath).trim())
+    : path.join(outputDir, 'thumbnail.png');
   if (cfg.sendThumb && !isPreview && fs.existsSync(thumbPath)) {
     const res = await uploadMediaFile(
       cfg.token,

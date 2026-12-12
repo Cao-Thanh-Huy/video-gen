@@ -16,15 +16,18 @@ const DEFAULT_MT5_FILES_DIR =
 function parseArgs(argv) {
   const slug = argv[2];
   let tradesOverride = null;
-  let timeoutSec = 30;
+  let timeoutSec = 25;
+  let delayMs = 3500;
   for (let i = 3; i < argv.length; i++) {
     if (argv[i] === '--trades' && argv[i + 1]) {
       tradesOverride = argv[++i].split(',').map(s => Number(s.trim())).filter(Number.isFinite);
     } else if (argv[i] === '--timeout' && argv[i + 1]) {
-      timeoutSec = Math.max(5, Number(argv[++i]) || 30);
+      timeoutSec = Math.max(5, Number(argv[++i]) || 25);
+    } else if (argv[i] === '--delay' && argv[i + 1]) {
+      delayMs = Math.max(500, Number(argv[++i]) || 3500);
     }
   }
-  return { slug, tradesOverride, timeoutSec };
+  return { slug, tradesOverride, timeoutSec, delayMs };
 }
 
 async function sleep(ms) {
@@ -32,9 +35,9 @@ async function sleep(ms) {
 }
 
 async function main() {
-  const { slug, tradesOverride, timeoutSec } = parseArgs(process.argv);
+  const { slug, tradesOverride, timeoutSec, delayMs } = parseArgs(process.argv);
   if (!slug) {
-    console.error('Usage: node scripts/capture_mt5_history_charts.mjs <slug> [--trades 32] [--timeout 30]');
+    console.error('Usage: node scripts/capture_mt5_history_charts.mjs <slug> [--trades 32] [--timeout 25] [--delay 3500]');
     process.exit(1);
   }
 
@@ -64,17 +67,25 @@ async function main() {
 
   const reqFile = path.join(mt5FilesDir, 'VG_HistoryShotReq.csv');
   const doneFile = path.join(mt5FilesDir, 'VG_HistoryShotDone.flag');
-  if (fs.existsSync(doneFile)) fs.unlinkSync(doneFile);
 
-  const reqLines = [];
-  const planned = [];
-  for (const n of tradeNos) {
+  // Chụp TUẦN TỰ TỪNG LỆNH MỘT (có nghỉ cooldown giữa các lệnh) để tránh làm tăng RAM
+  // hoặc làm chậm nhịp tim s00_radar.txt trên máy live MT5 6 GB RAM.
+  const copied = [];
+  const reports = [];
+  let totalPlanned = 0;
+
+  for (let idx = 0; idx < tradeNos.length; idx++) {
+    const n = tradeNos[idx];
     const tr = ledger.trades.find(t => Number(t.tradeNo) === Number(n));
     if (!tr) continue;
+    totalPlanned++;
+
     const padNo = String(n).padStart(3, '0');
     const relOut = `VG_Shots\\history-chart-${padNo}.png`;
     const mt5Png = path.join(mt5FilesDir, relOut);
+    const destPng = path.join(outDir, `history-chart-${padNo}.png`);
     if (fs.existsSync(mt5Png)) fs.unlinkSync(mt5Png);
+    if (fs.existsSync(doneFile)) fs.unlinkSync(doneFile);
 
     const entryUnix = Math.floor(Number(tr.entryTimeMsc || 0) / 1000);
     const exitUnix = Math.floor(Number(tr.exitTimeMsc || 0) / 1000);
@@ -83,7 +94,7 @@ async function main() {
     const safeTf = tf === 'S5' ? 'M1' : tf;
     const moveUnit = String(tr.moveUnit || 'pip').replace(/\|/g, '');
 
-    reqLines.push([
+    const reqLine = [
       relOut,
       tr.symbol,
       safeTf,
@@ -99,46 +110,46 @@ async function main() {
       Number(tr.tradeNo),
       Number(tr.pipsMoved || 0).toFixed(1),
       moveUnit
-    ].join('|'));
+    ].join('|');
 
-    planned.push({
-      tradeNo: Number(tr.tradeNo),
-      symbol: tr.symbol,
-      mt5Png,
-      destPng: path.join(outDir, `history-chart-${padNo}.png`)
-    });
-  }
+    fs.writeFileSync(reqFile, reqLine + '\n', 'utf8');
 
-  fs.writeFileSync(reqFile, reqLines.join('\n') + '\n', 'utf8');
+    const deadline = Date.now() + timeoutSec * 1000;
+    while (Date.now() < deadline) {
+      if (fs.existsSync(doneFile)) break;
+      await sleep(250);
+    }
 
-  const deadline = Date.now() + timeoutSec * 1000;
-  while (Date.now() < deadline) {
-    if (fs.existsSync(doneFile)) break;
-    await sleep(250);
-  }
+    if (!fs.existsSync(doneFile)) {
+      throw new Error(`Hết thời gian chờ (${timeoutSec}s) TelegramNotifier.ex5 chụp ảnh MT5 cho lệnh #${padNo}.`);
+    }
 
-  if (!fs.existsSync(doneFile)) {
-    throw new Error(`Hết thời gian chờ (${timeoutSec}s) TelegramNotifier.ex5 chụp ảnh MT5. Kiểm tra xem TelegramNotifier có đang chạy trên MT5 không.`);
-  }
+    reports.push(fs.readFileSync(doneFile, 'utf8').trim());
+    try { fs.unlinkSync(doneFile); } catch { /* ignore */ }
 
-  const doneBody = fs.readFileSync(doneFile, 'utf8').trim();
-  const copied = [];
-  for (const item of planned) {
-    if (fs.existsSync(item.mt5Png) && fs.statSync(item.mt5Png).size > 1000) {
-      fs.copyFileSync(item.mt5Png, item.destPng);
+    if (fs.existsSync(mt5Png) && fs.statSync(mt5Png).size > 1000) {
+      fs.copyFileSync(mt5Png, destPng);
       copied.push({
-        tradeNo: item.tradeNo,
-        symbol: item.symbol,
-        file: item.destPng,
-        bytes: fs.statSync(item.destPng).size
+        tradeNo: Number(tr.tradeNo),
+        symbol: tr.symbol,
+        file: destPng,
+        bytes: fs.statSync(destPng).size
       });
+      // Dọn bản tạm trong thư mục MQL5\Files\VG_Shots để giữ nhẹ ổ đĩa MT5
+      try { fs.unlinkSync(mt5Png); } catch { /* ignore */ }
+    }
+
+    if (idx < tradeNos.length - 1 && delayMs > 0) {
+      await sleep(delayMs);
     }
   }
 
   console.log(JSON.stringify({
-    status: copied.length === planned.length ? 'ok' : 'partial',
+    status: copied.length === totalPlanned ? 'ok' : 'partial',
     slug,
-    mt5Report: doneBody,
+    mode: 'sequential-single-shot',
+    delayMs,
+    mt5Report: reports.join('\n'),
     captured: copied
   }, null, 2));
 

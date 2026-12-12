@@ -33,7 +33,10 @@
   2. **Ảnh MT5 History Chart thật (`output/history-chart-<NN>.png`, 1 ảnh hoặc album nếu tập có nhiều lệnh)** hiển thị rõ mã, loại lệnh, khối lượng, giá vào, stop loss, giá thoát, đường nối vào/ra và bảng thông số 6 cột — kèm **caption bình luận ghim ngắn gọn** (chỉ 1 dòng kết quả + link XM Copy Trading `https://social.tp-redirect.com/s/YleLoAjg` + 1 dòng miễn trừ trách nhiệm, không viết mô tả dài dòng) để tải ảnh và dán bình luận ghim dưới bài đăng.
   3. Ảnh **Thumbnail dọc `9:16` (`1080x1920`)** `thumbnail.png` (không caption thừa).
 
-## 4. Môi trường Windows Server đang chạy MT5
-- Luôn giữ `config/resources.json` ở chế độ `eco` (`1 worker`, `1 luồng TTS/FFmpeg`, `priority: idle`, `lowRam: true`) và chạy tuần tự (không render song song nhiều tập) để không ảnh hưởng MetaTrader 5.
+## 4. Môi trường Windows Server đang chạy MT5 (Bắt buộc chạy TUẦN TỰ tuyệt đối)
+- Máy chạy 2 terminal MT5 live với tổng RAM khả dụng ~6–7 GB: **TUYỆT ĐỐI KHÔNG chạy song song bất kỳ 2 tác vụ nặng nào** (TTS `VieNeu`, `Remotion render`, `FFmpeg master`, chụp chart thật MT5 `[VG_Shot]`, biên dịch `MetaEditor`). Mọi bước phải chạy **tuần tự lần lượt từng bước một**, chỉ bắt đầu bước sau khi bước trước đã kết thúc hoàn toàn.
+- Giữ `config/resources.json` ở chế độ `eco` (`1 worker`, `1 luồng TTS/FFmpeg`, `priority: idle`, `lowRam: true`); với `remotion-studio` luôn dùng `--threads 1` (`build-clay-voice.py`, `master-and-qa.py`), `--concurrency=1` (`remotion render`) và ưu tiên tiến trình `BELOW_NORMAL_PRIORITY_CLASS`.
+- Chụp ảnh History Chart thật MT5 qua `scripts/capture_mt5_history_charts.mjs` bắt buộc chạy **chế độ đơn lẻ từng lệnh một** (`--delay 3500` ms nghỉ giữa mỗi lệnh) và tự xóa ảnh tạm trong `MQL5\Files\VG_Shots\` sau khi sao chép xong để không làm gián đoạn nhịp tim `s00_radar.txt` của `MT5_Watchdog.ps1`.
+- Trước khi render/master nên kiểm tra RAM trống (`>= 1.5 GB`) và dọn sạch ngay file trung gian (`*-raw.wav`, `*.master.mp4`, ảnh preview nháp) sau khi hoàn tất tập.
 - Khi chạy CLI trên máy này ưu tiên `C:\Users\os\AppData\Local\Programs\nodejs\node.exe src/cli.mjs ...` (hoặc `node src/cli.mjs ...` / `npm.cmd run ...` để tránh lỗi PowerShell `Restricted` với `npm.ps1`), và giữ `ipv4first` khi kết nối `api.telegram.org`.
 - Trên Windows PowerShell 5.1 tuyệt đối không nối lệnh bằng `&&`; luôn dùng `; if ($LASTEXITCODE -eq 0) { ... }`. Khi cần chạy FFmpeg trực tiếp trong script QA, lấy đường dẫn từ `FFMPEG_BIN` của `src/core/config.mjs` (không require `ffmpeg-static`).

@@ -28,12 +28,14 @@ def resolve_bin(env_key: str, default_name: str) -> str:
 
 
 def run_cmd(cmd, capture=False):
+    creationflags = 0x00004000 if os.name == "nt" else 0  # BELOW_NORMAL_PRIORITY_CLASS on Windows
     res = subprocess.run(
         cmd,
         check=True,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.PIPE if capture else subprocess.DEVNULL,
         text=True,
+        creationflags=creationflags,
     )
     return res
 
@@ -45,6 +47,12 @@ def main():
     parser.add_argument("input_mp4", help="Path to rendered MP4 file")
     parser.add_argument("--cols", type=int, default=5, help="Contact sheet columns (default: 5)")
     parser.add_argument("--rows", type=int, default=3, help="Contact sheet rows (default: 3)")
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=1 if os.name == "nt" else 0,
+        help="FFmpeg CPU threads (default: 1 on Windows live-MT5 server, 0=auto elsewhere)",
+    )
     args = parser.parse_args()
 
     ffmpeg = resolve_bin("FFMPEG_PATH", "ffmpeg")
@@ -58,19 +66,28 @@ def main():
     tmp = raw.with_name(f"{raw.stem}.master.mp4")
     sheet = raw.with_name(f"{raw.stem}-contact-sheet.jpg")
     count = max(1, args.cols * args.rows)
+    thread_args = ["-threads", str(args.threads)] if args.threads > 0 else []
 
-    print(f"[1/3] Mastering BT.709 yuv420p + -14 LUFS -> {raw.name}", flush=True)
-    run_cmd([
-        ffmpeg, "-y", "-i", str(raw),
-        "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-level", "4.1",
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-        "-af", "loudnorm=I=-14:TP=-1.0:LRA=11",
-        "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
-        "-movflags", "+faststart",
-        str(tmp),
-    ])
-    os.replace(tmp, raw)
+    print(f"[1/3] Mastering BT.709 yuv420p + -14 LUFS -> {raw.name} (threads={args.threads or 'auto'})", flush=True)
+    try:
+        run_cmd([
+            ffmpeg, "-y", *thread_args, "-i", str(raw),
+            "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-level", "4.1",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+            "-af", "loudnorm=I=-14:TP=-1.0:LRA=11",
+            "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
+            "-movflags", "+faststart",
+            *thread_args,
+            str(tmp),
+        ])
+        os.replace(tmp, raw)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
     print(f"[2/3] Generating {args.cols}x{args.rows} contact sheet -> {sheet.name}", flush=True)
     nb_res = run_cmd([
@@ -88,7 +105,7 @@ def main():
         f"scale=360:-1,tile={args.cols}x{args.rows}:padding=8:margin=8:color=0x0b1018"
     )
     run_cmd([
-        ffmpeg, "-y", "-i", str(raw),
+        ffmpeg, "-y", *thread_args, "-i", str(raw),
         "-vf", vf, "-frames:v", "1", "-update", "1",
         str(sheet),
     ])

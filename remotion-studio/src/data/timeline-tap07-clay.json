@@ -1,0 +1,2973 @@
+{
+  "slug": "tap07-clay",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "voice": "Hải Đăng",
+  "voiceFile": "audio/voice/tap07-clay-voice-reels.wav",
+  "bgmFile": "audio/bgm/b8-vivaldi-winter-drama.mp3",
+  "bgmVolume": 0.2,
+  "complianceFooter": "Hành Trình 100 Lệnh MT5 · Dữ liệu thật — Không phải lời khuyên đầu tư",
+  "totalSec": 92.82,
+  "totalFrames": 2785,
+  "shots": [
+    {
+      "id": "e01_hook_fomc",
+      "image": "images/tap07-clay/e01_hook_fomc.jpg",
+      "camera": "impact-shake",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3",
+          "volume": 0.36,
+          "durationInFrames": 44
+        }
+      ],
+      "startSec": 0.0,
+      "endSec": 4.212,
+      "durationSec": 4.212,
+      "startFrame": 0,
+      "endFrame": 126,
+      "durationInFrames": 126
+    },
+    {
+      "id": "e02_hook_crypto_vs_gold",
+      "image": "images/tap07-clay/e02_hook_crypto_vs_gold.jpg",
+      "camera": "punch-in",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-slide.wav",
+          "volume": 0.32,
+          "durationInFrames": 22
+        }
+      ],
+      "startSec": 4.212,
+      "endSec": 8.85,
+      "durationSec": 4.638,
+      "startFrame": 126,
+      "endFrame": 266,
+      "durationInFrames": 140
+    },
+    {
+      "id": "e03_us500_early_exit",
+      "image": "images/tap07-clay/e03_us500_early_exit.jpg",
+      "camera": "dolly-right",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-xmark.wav",
+          "volume": 0.34,
+          "durationInFrames": 18
+        }
+      ],
+      "startSec": 8.85,
+      "endSec": 13.758,
+      "durationSec": 4.908,
+      "startFrame": 266,
+      "endFrame": 413,
+      "durationInFrames": 147
+    },
+    {
+      "id": "e04_eth_near_sl",
+      "image": "images/tap07-clay/e04_eth_near_sl.jpg",
+      "camera": "impact-shake",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/sl1-stoic-shield-stop.mp3",
+          "volume": 0.4,
+          "durationInFrames": 44
+        }
+      ],
+      "startSec": 13.758,
+      "endSec": 20.022,
+      "durationSec": 6.264,
+      "startFrame": 413,
+      "endFrame": 601,
+      "durationInFrames": 188
+    },
+    {
+      "id": "e05_eth_tp_waterfall",
+      "image": "images/tap07-clay/e05_eth_tp_waterfall.jpg",
+      "camera": "punch-in",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": {
+        "splitRatio": 0.5,
+        "boostScale": 0.06,
+        "shiftX": -14,
+        "shiftY": 12
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/tp1-cash-register-kaching.mp3",
+          "volume": 0.42,
+          "durationInFrames": 52
+        },
+        {
+          "offset": 16,
+          "src": "audio/sfx/tp2-fintech-crystal-chime.mp3",
+          "volume": 0.34,
+          "durationInFrames": 48
+        }
+      ],
+      "startSec": 20.022,
+      "endSec": 27.242,
+      "durationSec": 7.22,
+      "startFrame": 601,
+      "endFrame": 817,
+      "durationInFrames": 216
+    },
+    {
+      "id": "e06_btc_catalyst",
+      "image": "images/tap07-clay/e06_btc_catalyst.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-pop.wav",
+          "volume": 0.34,
+          "durationInFrames": 16
+        }
+      ],
+      "startSec": 27.242,
+      "endSec": 31.611,
+      "durationSec": 4.369,
+      "startFrame": 817,
+      "endFrame": 948,
+      "durationInFrames": 131
+    },
+    {
+      "id": "e07_btc_break_50k",
+      "image": "images/tap07-clay/e07_btc_break_50k.jpg",
+      "camera": "punch-in",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": {
+        "splitRatio": 0.52,
+        "boostScale": 0.06,
+        "shiftX": -12,
+        "shiftY": -8
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/tp1-cash-register-kaching.mp3",
+          "volume": 0.4,
+          "durationInFrames": 48
+        },
+        {
+          "offset": 14,
+          "src": "audio/sfx/tp4-mt5-target-coin.mp3",
+          "volume": 0.36,
+          "durationInFrames": 38
+        }
+      ],
+      "startSec": 31.611,
+      "endSec": 38.014,
+      "durationSec": 6.403,
+      "startFrame": 948,
+      "endFrame": 1140,
+      "durationInFrames": 192
+    },
+    {
+      "id": "e08_fomc_hawk_storm",
+      "image": "images/tap07-clay/e08_fomc_hawk_storm.jpg",
+      "camera": "impact-shake",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.05,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3",
+          "volume": 0.36,
+          "durationInFrames": 44
+        }
+      ],
+      "startSec": 38.014,
+      "endSec": 43.678,
+      "durationSec": 5.664,
+      "startFrame": 1140,
+      "endFrame": 1310,
+      "durationInFrames": 170
+    },
+    {
+      "id": "e09_usdjpy_3pip_save",
+      "image": "images/tap07-clay/e09_usdjpy_3pip_save.jpg",
+      "camera": "dolly-left",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-ping.wav",
+          "volume": 0.38,
+          "durationInFrames": 22
+        }
+      ],
+      "startSec": 43.678,
+      "endSec": 50.003,
+      "durationSec": 6.325,
+      "startFrame": 1310,
+      "endFrame": 1500,
+      "durationInFrames": 190
+    },
+    {
+      "id": "e10_gold_whipsaw_storm",
+      "image": "images/tap07-clay/e10_gold_whipsaw_storm.jpg",
+      "camera": "impact-shake",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/sl1-stoic-shield-stop.mp3",
+          "volume": 0.42,
+          "durationInFrames": 44
+        }
+      ],
+      "startSec": 50.003,
+      "endSec": 58.041,
+      "durationSec": 8.038,
+      "startFrame": 1500,
+      "endFrame": 1741,
+      "durationInFrames": 241
+    },
+    {
+      "id": "e11_gold_cpi_sl_hit",
+      "image": "images/tap07-clay/e11_gold_cpi_sl_hit.jpg",
+      "camera": "zoom-out",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": {
+        "splitRatio": 0.5,
+        "boostScale": 0.06,
+        "shiftX": 14,
+        "shiftY": 12
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3",
+          "volume": 0.4,
+          "durationInFrames": 46
+        }
+      ],
+      "startSec": 58.041,
+      "endSec": 63.939,
+      "durationSec": 5.898,
+      "startFrame": 1741,
+      "endFrame": 1918,
+      "durationInFrames": 177
+    },
+    {
+      "id": "e12_equity_curve_031",
+      "image": "images/tap07-clay/e12_equity_curve_031.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": true,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.03,
+      "midReframe": {
+        "splitRatio": 0.52,
+        "boostScale": 0.06,
+        "shiftX": -12,
+        "shiftY": 10
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-slide.wav",
+          "volume": 0.34,
+          "durationInFrames": 24
+        }
+      ],
+      "startSec": 63.939,
+      "endSec": 72.159,
+      "durationSec": 8.22,
+      "startFrame": 1918,
+      "endFrame": 2165,
+      "durationInFrames": 247
+    },
+    {
+      "id": "e13_risk_sizing_scale",
+      "image": "images/tap07-clay/e13_risk_sizing_scale.jpg",
+      "camera": "zoom-out",
+      "isChart": false,
+      "objectPosition": "50% 54%",
+      "baseScale": 1.06,
+      "midReframe": {
+        "splitRatio": 0.52,
+        "boostScale": 0.08,
+        "shiftX": 0,
+        "shiftY": -16
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/tp2-fintech-crystal-chime.mp3",
+          "volume": 0.36,
+          "durationInFrames": 48
+        }
+      ],
+      "startSec": 72.159,
+      "endSec": 79.688,
+      "durationSec": 7.529,
+      "startFrame": 2165,
+      "endFrame": 2391,
+      "durationInFrames": 226
+    },
+    {
+      "id": "e14_twist_debate",
+      "image": "images/tap07-clay/e14_twist_debate.jpg",
+      "camera": "punch-in",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": {
+        "splitRatio": 0.52,
+        "boostScale": 0.07,
+        "shiftX": 0,
+        "shiftY": -10
+      },
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/ui-pop.wav",
+          "volume": 0.36,
+          "durationInFrames": 16
+        }
+      ],
+      "startSec": 79.688,
+      "endSec": 85.492,
+      "durationSec": 5.804,
+      "startFrame": 2391,
+      "endFrame": 2565,
+      "durationInFrames": 174
+    },
+    {
+      "id": "e15_cta_follow",
+      "image": "images/tap07-clay/e15_cta_follow.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": null,
+      "sfx": [
+        {
+          "offset": 0,
+          "src": "audio/sfx/tp3-victory-brass-fanfare.mp3",
+          "volume": 0.22,
+          "durationInFrames": 84
+        }
+      ],
+      "startSec": 85.492,
+      "endSec": 92.82,
+      "durationSec": 7.328,
+      "startFrame": 2565,
+      "endFrame": 2785,
+      "durationInFrames": 220
+    }
+  ],
+  "captions": [
+    {
+      "text": "Vừa gỡ gần 90 đô",
+      "startSec": 0.13,
+      "endSec": 1.165,
+      "startFrame": 4,
+      "endFrame": 35,
+      "words": [
+        {
+          "word": "Vừa",
+          "start": 0.13,
+          "end": 0.296
+        },
+        {
+          "word": "gỡ",
+          "start": 0.296,
+          "end": 0.452
+        },
+        {
+          "word": "gần",
+          "start": 0.452,
+          "end": 0.565
+        },
+        {
+          "word": "90",
+          "start": 0.565,
+          "end": 1.035
+        },
+        {
+          "word": "đô",
+          "start": 1.035,
+          "end": 1.165
+        }
+      ]
+    },
+    {
+      "text": "ở tập trước,",
+      "startSec": 1.165,
+      "endSec": 1.665,
+      "startFrame": 35,
+      "endFrame": 50,
+      "words": [
+        {
+          "word": "ở",
+          "start": 1.165,
+          "end": 1.33
+        },
+        {
+          "word": "tập",
+          "start": 1.33,
+          "end": 1.504
+        },
+        {
+          "word": "trước,",
+          "start": 1.504,
+          "end": 1.665
+        }
+      ]
+    },
+    {
+      "text": "bão lãi suất Fed đêm qua",
+      "startSec": 1.665,
+      "endSec": 2.852,
+      "startFrame": 50,
+      "endFrame": 86,
+      "words": [
+        {
+          "word": "bão",
+          "start": 1.665,
+          "end": 1.843
+        },
+        {
+          "word": "lãi",
+          "start": 1.843,
+          "end": 2.078
+        },
+        {
+          "word": "suất",
+          "start": 2.078,
+          "end": 2.243
+        },
+        {
+          "word": "Fed",
+          "start": 2.243,
+          "end": 2.478
+        },
+        {
+          "word": "đêm",
+          "start": 2.478,
+          "end": 2.678
+        },
+        {
+          "word": "qua",
+          "start": 2.678,
+          "end": 2.852
+        }
+      ]
+    },
+    {
+      "text": "lại quét thẳng vào lệnh Vàng!",
+      "startSec": 2.852,
+      "endSec": 4.09,
+      "startFrame": 86,
+      "endFrame": 123,
+      "words": [
+        {
+          "word": "lại",
+          "start": 2.852,
+          "end": 3.078
+        },
+        {
+          "word": "quét",
+          "start": 3.078,
+          "end": 3.269
+        },
+        {
+          "word": "thẳng",
+          "start": 3.269,
+          "end": 3.478
+        },
+        {
+          "word": "vào",
+          "start": 3.478,
+          "end": 3.678
+        },
+        {
+          "word": "lệnh",
+          "start": 3.678,
+          "end": 3.834
+        },
+        {
+          "word": "Vàng!",
+          "start": 3.834,
+          "end": 4.09
+        }
+      ]
+    },
+    {
+      "text": "Khi Crypto bùng nổ còn",
+      "startSec": 4.212,
+      "endSec": 5.229,
+      "startFrame": 126,
+      "endFrame": 157,
+      "words": [
+        {
+          "word": "Khi",
+          "start": 4.212,
+          "end": 4.386
+        },
+        {
+          "word": "Crypto",
+          "start": 4.386,
+          "end": 4.725
+        },
+        {
+          "word": "bùng",
+          "start": 4.725,
+          "end": 4.882
+        },
+        {
+          "word": "nổ",
+          "start": 4.882,
+          "end": 5.056
+        },
+        {
+          "word": "còn",
+          "start": 5.056,
+          "end": 5.229
+        }
+      ]
+    },
+    {
+      "text": "Vàng giật hai đầu",
+      "startSec": 5.229,
+      "endSec": 5.951,
+      "startFrame": 157,
+      "endFrame": 179,
+      "words": [
+        {
+          "word": "Vàng",
+          "start": 5.229,
+          "end": 5.429
+        },
+        {
+          "word": "giật",
+          "start": 5.429,
+          "end": 5.568
+        },
+        {
+          "word": "hai",
+          "start": 5.568,
+          "end": 5.742
+        },
+        {
+          "word": "đầu",
+          "start": 5.742,
+          "end": 5.951
+        }
+      ]
+    },
+    {
+      "text": "hơn 130 giá,",
+      "startSec": 5.951,
+      "endSec": 6.999,
+      "startFrame": 179,
+      "endFrame": 210,
+      "words": [
+        {
+          "word": "hơn",
+          "start": 5.951,
+          "end": 6.09
+        },
+        {
+          "word": "130",
+          "start": 6.09,
+          "end": 6.812
+        },
+        {
+          "word": "giá,",
+          "start": 6.812,
+          "end": 6.999
+        }
+      ]
+    },
+    {
+      "text": "5 lệnh thật tập 7",
+      "startSec": 6.999,
+      "endSec": 7.959,
+      "startFrame": 210,
+      "endFrame": 239,
+      "words": [
+        {
+          "word": "5",
+          "start": 6.999,
+          "end": 7.168
+        },
+        {
+          "word": "lệnh",
+          "start": 7.168,
+          "end": 7.394
+        },
+        {
+          "word": "thật",
+          "start": 7.394,
+          "end": 7.577
+        },
+        {
+          "word": "tập",
+          "start": 7.577,
+          "end": 7.759
+        },
+        {
+          "word": "7",
+          "start": 7.759,
+          "end": 7.959
+        }
+      ]
+    },
+    {
+      "text": "kết thúc ra sao?",
+      "startSec": 7.959,
+      "endSec": 8.729,
+      "startFrame": 239,
+      "endFrame": 262,
+      "words": [
+        {
+          "word": "kết",
+          "start": 7.959,
+          "end": 8.151
+        },
+        {
+          "word": "thúc",
+          "start": 8.151,
+          "end": 8.298
+        },
+        {
+          "word": "ra",
+          "start": 8.298,
+          "end": 8.524
+        },
+        {
+          "word": "sao?",
+          "start": 8.524,
+          "end": 8.729
+        }
+      ]
+    },
+    {
+      "text": "Mở màn tập 7,",
+      "startSec": 8.85,
+      "endSec": 9.637,
+      "startFrame": 266,
+      "endFrame": 289,
+      "words": [
+        {
+          "word": "Mở",
+          "start": 8.85,
+          "end": 9.042
+        },
+        {
+          "word": "màn",
+          "start": 9.042,
+          "end": 9.242
+        },
+        {
+          "word": "tập",
+          "start": 9.242,
+          "end": 9.433
+        },
+        {
+          "word": "7,",
+          "start": 9.433,
+          "end": 9.637
+        }
+      ]
+    },
+    {
+      "text": "sau khi lệnh số 27",
+      "startSec": 9.637,
+      "endSec": 10.833,
+      "startFrame": 289,
+      "endFrame": 325,
+      "words": [
+        {
+          "word": "sau",
+          "start": 9.637,
+          "end": 9.789
+        },
+        {
+          "word": "khi",
+          "start": 9.789,
+          "end": 9.963
+        },
+        {
+          "word": "lệnh",
+          "start": 9.963,
+          "end": 10.137
+        },
+        {
+          "word": "số",
+          "start": 10.137,
+          "end": 10.346
+        },
+        {
+          "word": "27",
+          "start": 10.346,
+          "end": 10.833
+        }
+      ]
+    },
+    {
+      "text": "mua chỉ số Mỹ chủ động",
+      "startSec": 10.833,
+      "endSec": 11.893,
+      "startFrame": 325,
+      "endFrame": 357,
+      "words": [
+        {
+          "word": "mua",
+          "start": 10.833,
+          "end": 11.006
+        },
+        {
+          "word": "chỉ",
+          "start": 11.006,
+          "end": 11.172
+        },
+        {
+          "word": "số",
+          "start": 11.172,
+          "end": 11.346
+        },
+        {
+          "word": "Mỹ",
+          "start": 11.346,
+          "end": 11.519
+        },
+        {
+          "word": "chủ",
+          "start": 11.519,
+          "end": 11.728
+        },
+        {
+          "word": "động",
+          "start": 11.728,
+          "end": 11.893
+        }
+      ]
+    },
+    {
+      "text": "thoát sớm âm nhẹ 1,34 đô.",
+      "startSec": 11.893,
+      "endSec": 13.636,
+      "startFrame": 357,
+      "endFrame": 409,
+      "words": [
+        {
+          "word": "thoát",
+          "start": 11.893,
+          "end": 12.032
+        },
+        {
+          "word": "sớm",
+          "start": 12.032,
+          "end": 12.206
+        },
+        {
+          "word": "âm",
+          "start": 12.206,
+          "end": 12.415
+        },
+        {
+          "word": "nhẹ",
+          "start": 12.415,
+          "end": 12.589
+        },
+        {
+          "word": "1,34",
+          "start": 12.589,
+          "end": 13.449
+        },
+        {
+          "word": "đô.",
+          "start": 13.449,
+          "end": 13.636
+        }
+      ]
+    },
+    {
+      "text": "Lệnh số 28 bán ETH",
+      "startSec": 13.758,
+      "endSec": 15.575,
+      "startFrame": 413,
+      "endFrame": 467,
+      "words": [
+        {
+          "word": "Lệnh",
+          "start": 13.758,
+          "end": 13.949
+        },
+        {
+          "word": "số",
+          "start": 13.949,
+          "end": 14.175
+        },
+        {
+          "word": "28",
+          "start": 14.175,
+          "end": 14.767
+        },
+        {
+          "word": "bán",
+          "start": 14.767,
+          "end": 14.975
+        },
+        {
+          "word": "ETH",
+          "start": 14.975,
+          "end": 15.575
+        }
+      ]
+    },
+    {
+      "text": "quanh 1.612 đô gặp ngay",
+      "startSec": 15.575,
+      "endSec": 17.54,
+      "startFrame": 467,
+      "endFrame": 526,
+      "words": [
+        {
+          "word": "quanh",
+          "start": 15.575,
+          "end": 15.766
+        },
+        {
+          "word": "1.612",
+          "start": 15.766,
+          "end": 16.94
+        },
+        {
+          "word": "đô",
+          "start": 16.94,
+          "end": 17.175
+        },
+        {
+          "word": "gặp",
+          "start": 17.175,
+          "end": 17.349
+        },
+        {
+          "word": "ngay",
+          "start": 17.349,
+          "end": 17.54
+        }
+      ]
+    },
+    {
+      "text": "thử thách:",
+      "startSec": 17.54,
+      "endSec": 17.992,
+      "startFrame": 526,
+      "endFrame": 540,
+      "words": [
+        {
+          "word": "thử",
+          "start": 17.54,
+          "end": 17.766
+        },
+        {
+          "word": "thách:",
+          "start": 17.766,
+          "end": 17.992
+        }
+      ]
+    },
+    {
+      "text": "giá giật ngược sát vạch",
+      "startSec": 17.992,
+      "endSec": 18.792,
+      "startFrame": 540,
+      "endFrame": 564,
+      "words": [
+        {
+          "word": "giá",
+          "start": 17.992,
+          "end": 18.166
+        },
+        {
+          "word": "giật",
+          "start": 18.166,
+          "end": 18.314
+        },
+        {
+          "word": "ngược",
+          "start": 18.314,
+          "end": 18.479
+        },
+        {
+          "word": "sát",
+          "start": 18.479,
+          "end": 18.601
+        },
+        {
+          "word": "vạch",
+          "start": 18.601,
+          "end": 18.792
+        }
+      ]
+    },
+    {
+      "text": "cắt lỗ chỉ còn 15 giá!",
+      "startSec": 18.792,
+      "endSec": 19.9,
+      "startFrame": 564,
+      "endFrame": 597,
+      "words": [
+        {
+          "word": "cắt",
+          "start": 18.792,
+          "end": 18.94
+        },
+        {
+          "word": "lỗ",
+          "start": 18.94,
+          "end": 19.105
+        },
+        {
+          "word": "chỉ",
+          "start": 19.105,
+          "end": 19.253
+        },
+        {
+          "word": "còn",
+          "start": 19.253,
+          "end": 19.383
+        },
+        {
+          "word": "15",
+          "start": 19.383,
+          "end": 19.722
+        },
+        {
+          "word": "giá!",
+          "start": 19.722,
+          "end": 19.9
+        }
+      ]
+    },
+    {
+      "text": "Nhưng giữ đúng kỷ luật",
+      "startSec": 20.022,
+      "endSec": 20.909,
+      "startFrame": 601,
+      "endFrame": 627,
+      "words": [
+        {
+          "word": "Nhưng",
+          "start": 20.022,
+          "end": 20.213
+        },
+        {
+          "word": "giữ",
+          "start": 20.213,
+          "end": 20.379
+        },
+        {
+          "word": "đúng",
+          "start": 20.379,
+          "end": 20.552
+        },
+        {
+          "word": "kỷ",
+          "start": 20.552,
+          "end": 20.726
+        },
+        {
+          "word": "luật",
+          "start": 20.726,
+          "end": 20.909
+        }
+      ]
+    },
+    {
+      "text": "suốt 5 ngày,",
+      "startSec": 20.909,
+      "endSec": 21.504,
+      "startFrame": 627,
+      "endFrame": 645,
+      "words": [
+        {
+          "word": "suốt",
+          "start": 20.909,
+          "end": 21.1
+        },
+        {
+          "word": "5",
+          "start": 21.1,
+          "end": 21.309
+        },
+        {
+          "word": "ngày,",
+          "start": 21.309,
+          "end": 21.504
+        }
+      ]
+    },
+    {
+      "text": "ETH đổ đèo 370 giá",
+      "startSec": 21.504,
+      "endSec": 23.361,
+      "startFrame": 645,
+      "endFrame": 701,
+      "words": [
+        {
+          "word": "ETH",
+          "start": 21.504,
+          "end": 22.048
+        },
+        {
+          "word": "đổ",
+          "start": 22.048,
+          "end": 22.222
+        },
+        {
+          "word": "đèo",
+          "start": 22.222,
+          "end": 22.413
+        },
+        {
+          "word": "370",
+          "start": 22.413,
+          "end": 23.169
+        },
+        {
+          "word": "giá",
+          "start": 23.169,
+          "end": 23.361
+        }
+      ]
+    },
+    {
+      "text": "giúp mình chốt lời 8,35 đô,",
+      "startSec": 23.361,
+      "endSec": 25.225,
+      "startFrame": 701,
+      "endFrame": 757,
+      "words": [
+        {
+          "word": "giúp",
+          "start": 23.361,
+          "end": 23.552
+        },
+        {
+          "word": "mình",
+          "start": 23.552,
+          "end": 23.734
+        },
+        {
+          "word": "chốt",
+          "start": 23.734,
+          "end": 23.9
+        },
+        {
+          "word": "lời",
+          "start": 23.9,
+          "end": 24.1
+        },
+        {
+          "word": "8,35",
+          "start": 24.1,
+          "end": 25.021
+        },
+        {
+          "word": "đô,",
+          "start": 25.021,
+          "end": 25.225
+        }
+      ]
+    },
+    {
+      "text": "đạt dương 2,54R!",
+      "startSec": 25.225,
+      "endSec": 27.112,
+      "startFrame": 757,
+      "endFrame": 813,
+      "words": [
+        {
+          "word": "đạt",
+          "start": 25.225,
+          "end": 25.412
+        },
+        {
+          "word": "dương",
+          "start": 25.412,
+          "end": 25.621
+        },
+        {
+          "word": "2,54R!",
+          "start": 25.621,
+          "end": 27.112
+        }
+      ]
+    },
+    {
+      "text": "Đà hưng phấn nối",
+      "startSec": 27.242,
+      "endSec": 27.929,
+      "startFrame": 817,
+      "endFrame": 838,
+      "words": [
+        {
+          "word": "Đà",
+          "start": 27.242,
+          "end": 27.399
+        },
+        {
+          "word": "hưng",
+          "start": 27.399,
+          "end": 27.59
+        },
+        {
+          "word": "phấn",
+          "start": 27.59,
+          "end": 27.755
+        },
+        {
+          "word": "nối",
+          "start": 27.755,
+          "end": 27.929
+        }
+      ]
+    },
+    {
+      "text": "sang lệnh số 29,",
+      "startSec": 27.929,
+      "endSec": 28.938,
+      "startFrame": 838,
+      "endFrame": 868,
+      "words": [
+        {
+          "word": "sang",
+          "start": 27.929,
+          "end": 28.06
+        },
+        {
+          "word": "lệnh",
+          "start": 28.06,
+          "end": 28.225
+        },
+        {
+          "word": "số",
+          "start": 28.225,
+          "end": 28.39
+        },
+        {
+          "word": "29,",
+          "start": 28.39,
+          "end": 28.938
+        }
+      ]
+    },
+    {
+      "text": "khi tin Mỹ mở cửa",
+      "startSec": 28.938,
+      "endSec": 29.798,
+      "startFrame": 868,
+      "endFrame": 894,
+      "words": [
+        {
+          "word": "khi",
+          "start": 28.938,
+          "end": 29.085
+        },
+        {
+          "word": "tin",
+          "start": 29.085,
+          "end": 29.259
+        },
+        {
+          "word": "Mỹ",
+          "start": 29.259,
+          "end": 29.433
+        },
+        {
+          "word": "mở",
+          "start": 29.433,
+          "end": 29.624
+        },
+        {
+          "word": "cửa",
+          "start": 29.624,
+          "end": 29.798
+        }
+      ]
+    },
+    {
+      "text": "cho quỹ hưu trí",
+      "startSec": 29.798,
+      "endSec": 30.468,
+      "startFrame": 894,
+      "endFrame": 914,
+      "words": [
+        {
+          "word": "cho",
+          "start": 29.798,
+          "end": 29.964
+        },
+        {
+          "word": "quỹ",
+          "start": 29.964,
+          "end": 30.094
+        },
+        {
+          "word": "hưu",
+          "start": 30.094,
+          "end": 30.285
+        },
+        {
+          "word": "trí",
+          "start": 30.285,
+          "end": 30.468
+        }
+      ]
+    },
+    {
+      "text": "tiếp cận thị trường Crypto.",
+      "startSec": 30.468,
+      "endSec": 31.489,
+      "startFrame": 914,
+      "endFrame": 945,
+      "words": [
+        {
+          "word": "tiếp",
+          "start": 30.468,
+          "end": 30.598
+        },
+        {
+          "word": "cận",
+          "start": 30.598,
+          "end": 30.772
+        },
+        {
+          "word": "thị",
+          "start": 30.772,
+          "end": 30.963
+        },
+        {
+          "word": "trường",
+          "start": 30.963,
+          "end": 31.137
+        },
+        {
+          "word": "Crypto.",
+          "start": 31.137,
+          "end": 31.489
+        }
+      ]
+    },
+    {
+      "text": "Bitcoin xuyên thẳng mốc",
+      "startSec": 31.611,
+      "endSec": 32.507,
+      "startFrame": 948,
+      "endFrame": 975,
+      "words": [
+        {
+          "word": "Bitcoin",
+          "start": 31.611,
+          "end": 31.967
+        },
+        {
+          "word": "xuyên",
+          "start": 31.967,
+          "end": 32.159
+        },
+        {
+          "word": "thẳng",
+          "start": 32.159,
+          "end": 32.324
+        },
+        {
+          "word": "mốc",
+          "start": 32.324,
+          "end": 32.507
+        }
+      ]
+    },
+    {
+      "text": "50.000 đô chỉ trong 2 tiếng,",
+      "startSec": 32.507,
+      "endSec": 34.015,
+      "startFrame": 975,
+      "endFrame": 1020,
+      "words": [
+        {
+          "word": "50.000",
+          "start": 32.507,
+          "end": 33.089
+        },
+        {
+          "word": "đô",
+          "start": 33.089,
+          "end": 33.237
+        },
+        {
+          "word": "chỉ",
+          "start": 33.237,
+          "end": 33.419
+        },
+        {
+          "word": "trong",
+          "start": 33.419,
+          "end": 33.611
+        },
+        {
+          "word": "2",
+          "start": 33.611,
+          "end": 33.802
+        },
+        {
+          "word": "tiếng,",
+          "start": 33.802,
+          "end": 34.015
+        }
+      ]
+    },
+    {
+      "text": "mang về thêm 7,74 đô,",
+      "startSec": 34.015,
+      "endSec": 35.732,
+      "startFrame": 1020,
+      "endFrame": 1072,
+      "words": [
+        {
+          "word": "mang",
+          "start": 34.015,
+          "end": 34.184
+        },
+        {
+          "word": "về",
+          "start": 34.184,
+          "end": 34.41
+        },
+        {
+          "word": "thêm",
+          "start": 34.41,
+          "end": 34.584
+        },
+        {
+          "word": "7,74",
+          "start": 34.584,
+          "end": 35.532
+        },
+        {
+          "word": "đô,",
+          "start": 35.532,
+          "end": 35.732
+        }
+      ]
+    },
+    {
+      "text": "kéo tài khoản lên",
+      "startSec": 35.732,
+      "endSec": 36.523,
+      "startFrame": 1072,
+      "endFrame": 1096,
+      "words": [
+        {
+          "word": "kéo",
+          "start": 35.732,
+          "end": 35.906
+        },
+        {
+          "word": "tài",
+          "start": 35.906,
+          "end": 36.132
+        },
+        {
+          "word": "khoản",
+          "start": 36.132,
+          "end": 36.323
+        },
+        {
+          "word": "lên",
+          "start": 36.323,
+          "end": 36.523
+        }
+      ]
+    },
+    {
+      "text": "đỉnh hồi 942 đô!",
+      "startSec": 36.523,
+      "endSec": 37.884,
+      "startFrame": 1096,
+      "endFrame": 1137,
+      "words": [
+        {
+          "word": "đỉnh",
+          "start": 36.523,
+          "end": 36.706
+        },
+        {
+          "word": "hồi",
+          "start": 36.706,
+          "end": 36.906
+        },
+        {
+          "word": "942",
+          "start": 36.906,
+          "end": 37.636
+        },
+        {
+          "word": "đô!",
+          "start": 37.636,
+          "end": 37.884
+        }
+      ]
+    },
+    {
+      "text": "Nhưng bước ngoặt ập tới",
+      "startSec": 38.014,
+      "endSec": 39.005,
+      "startFrame": 1140,
+      "endFrame": 1170,
+      "words": [
+        {
+          "word": "Nhưng",
+          "start": 38.014,
+          "end": 38.223
+        },
+        {
+          "word": "bước",
+          "start": 38.223,
+          "end": 38.414
+        },
+        {
+          "word": "ngoặt",
+          "start": 38.414,
+          "end": 38.614
+        },
+        {
+          "word": "ập",
+          "start": 38.614,
+          "end": 38.788
+        },
+        {
+          "word": "tới",
+          "start": 38.788,
+          "end": 39.005
+        }
+      ]
+    },
+    {
+      "text": "đêm 9 tháng 12:",
+      "startSec": 39.005,
+      "endSec": 40.001,
+      "startFrame": 1170,
+      "endFrame": 1200,
+      "words": [
+        {
+          "word": "đêm",
+          "start": 39.005,
+          "end": 39.17
+        },
+        {
+          "word": "9",
+          "start": 39.17,
+          "end": 39.396
+        },
+        {
+          "word": "tháng",
+          "start": 39.396,
+          "end": 39.57
+        },
+        {
+          "word": "12:",
+          "start": 39.57,
+          "end": 40.001
+        }
+      ]
+    },
+    {
+      "text": "Fed nâng lãi suất lên",
+      "startSec": 40.001,
+      "endSec": 40.944,
+      "startFrame": 1200,
+      "endFrame": 1228,
+      "words": [
+        {
+          "word": "Fed",
+          "start": 40.001,
+          "end": 40.17
+        },
+        {
+          "word": "nâng",
+          "start": 40.17,
+          "end": 40.379
+        },
+        {
+          "word": "lãi",
+          "start": 40.379,
+          "end": 40.57
+        },
+        {
+          "word": "suất",
+          "start": 40.57,
+          "end": 40.761
+        },
+        {
+          "word": "lên",
+          "start": 40.761,
+          "end": 40.944
+        }
+      ]
+    },
+    {
+      "text": "4,25% và phát tín hiệu",
+      "startSec": 40.944,
+      "endSec": 42.97,
+      "startFrame": 1228,
+      "endFrame": 1289,
+      "words": [
+        {
+          "word": "4,25%",
+          "start": 40.944,
+          "end": 42.239
+        },
+        {
+          "word": "và",
+          "start": 42.239,
+          "end": 42.431
+        },
+        {
+          "word": "phát",
+          "start": 42.431,
+          "end": 42.613
+        },
+        {
+          "word": "tín",
+          "start": 42.613,
+          "end": 42.77
+        },
+        {
+          "word": "hiệu",
+          "start": 42.77,
+          "end": 42.97
+        }
+      ]
+    },
+    {
+      "text": "diều hâu mạnh.",
+      "startSec": 42.97,
+      "endSec": 43.556,
+      "startFrame": 1289,
+      "endFrame": 1307,
+      "words": [
+        {
+          "word": "diều",
+          "start": 42.97,
+          "end": 43.135
+        },
+        {
+          "word": "hâu",
+          "start": 43.135,
+          "end": 43.335
+        },
+        {
+          "word": "mạnh.",
+          "start": 43.335,
+          "end": 43.556
+        }
+      ]
+    },
+    {
+      "text": "Ở lệnh số 30 mua USDJPY,",
+      "startSec": 43.678,
+      "endSec": 45.056,
+      "startFrame": 1310,
+      "endFrame": 1352,
+      "words": [
+        {
+          "word": "Ở",
+          "start": 43.678,
+          "end": 43.861
+        },
+        {
+          "word": "lệnh",
+          "start": 43.861,
+          "end": 44.0
+        },
+        {
+          "word": "số",
+          "start": 44.0,
+          "end": 44.165
+        },
+        {
+          "word": "30",
+          "start": 44.165,
+          "end": 44.539
+        },
+        {
+          "word": "mua",
+          "start": 44.539,
+          "end": 44.704
+        },
+        {
+          "word": "USDJPY,",
+          "start": 44.704,
+          "end": 45.056
+        }
+      ]
+    },
+    {
+      "text": "râu nến bão tin quét",
+      "startSec": 45.056,
+      "endSec": 46.043,
+      "startFrame": 1352,
+      "endFrame": 1381,
+      "words": [
+        {
+          "word": "râu",
+          "start": 45.056,
+          "end": 45.234
+        },
+        {
+          "word": "nến",
+          "start": 45.234,
+          "end": 45.452
+        },
+        {
+          "word": "bão",
+          "start": 45.452,
+          "end": 45.66
+        },
+        {
+          "word": "tin",
+          "start": 45.66,
+          "end": 45.852
+        },
+        {
+          "word": "quét",
+          "start": 45.852,
+          "end": 46.043
+        }
+      ]
+    },
+    {
+      "text": "cách vạch cắt lỗ",
+      "startSec": 46.043,
+      "endSec": 46.791,
+      "startFrame": 1381,
+      "endFrame": 1404,
+      "words": [
+        {
+          "word": "cách",
+          "start": 46.043,
+          "end": 46.225
+        },
+        {
+          "word": "vạch",
+          "start": 46.225,
+          "end": 46.434
+        },
+        {
+          "word": "cắt",
+          "start": 46.434,
+          "end": 46.599
+        },
+        {
+          "word": "lỗ",
+          "start": 46.599,
+          "end": 46.791
+        }
+      ]
+    },
+    {
+      "text": "đúng 3 pip,",
+      "startSec": 46.791,
+      "endSec": 47.43,
+      "startFrame": 1404,
+      "endFrame": 1423,
+      "words": [
+        {
+          "word": "đúng",
+          "start": 46.791,
+          "end": 46.991
+        },
+        {
+          "word": "3",
+          "start": 46.991,
+          "end": 47.217
+        },
+        {
+          "word": "pip,",
+          "start": 47.217,
+          "end": 47.43
+        }
+      ]
+    },
+    {
+      "text": "mình chủ động thoát sớm",
+      "startSec": 47.43,
+      "endSec": 48.373,
+      "startFrame": 1423,
+      "endFrame": 1451,
+      "words": [
+        {
+          "word": "mình",
+          "start": 47.43,
+          "end": 47.599
+        },
+        {
+          "word": "chủ",
+          "start": 47.599,
+          "end": 47.782
+        },
+        {
+          "word": "động",
+          "start": 47.782,
+          "end": 47.999
+        },
+        {
+          "word": "thoát",
+          "start": 47.999,
+          "end": 48.173
+        },
+        {
+          "word": "sớm",
+          "start": 48.173,
+          "end": 48.373
+        }
+      ]
+    },
+    {
+      "text": "âm nhẹ 2,53 đô.",
+      "startSec": 48.373,
+      "endSec": 49.881,
+      "startFrame": 1451,
+      "endFrame": 1496,
+      "words": [
+        {
+          "word": "âm",
+          "start": 48.373,
+          "end": 48.547
+        },
+        {
+          "word": "nhẹ",
+          "start": 48.547,
+          "end": 48.747
+        },
+        {
+          "word": "2,53",
+          "start": 48.747,
+          "end": 49.651
+        },
+        {
+          "word": "đô.",
+          "start": 49.651,
+          "end": 49.881
+        }
+      ]
+    },
+    {
+      "text": "Khốc liệt nhất là",
+      "startSec": 50.003,
+      "endSec": 50.733,
+      "startFrame": 1500,
+      "endFrame": 1522,
+      "words": [
+        {
+          "word": "Khốc",
+          "start": 50.003,
+          "end": 50.168
+        },
+        {
+          "word": "liệt",
+          "start": 50.168,
+          "end": 50.342
+        },
+        {
+          "word": "nhất",
+          "start": 50.342,
+          "end": 50.559
+        },
+        {
+          "word": "là",
+          "start": 50.559,
+          "end": 50.733
+        }
+      ]
+    },
+    {
+      "text": "lệnh số 31 mua Vàng:",
+      "startSec": 50.733,
+      "endSec": 52.016,
+      "startFrame": 1522,
+      "endFrame": 1560,
+      "words": [
+        {
+          "word": "lệnh",
+          "start": 50.733,
+          "end": 50.89
+        },
+        {
+          "word": "số",
+          "start": 50.89,
+          "end": 51.064
+        },
+        {
+          "word": "31",
+          "start": 51.064,
+          "end": 51.637
+        },
+        {
+          "word": "mua",
+          "start": 51.637,
+          "end": 51.82
+        },
+        {
+          "word": "Vàng:",
+          "start": 51.82,
+          "end": 52.016
+        }
+      ]
+    },
+    {
+      "text": "giá sập 68 giá xuống",
+      "startSec": 52.016,
+      "endSec": 53.411,
+      "startFrame": 1560,
+      "endFrame": 1602,
+      "words": [
+        {
+          "word": "giá",
+          "start": 52.016,
+          "end": 52.229
+        },
+        {
+          "word": "sập",
+          "start": 52.229,
+          "end": 52.411
+        },
+        {
+          "word": "68",
+          "start": 52.411,
+          "end": 53.028
+        },
+        {
+          "word": "giá",
+          "start": 53.028,
+          "end": 53.246
+        },
+        {
+          "word": "xuống",
+          "start": 53.246,
+          "end": 53.411
+        }
+      ]
+    },
+    {
+      "text": "3.717 rồi phóng ngược",
+      "startSec": 53.411,
+      "endSec": 55.237,
+      "startFrame": 1602,
+      "endFrame": 1657,
+      "words": [
+        {
+          "word": "3.717",
+          "start": 53.411,
+          "end": 54.663
+        },
+        {
+          "word": "rồi",
+          "start": 54.663,
+          "end": 54.863
+        },
+        {
+          "word": "phóng",
+          "start": 54.863,
+          "end": 55.037
+        },
+        {
+          "word": "ngược",
+          "start": 55.037,
+          "end": 55.237
+        }
+      ]
+    },
+    {
+      "text": "136 giá lên tận 3.853!",
+      "startSec": 55.237,
+      "endSec": 57.919,
+      "startFrame": 1657,
+      "endFrame": 1738,
+      "words": [
+        {
+          "word": "136",
+          "start": 55.237,
+          "end": 56.063
+        },
+        {
+          "word": "giá",
+          "start": 56.063,
+          "end": 56.28
+        },
+        {
+          "word": "lên",
+          "start": 56.28,
+          "end": 56.471
+        },
+        {
+          "word": "tận",
+          "start": 56.471,
+          "end": 56.654
+        },
+        {
+          "word": "3.853!",
+          "start": 56.654,
+          "end": 57.919
+        }
+      ]
+    },
+    {
+      "text": "Nhưng trước giờ công bố",
+      "startSec": 58.041,
+      "endSec": 58.806,
+      "startFrame": 1741,
+      "endFrame": 1764,
+      "words": [
+        {
+          "word": "Nhưng",
+          "start": 58.041,
+          "end": 58.206
+        },
+        {
+          "word": "trước",
+          "start": 58.206,
+          "end": 58.353
+        },
+        {
+          "word": "giờ",
+          "start": 58.353,
+          "end": 58.51
+        },
+        {
+          "word": "công",
+          "start": 58.51,
+          "end": 58.623
+        },
+        {
+          "word": "bố",
+          "start": 58.623,
+          "end": 58.806
+        }
+      ]
+    },
+    {
+      "text": "CPI Mỹ,",
+      "startSec": 58.806,
+      "endSec": 59.414,
+      "startFrame": 1764,
+      "endFrame": 1782,
+      "words": [
+        {
+          "word": "CPI",
+          "start": 58.806,
+          "end": 59.223
+        },
+        {
+          "word": "Mỹ,",
+          "start": 59.223,
+          "end": 59.414
+        }
+      ]
+    },
+    {
+      "text": "Vàng bất ngờ xả thẳng",
+      "startSec": 59.414,
+      "endSec": 60.397,
+      "startFrame": 1782,
+      "endFrame": 1812,
+      "words": [
+        {
+          "word": "Vàng",
+          "start": 59.414,
+          "end": 59.597
+        },
+        {
+          "word": "bất",
+          "start": 59.597,
+          "end": 59.831
+        },
+        {
+          "word": "ngờ",
+          "start": 59.831,
+          "end": 60.014
+        },
+        {
+          "word": "xả",
+          "start": 60.014,
+          "end": 60.223
+        },
+        {
+          "word": "thẳng",
+          "start": 60.223,
+          "end": 60.397
+        }
+      ]
+    },
+    {
+      "text": "100 giá,",
+      "startSec": 60.397,
+      "endSec": 61.053,
+      "startFrame": 1812,
+      "endFrame": 1832,
+      "words": [
+        {
+          "word": "100",
+          "start": 60.397,
+          "end": 60.831
+        },
+        {
+          "word": "giá,",
+          "start": 60.831,
+          "end": 61.053
+        }
+      ]
+    },
+    {
+      "text": "quét sạch cắt lỗ khiến",
+      "startSec": 61.053,
+      "endSec": 61.848,
+      "startFrame": 1832,
+      "endFrame": 1855,
+      "words": [
+        {
+          "word": "quét",
+          "start": 61.053,
+          "end": 61.196
+        },
+        {
+          "word": "sạch",
+          "start": 61.196,
+          "end": 61.362
+        },
+        {
+          "word": "cắt",
+          "start": 61.362,
+          "end": 61.553
+        },
+        {
+          "word": "lỗ",
+          "start": 61.553,
+          "end": 61.709
+        },
+        {
+          "word": "khiến",
+          "start": 61.709,
+          "end": 61.848
+        }
+      ]
+    },
+    {
+      "text": "lệnh 31 âm 55,07 đô!",
+      "startSec": 61.848,
+      "endSec": 63.809,
+      "startFrame": 1855,
+      "endFrame": 1914,
+      "words": [
+        {
+          "word": "lệnh",
+          "start": 61.848,
+          "end": 61.996
+        },
+        {
+          "word": "31",
+          "start": 61.996,
+          "end": 62.518
+        },
+        {
+          "word": "âm",
+          "start": 62.518,
+          "end": 62.674
+        },
+        {
+          "word": "55,07",
+          "start": 62.674,
+          "end": 63.613
+        },
+        {
+          "word": "đô!",
+          "start": 63.613,
+          "end": 63.809
+        }
+      ]
+    },
+    {
+      "text": "Khép lại tập 7 ở",
+      "startSec": 63.939,
+      "endSec": 64.817,
+      "startFrame": 1918,
+      "endFrame": 1945,
+      "words": [
+        {
+          "word": "Khép",
+          "start": 63.939,
+          "end": 64.105
+        },
+        {
+          "word": "lại",
+          "start": 64.105,
+          "end": 64.304
+        },
+        {
+          "word": "tập",
+          "start": 64.304,
+          "end": 64.487
+        },
+        {
+          "word": "7",
+          "start": 64.487,
+          "end": 64.67
+        },
+        {
+          "word": "ở",
+          "start": 64.67,
+          "end": 64.817
+        }
+      ]
+    },
+    {
+      "text": "mốc 31 trên 100 lệnh:",
+      "startSec": 64.817,
+      "endSec": 66.295,
+      "startFrame": 1945,
+      "endFrame": 1989,
+      "words": [
+        {
+          "word": "mốc",
+          "start": 64.817,
+          "end": 65.026
+        },
+        {
+          "word": "31",
+          "start": 65.026,
+          "end": 65.539
+        },
+        {
+          "word": "trên",
+          "start": 65.539,
+          "end": 65.73
+        },
+        {
+          "word": "100",
+          "start": 65.73,
+          "end": 66.104
+        },
+        {
+          "word": "lệnh:",
+          "start": 66.104,
+          "end": 66.295
+        }
+      ]
+    },
+    {
+      "text": "cụm 5 lệnh âm 42,85 đô,",
+      "startSec": 66.295,
+      "endSec": 68.495,
+      "startFrame": 1989,
+      "endFrame": 2055,
+      "words": [
+        {
+          "word": "cụm",
+          "start": 66.295,
+          "end": 66.487
+        },
+        {
+          "word": "5",
+          "start": 66.487,
+          "end": 66.669
+        },
+        {
+          "word": "lệnh",
+          "start": 66.669,
+          "end": 66.869
+        },
+        {
+          "word": "âm",
+          "start": 66.869,
+          "end": 67.104
+        },
+        {
+          "word": "42,85",
+          "start": 67.104,
+          "end": 68.269
+        },
+        {
+          "word": "đô,",
+          "start": 68.269,
+          "end": 68.495
+        }
+      ]
+    },
+    {
+      "text": "kéo tài khoản từ",
+      "startSec": 68.495,
+      "endSec": 69.225,
+      "startFrame": 2055,
+      "endFrame": 2077,
+      "words": [
+        {
+          "word": "kéo",
+          "start": 68.495,
+          "end": 68.66
+        },
+        {
+          "word": "tài",
+          "start": 68.66,
+          "end": 68.877
+        },
+        {
+          "word": "khoản",
+          "start": 68.877,
+          "end": 69.06
+        },
+        {
+          "word": "từ",
+          "start": 69.06,
+          "end": 69.225
+        }
+      ]
+    },
+    {
+      "text": "đỉnh 942 về 884,45 đô.",
+      "startSec": 69.225,
+      "endSec": 72.029,
+      "startFrame": 2077,
+      "endFrame": 2161,
+      "words": [
+        {
+          "word": "đỉnh",
+          "start": 69.225,
+          "end": 69.399
+        },
+        {
+          "word": "942",
+          "start": 69.399,
+          "end": 70.164
+        },
+        {
+          "word": "về",
+          "start": 70.164,
+          "end": 70.355
+        },
+        {
+          "word": "884,45",
+          "start": 70.355,
+          "end": 71.79
+        },
+        {
+          "word": "đô.",
+          "start": 71.79,
+          "end": 72.029
+        }
+      ]
+    },
+    {
+      "text": "Điều cay đắng nhất tập 7:",
+      "startSec": 72.159,
+      "endSec": 73.237,
+      "startFrame": 2165,
+      "endFrame": 2197,
+      "words": [
+        {
+          "word": "Điều",
+          "start": 72.159,
+          "end": 72.351
+        },
+        {
+          "word": "cay",
+          "start": 72.351,
+          "end": 72.49
+        },
+        {
+          "word": "đắng",
+          "start": 72.49,
+          "end": 72.698
+        },
+        {
+          "word": "nhất",
+          "start": 72.698,
+          "end": 72.872
+        },
+        {
+          "word": "tập",
+          "start": 72.872,
+          "end": 73.046
+        },
+        {
+          "word": "7:",
+          "start": 73.046,
+          "end": 73.237
+        }
+      ]
+    },
+    {
+      "text": "tổng hệ số R",
+      "startSec": 73.237,
+      "endSec": 74.089,
+      "startFrame": 2197,
+      "endFrame": 2223,
+      "words": [
+        {
+          "word": "tổng",
+          "start": 73.237,
+          "end": 73.42
+        },
+        {
+          "word": "hệ",
+          "start": 73.42,
+          "end": 73.585
+        },
+        {
+          "word": "số",
+          "start": 73.585,
+          "end": 73.75
+        },
+        {
+          "word": "R",
+          "start": 73.75,
+          "end": 74.089
+        }
+      ]
+    },
+    {
+      "text": "vẫn dương 1,97R!",
+      "startSec": 74.089,
+      "endSec": 75.598,
+      "startFrame": 2223,
+      "endFrame": 2268,
+      "words": [
+        {
+          "word": "vẫn",
+          "start": 74.089,
+          "end": 74.229
+        },
+        {
+          "word": "dương",
+          "start": 74.229,
+          "end": 74.42
+        },
+        {
+          "word": "1,97R!",
+          "start": 74.42,
+          "end": 75.598
+        }
+      ]
+    },
+    {
+      "text": "Nhưng tài khoản vẫn",
+      "startSec": 75.711,
+      "endSec": 76.337,
+      "startFrame": 2271,
+      "endFrame": 2290,
+      "words": [
+        {
+          "word": "Nhưng",
+          "start": 75.711,
+          "end": 75.885
+        },
+        {
+          "word": "tài",
+          "start": 75.885,
+          "end": 76.05
+        },
+        {
+          "word": "khoản",
+          "start": 76.05,
+          "end": 76.206
+        },
+        {
+          "word": "vẫn",
+          "start": 76.206,
+          "end": 76.337
+        }
+      ]
+    },
+    {
+      "text": "âm hơn 42 đô,",
+      "startSec": 76.337,
+      "endSec": 77.332,
+      "startFrame": 2290,
+      "endFrame": 2320,
+      "words": [
+        {
+          "word": "âm",
+          "start": 76.337,
+          "end": 76.519
+        },
+        {
+          "word": "hơn",
+          "start": 76.519,
+          "end": 76.65
+        },
+        {
+          "word": "42",
+          "start": 76.65,
+          "end": 77.163
+        },
+        {
+          "word": "đô,",
+          "start": 77.163,
+          "end": 77.332
+        }
+      ]
+    },
+    {
+      "text": "chỉ vì rủi ro lệnh Vàng",
+      "startSec": 77.332,
+      "endSec": 78.449,
+      "startFrame": 2320,
+      "endFrame": 2353,
+      "words": [
+        {
+          "word": "chỉ",
+          "start": 77.332,
+          "end": 77.502
+        },
+        {
+          "word": "vì",
+          "start": 77.502,
+          "end": 77.719
+        },
+        {
+          "word": "rủi",
+          "start": 77.719,
+          "end": 77.902
+        },
+        {
+          "word": "ro",
+          "start": 77.902,
+          "end": 78.084
+        },
+        {
+          "word": "lệnh",
+          "start": 78.084,
+          "end": 78.267
+        },
+        {
+          "word": "Vàng",
+          "start": 78.267,
+          "end": 78.449
+        }
+      ]
+    },
+    {
+      "text": "lớn gấp nhiều lần Crypto.",
+      "startSec": 78.449,
+      "endSec": 79.558,
+      "startFrame": 2353,
+      "endFrame": 2387,
+      "words": [
+        {
+          "word": "lớn",
+          "start": 78.449,
+          "end": 78.597
+        },
+        {
+          "word": "gấp",
+          "start": 78.597,
+          "end": 78.78
+        },
+        {
+          "word": "nhiều",
+          "start": 78.78,
+          "end": 78.971
+        },
+        {
+          "word": "lần",
+          "start": 78.971,
+          "end": 79.18
+        },
+        {
+          "word": "Crypto.",
+          "start": 79.18,
+          "end": 79.558
+        }
+      ]
+    },
+    {
+      "text": "Đánh đúng hệ thống,",
+      "startSec": 79.688,
+      "endSec": 80.514,
+      "startFrame": 2391,
+      "endFrame": 2415,
+      "words": [
+        {
+          "word": "Đánh",
+          "start": 79.688,
+          "end": 79.897
+        },
+        {
+          "word": "đúng",
+          "start": 79.897,
+          "end": 80.097
+        },
+        {
+          "word": "hệ",
+          "start": 80.097,
+          "end": 80.28
+        },
+        {
+          "word": "thống,",
+          "start": 80.28,
+          "end": 80.514
+        }
+      ]
+    },
+    {
+      "text": "dương gần 2R mà",
+      "startSec": 80.514,
+      "endSec": 81.688,
+      "startFrame": 2415,
+      "endFrame": 2451,
+      "words": [
+        {
+          "word": "dương",
+          "start": 80.514,
+          "end": 80.697
+        },
+        {
+          "word": "gần",
+          "start": 80.697,
+          "end": 80.905
+        },
+        {
+          "word": "2R",
+          "start": 80.905,
+          "end": 81.523
+        },
+        {
+          "word": "mà",
+          "start": 81.523,
+          "end": 81.688
+        }
+      ]
+    },
+    {
+      "text": "vẫn mất tiền — theo bạn,",
+      "startSec": 81.688,
+      "endSec": 82.74,
+      "startFrame": 2451,
+      "endFrame": 2482,
+      "words": [
+        {
+          "word": "vẫn",
+          "start": 81.688,
+          "end": 81.914
+        },
+        {
+          "word": "mất",
+          "start": 81.914,
+          "end": 82.123
+        },
+        {
+          "word": "tiền",
+          "start": 82.123,
+          "end": 82.323
+        },
+        {
+          "word": "theo",
+          "start": 82.323,
+          "end": 82.488
+        },
+        {
+          "word": "bạn,",
+          "start": 82.488,
+          "end": 82.74
+        }
+      ]
+    },
+    {
+      "text": "đây là lỗi chia vốn",
+      "startSec": 82.74,
+      "endSec": 83.609,
+      "startFrame": 2482,
+      "endFrame": 2508,
+      "words": [
+        {
+          "word": "đây",
+          "start": 82.74,
+          "end": 82.922
+        },
+        {
+          "word": "là",
+          "start": 82.922,
+          "end": 83.079
+        },
+        {
+          "word": "lỗi",
+          "start": 83.079,
+          "end": 83.235
+        },
+        {
+          "word": "chia",
+          "start": 83.235,
+          "end": 83.444
+        },
+        {
+          "word": "vốn",
+          "start": 83.444,
+          "end": 83.609
+        }
+      ]
+    },
+    {
+      "text": "hay cái giá phải trả",
+      "startSec": 83.609,
+      "endSec": 84.479,
+      "startFrame": 2508,
+      "endFrame": 2534,
+      "words": [
+        {
+          "word": "hay",
+          "start": 83.609,
+          "end": 83.792
+        },
+        {
+          "word": "cái",
+          "start": 83.792,
+          "end": 83.931
+        },
+        {
+          "word": "giá",
+          "start": 83.931,
+          "end": 84.096
+        },
+        {
+          "word": "phải",
+          "start": 84.096,
+          "end": 84.287
+        },
+        {
+          "word": "trả",
+          "start": 84.287,
+          "end": 84.479
+        }
+      ]
+    },
+    {
+      "text": "khi đánh Vàng mùa tin?",
+      "startSec": 84.479,
+      "endSec": 85.352,
+      "startFrame": 2534,
+      "endFrame": 2561,
+      "words": [
+        {
+          "word": "khi",
+          "start": 84.479,
+          "end": 84.653
+        },
+        {
+          "word": "đánh",
+          "start": 84.653,
+          "end": 84.809
+        },
+        {
+          "word": "Vàng",
+          "start": 84.809,
+          "end": 84.992
+        },
+        {
+          "word": "mùa",
+          "start": 84.992,
+          "end": 85.165
+        },
+        {
+          "word": "tin?",
+          "start": 85.165,
+          "end": 85.352
+        }
+      ]
+    },
+    {
+      "text": "Để lại góc nhìn",
+      "startSec": 85.492,
+      "endSec": 86.152,
+      "startFrame": 2565,
+      "endFrame": 2585,
+      "words": [
+        {
+          "word": "Để",
+          "start": 85.492,
+          "end": 85.648
+        },
+        {
+          "word": "lại",
+          "start": 85.648,
+          "end": 85.848
+        },
+        {
+          "word": "góc",
+          "start": 85.848,
+          "end": 86.022
+        },
+        {
+          "word": "nhìn",
+          "start": 86.022,
+          "end": 86.152
+        }
+      ]
+    },
+    {
+      "text": "của bạn bên dưới.",
+      "startSec": 86.152,
+      "endSec": 86.9,
+      "startFrame": 2585,
+      "endFrame": 2607,
+      "words": [
+        {
+          "word": "của",
+          "start": 86.152,
+          "end": 86.361
+        },
+        {
+          "word": "bạn",
+          "start": 86.361,
+          "end": 86.5
+        },
+        {
+          "word": "bên",
+          "start": 86.5,
+          "end": 86.691
+        },
+        {
+          "word": "dưới.",
+          "start": 86.691,
+          "end": 86.9
+        }
+      ]
+    },
+    {
+      "text": "Mình ghi đủ 100 lệnh thật:",
+      "startSec": 86.9,
+      "endSec": 88.108,
+      "startFrame": 2607,
+      "endFrame": 2643,
+      "words": [
+        {
+          "word": "Mình",
+          "start": 86.9,
+          "end": 87.039
+        },
+        {
+          "word": "ghi",
+          "start": 87.039,
+          "end": 87.239
+        },
+        {
+          "word": "đủ",
+          "start": 87.239,
+          "end": 87.413
+        },
+        {
+          "word": "100",
+          "start": 87.413,
+          "end": 87.743
+        },
+        {
+          "word": "lệnh",
+          "start": 87.743,
+          "end": 87.9
+        },
+        {
+          "word": "thật:",
+          "start": 87.9,
+          "end": 88.108
+        }
+      ]
+    },
+    {
+      "text": "thắng không giấu,",
+      "startSec": 88.108,
+      "endSec": 88.787,
+      "startFrame": 2643,
+      "endFrame": 2664,
+      "words": [
+        {
+          "word": "thắng",
+          "start": 88.108,
+          "end": 88.317
+        },
+        {
+          "word": "không",
+          "start": 88.317,
+          "end": 88.543
+        },
+        {
+          "word": "giấu,",
+          "start": 88.543,
+          "end": 88.787
+        }
+      ]
+    },
+    {
+      "text": "thua không xóa.",
+      "startSec": 88.787,
+      "endSec": 89.286,
+      "startFrame": 2664,
+      "endFrame": 2679,
+      "words": [
+        {
+          "word": "thua",
+          "start": 88.787,
+          "end": 88.96
+        },
+        {
+          "word": "không",
+          "start": 88.96,
+          "end": 89.117
+        },
+        {
+          "word": "xóa.",
+          "start": 89.117,
+          "end": 89.286
+        }
+      ]
+    },
+    {
+      "text": "Theo dõi kênh và xem",
+      "startSec": 89.399,
+      "endSec": 90.225,
+      "startFrame": 2682,
+      "endFrame": 2707,
+      "words": [
+        {
+          "word": "Theo",
+          "start": 89.399,
+          "end": 89.547
+        },
+        {
+          "word": "dõi",
+          "start": 89.547,
+          "end": 89.712
+        },
+        {
+          "word": "kênh",
+          "start": 89.712,
+          "end": 89.904
+        },
+        {
+          "word": "và",
+          "start": 89.904,
+          "end": 90.069
+        },
+        {
+          "word": "xem",
+          "start": 90.069,
+          "end": 90.225
+        }
+      ]
+    },
+    {
+      "text": "trực tiếp qua Copy Trade XM",
+      "startSec": 90.225,
+      "endSec": 91.521,
+      "startFrame": 2707,
+      "endFrame": 2746,
+      "words": [
+        {
+          "word": "trực",
+          "start": 90.225,
+          "end": 90.373
+        },
+        {
+          "word": "tiếp",
+          "start": 90.373,
+          "end": 90.53
+        },
+        {
+          "word": "qua",
+          "start": 90.53,
+          "end": 90.686
+        },
+        {
+          "word": "Copy",
+          "start": 90.686,
+          "end": 91.008
+        },
+        {
+          "word": "Trade",
+          "start": 91.008,
+          "end": 91.199
+        },
+        {
+          "word": "XM",
+          "start": 91.199,
+          "end": 91.521
+        }
+      ]
+    },
+    {
+      "text": "ở phần mô tả!",
+      "startSec": 91.521,
+      "endSec": 92.195,
+      "startFrame": 2746,
+      "endFrame": 2766,
+      "words": [
+        {
+          "word": "ở",
+          "start": 91.521,
+          "end": 91.66
+        },
+        {
+          "word": "phần",
+          "start": 91.66,
+          "end": 91.86
+        },
+        {
+          "word": "mô",
+          "start": 91.86,
+          "end": 92.016
+        },
+        {
+          "word": "tả!",
+          "start": 92.016,
+          "end": 92.195
+        }
+      ]
+    }
+  ]
+}

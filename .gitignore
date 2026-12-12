@@ -22,7 +22,7 @@ projects/*/audio/tts-meta.json
 projects/*/audio/words.json
 
 # Sổ cái lệnh MT5 thực tế & dữ liệu tạm trên Server
-data/
+/data/
 
 # Remotion Studio: bỏ file render nặng & giọng đọc .wav tạm, chỉ giữ bản tham khảo chuẩn Tập 8
 remotion-studio/out/*

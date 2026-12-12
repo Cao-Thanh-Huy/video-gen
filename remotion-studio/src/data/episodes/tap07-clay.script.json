@@ -1,0 +1,398 @@
+{
+  "slug": "tap07-clay",
+  "bgmFile": "audio/bgm/b8-vivaldi-winter-drama.mp3",
+  "bgmVolume": 0.2,
+  "complianceFooter": "Hành Trình 100 Lệnh MT5 · Dữ liệu thật — Không phải lời khuyên đầu tư",
+  "specialSyllables": {
+    "fed": 1,
+    "crypto": 2,
+    "eth": 3,
+    "bitcoin": 2,
+    "usdjpy": 2,
+    "cpi": 3,
+    "mt5": 3,
+    "copy": 2,
+    "trade": 1,
+    "xm": 2,
+    "pip": 1,
+    "lot": 1,
+    "90": 3,
+    "130": 4,
+    "27": 3,
+    "1,34": 5,
+    "28": 3,
+    "1.612": 6,
+    "15": 2,
+    "370": 4,
+    "8,35": 5,
+    "2,54r": 7,
+    "29": 3,
+    "50.000": 3,
+    "7,74": 5,
+    "942": 4,
+    "12": 2,
+    "4,25%": 7,
+    "30": 2,
+    "2,53": 5,
+    "31": 3,
+    "68": 3,
+    "3.717": 6,
+    "136": 4,
+    "3.853": 6,
+    "100": 2,
+    "55,07": 6,
+    "42,85": 6,
+    "884,45": 8,
+    "1,97r": 7,
+    "2r": 3,
+    "42": 3,
+    "r": 2
+  },
+  "noSplitPairs": [
+    ["lãi", "suất"],
+    ["đầu", "tư"],
+    ["chỉ", "số"],
+    ["chủ", "động"],
+    ["thoát", "sớm"],
+    ["âm", "nhẹ"],
+    ["giật", "ngược"],
+    ["cắt", "lỗ"],
+    ["chốt", "lời"],
+    ["đổ", "đèo"],
+    ["hưng", "phấn"],
+    ["quỹ", "hưu"],
+    ["hưu", "trí"],
+    ["tiếp", "cận"],
+    ["xuyên", "thẳng"],
+    ["đỉnh", "hồi"],
+    ["bước", "ngoặt"],
+    ["diều", "hâu"],
+    ["râu", "nến"],
+    ["bão", "tin"],
+    ["khốc", "liệt"],
+    ["phóng", "ngược"],
+    ["công", "bố"],
+    ["quét", "sạch"],
+    ["hệ", "số"],
+    ["rủi", "ro"],
+    ["đứng", "ngoài"],
+    ["tắt", "máy"],
+    ["an", "toàn"],
+    ["chấp", "nhận"],
+    ["cắt", "lỗ"],
+    ["lỗ", "cứng"],
+    ["hai", "đầu"],
+    ["đêm", "qua"],
+    ["quét", "thẳng"],
+    ["bùng", "nổ"],
+    ["gặp", "ngay"],
+    ["thử", "thách"],
+    ["ập", "tới"],
+    ["xả", "thẳng"],
+    ["bất", "ngờ"],
+    ["tổng", "hệ"],
+    ["tập", "này"],
+    ["phần", "mô"],
+    ["mô", "tả"],
+    ["cay", "đắng"],
+    ["nhiều", "lần"],
+    ["hệ", "thống"],
+    ["mất", "tiền"],
+    ["chia", "vốn"],
+    ["cái", "giá"],
+    ["phải", "trả"],
+    ["mùa", "tin"],
+    ["góc", "nhìn"],
+    ["không", "giấu"],
+    ["không", "xóa"],
+    ["trực", "tiếp"]
+  ],
+  "shots": [
+    {
+      "id": "e01_hook_fomc",
+      "image": "images/tap07-clay/e01_hook_fomc.jpg",
+      "camera": "impact-shake",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3", "volume": 0.36, "durationInFrames": 44 }
+      ],
+      "lines": [
+        {
+          "display": "Vừa gỡ gần 90 đô ở tập trước, bão lãi suất Fed đêm qua lại quét thẳng vào lệnh Vàng!",
+          "spoken": "Vừa gỡ gần chín mươi đô ở tập trước, bão lãi suất Phét đêm qua lại quét thẳng vào lệnh Vàng!"
+        }
+      ]
+    },
+    {
+      "id": "e02_hook_crypto_vs_gold",
+      "image": "images/tap07-clay/e02_hook_crypto_vs_gold.jpg",
+      "camera": "punch-in",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-slide.wav", "volume": 0.32, "durationInFrames": 22 }
+      ],
+      "lines": [
+        {
+          "display": "Khi Crypto bùng nổ còn Vàng giật hai đầu hơn 130 giá, 5 lệnh thật tập 7 kết thúc ra sao?",
+          "spoken": "Khi Crypto bùng nổ còn Vàng giật hai đầu hơn một trăm ba mươi giá, năm lệnh thật tập bảy kết thúc ra sao?"
+        }
+      ]
+    },
+    {
+      "id": "e03_us500_early_exit",
+      "image": "images/tap07-clay/e03_us500_early_exit.jpg",
+      "camera": "dolly-right",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-xmark.wav", "volume": 0.34, "durationInFrames": 18 }
+      ],
+      "lines": [
+        {
+          "display": "Mở màn tập 7, sau khi lệnh số 27 mua chỉ số Mỹ chủ động thoát sớm âm nhẹ 1,34 đô.",
+          "spoken": "Mở màn tập bảy, sau khi lệnh số hai mươi bảy mua chỉ số Mỹ chủ động thoát sớm âm nhẹ một phẩy ba mươi bốn đô."
+        }
+      ]
+    },
+    {
+      "id": "e04_eth_near_sl",
+      "image": "images/tap07-clay/e04_eth_near_sl.jpg",
+      "camera": "impact-shake",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/sl1-stoic-shield-stop.mp3", "volume": 0.4, "durationInFrames": 44 }
+      ],
+      "lines": [
+        {
+          "display": "Lệnh số 28 bán ETH quanh 1.612 đô gặp ngay thử thách: giá giật ngược sát vạch cắt lỗ chỉ còn 15 giá!",
+          "spoken": "Lệnh số hai mươi tám bán E Tê Hát quanh một nghìn sáu trăm mười hai đô gặp ngay thử thách: giá giật ngược sát vạch cắt lỗ chỉ còn mười lăm giá!"
+        }
+      ]
+    },
+    {
+      "id": "e05_eth_tp_waterfall",
+      "image": "images/tap07-clay/e05_eth_tp_waterfall.jpg",
+      "camera": "punch-in",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": { "splitRatio": 0.5, "boostScale": 0.06, "shiftX": -14, "shiftY": 12 },
+      "pauseAfter": 0.15,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/tp1-cash-register-kaching.mp3", "volume": 0.42, "durationInFrames": 52 },
+        { "offset": 16, "src": "audio/sfx/tp2-fintech-crystal-chime.mp3", "volume": 0.34, "durationInFrames": 48 }
+      ],
+      "lines": [
+        {
+          "display": "Nhưng giữ đúng kỷ luật suốt 5 ngày, ETH đổ đèo 370 giá giúp mình chốt lời 8,35 đô, đạt dương 2,54R!",
+          "spoken": "Nhưng giữ đúng kỷ luật suốt năm ngày, E Tê Hát đổ đèo ba trăm bảy mươi giá giúp mình chốt lời tám phẩy ba mươi lăm đô, đạt dương hai phẩy năm mươi bốn e rờ!"
+        }
+      ]
+    },
+    {
+      "id": "e06_btc_catalyst",
+      "image": "images/tap07-clay/e06_btc_catalyst.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-pop.wav", "volume": 0.34, "durationInFrames": 16 }
+      ],
+      "lines": [
+        {
+          "display": "Đà hưng phấn nối sang lệnh số 29, khi tin Mỹ mở cửa cho quỹ hưu trí tiếp cận thị trường Crypto.",
+          "spoken": "Đà hưng phấn nối sang lệnh số hai mươi chín, khi tin Mỹ mở cửa cho quỹ hưu trí tiếp cận thị trường Crypto."
+        }
+      ]
+    },
+    {
+      "id": "e07_btc_break_50k",
+      "image": "images/tap07-clay/e07_btc_break_50k.jpg",
+      "camera": "punch-in",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": { "splitRatio": 0.52, "boostScale": 0.06, "shiftX": -12, "shiftY": -8 },
+      "pauseAfter": 0.15,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/tp1-cash-register-kaching.mp3", "volume": 0.4, "durationInFrames": 48 },
+        { "offset": 14, "src": "audio/sfx/tp4-mt5-target-coin.mp3", "volume": 0.36, "durationInFrames": 38 }
+      ],
+      "lines": [
+        {
+          "display": "Bitcoin xuyên thẳng mốc 50.000 đô chỉ trong 2 tiếng, mang về thêm 7,74 đô, kéo tài khoản lên đỉnh hồi 942 đô!",
+          "spoken": "Bít coi xuyên thẳng mốc năm mươi nghìn đô chỉ trong hai tiếng, mang về thêm bảy phẩy bảy mươi bốn đô, kéo tài khoản lên đỉnh hồi chín trăm bốn mươi hai đô!"
+        }
+      ]
+    },
+    {
+      "id": "e08_fomc_hawk_storm",
+      "image": "images/tap07-clay/e08_fomc_hawk_storm.jpg",
+      "camera": "impact-shake",
+      "isChart": false,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.05,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3", "volume": 0.36, "durationInFrames": 44 }
+      ],
+      "lines": [
+        {
+          "display": "Nhưng bước ngoặt ập tới đêm 9 tháng 12: Fed nâng lãi suất lên 4,25% và phát tín hiệu diều hâu mạnh.",
+          "spoken": "Nhưng bước ngoặt ập tới đêm chín tháng mười hai: Phét nâng lãi suất lên bốn phẩy hai mươi lăm phần trăm và phát tín hiệu diều hâu mạnh."
+        }
+      ]
+    },
+    {
+      "id": "e09_usdjpy_3pip_save",
+      "image": "images/tap07-clay/e09_usdjpy_3pip_save.jpg",
+      "camera": "dolly-left",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-ping.wav", "volume": 0.38, "durationInFrames": 22 }
+      ],
+      "lines": [
+        {
+          "display": "Ở lệnh số 30 mua USDJPY, râu nến bão tin quét cách vạch cắt lỗ đúng 3 pip, mình chủ động thoát sớm âm nhẹ 2,53 đô.",
+          "spoken": "Ở lệnh số ba mươi mua Đô Yên, râu nến bão tin quét cách vạch cắt lỗ đúng ba píp, mình chủ động thoát sớm âm nhẹ hai phẩy năm mươi ba đô."
+        }
+      ]
+    },
+    {
+      "id": "e10_gold_whipsaw_storm",
+      "image": "images/tap07-clay/e10_gold_whipsaw_storm.jpg",
+      "camera": "impact-shake",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.14,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/sl1-stoic-shield-stop.mp3", "volume": 0.42, "durationInFrames": 44 }
+      ],
+      "lines": [
+        {
+          "display": "Khốc liệt nhất là lệnh số 31 mua Vàng: giá sập 68 giá xuống 3.717 rồi phóng ngược 136 giá lên tận 3.853!",
+          "spoken": "Khốc liệt nhất là lệnh số ba mươi mốt mua Vàng: giá sập sáu mươi tám giá xuống ba nghìn bảy trăm mười bảy rồi phóng ngược một trăm ba mươi sáu giá lên tận ba nghìn tám trăm năm mươi ba!"
+        }
+      ]
+    },
+    {
+      "id": "e11_gold_cpi_sl_hit",
+      "image": "images/tap07-clay/e11_gold_cpi_sl_hit.jpg",
+      "camera": "zoom-out",
+      "isChart": true,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": { "splitRatio": 0.5, "boostScale": 0.06, "shiftX": 14, "shiftY": 12 },
+      "pauseAfter": 0.15,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/sl4-mt5-stoploss-alert.mp3", "volume": 0.4, "durationInFrames": 46 }
+      ],
+      "lines": [
+        {
+          "display": "Nhưng trước giờ công bố CPI Mỹ, Vàng bất ngờ xả thẳng 100 giá, quét sạch cắt lỗ khiến lệnh 31 âm 55,07 đô!",
+          "spoken": "Nhưng trước giờ công bố Xê Pê I Mỹ, Vàng bất ngờ xả thẳng một trăm giá, quét sạch cắt lỗ khiến lệnh ba mươi mốt âm năm mươi lăm phẩy không bảy đô!"
+        }
+      ]
+    },
+    {
+      "id": "e12_equity_curve_031",
+      "image": "images/tap07-clay/e12_equity_curve_031.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": true,
+      "objectPosition": "50% 50%",
+      "baseScale": 1.03,
+      "midReframe": { "splitRatio": 0.52, "boostScale": 0.06, "shiftX": -12, "shiftY": 10 },
+      "pauseAfter": 0.15,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-slide.wav", "volume": 0.34, "durationInFrames": 24 }
+      ],
+      "lines": [
+        {
+          "display": "Khép lại tập 7 ở mốc 31 trên 100 lệnh: cụm 5 lệnh âm 42,85 đô, kéo tài khoản từ đỉnh 942 về 884,45 đô.",
+          "spoken": "Khép lại tập bảy ở mốc ba mươi mốt trên một trăm lệnh: cụm năm lệnh âm bốn mươi hai phẩy tám mươi lăm đô, kéo tài khoản từ đỉnh chín trăm bốn mươi hai về tám trăm tám mươi bốn phẩy bốn mươi lăm đô."
+        }
+      ]
+    },
+    {
+      "id": "e13_risk_sizing_scale",
+      "image": "images/tap07-clay/e13_risk_sizing_scale.jpg",
+      "camera": "zoom-out",
+      "isChart": false,
+      "objectPosition": "50% 54%",
+      "baseScale": 1.06,
+      "midReframe": { "splitRatio": 0.52, "boostScale": 0.08, "shiftX": 0, "shiftY": -16 },
+      "pauseAfter": 0.15,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/tp2-fintech-crystal-chime.mp3", "volume": 0.36, "durationInFrames": 48 }
+      ],
+      "lines": [
+        {
+          "display": "Điều cay đắng nhất tập 7: tổng hệ số R vẫn dương 1,97R!",
+          "spoken": "Điều cay đắng nhất tập bảy: tổng hệ số e rờ vẫn dương một phẩy chín mươi bảy e rờ!"
+        },
+        {
+          "display": "Nhưng tài khoản vẫn âm hơn 42 đô, chỉ vì rủi ro lệnh Vàng lớn gấp nhiều lần Crypto.",
+          "spoken": "Nhưng tài khoản vẫn âm hơn bốn mươi hai đô, chỉ vì rủi ro lệnh Vàng lớn gấp nhiều lần Crypto."
+        }
+      ]
+    },
+    {
+      "id": "e14_twist_debate",
+      "image": "images/tap07-clay/e14_twist_debate.jpg",
+      "camera": "punch-in",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "midReframe": { "splitRatio": 0.52, "boostScale": 0.07, "shiftX": 0, "shiftY": -10 },
+      "pauseAfter": 0.16,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/ui-pop.wav", "volume": 0.36, "durationInFrames": 16 }
+      ],
+      "lines": [
+        {
+          "display": "Đánh đúng hệ thống, dương gần 2R mà vẫn mất tiền — theo bạn, đây là lỗi chia vốn hay cái giá phải trả khi đánh Vàng mùa tin?",
+          "spoken": "Đánh đúng hệ thống, dương gần hai e rờ mà vẫn mất tiền — theo bạn, đây là lỗi chia vốn hay cái giá phải trả khi đánh Vàng mùa tin?"
+        }
+      ]
+    },
+    {
+      "id": "e15_cta_follow",
+      "image": "images/tap07-clay/e15_cta_follow.jpg",
+      "camera": "slow-zoom-in",
+      "isChart": false,
+      "objectPosition": "50% 48%",
+      "baseScale": 1.04,
+      "pauseAfter": 0.72,
+      "sfx": [
+        { "offset": 0, "src": "audio/sfx/tp3-victory-brass-fanfare.mp3", "volume": 0.22, "durationInFrames": 84 }
+      ],
+      "lines": [
+        {
+          "display": "Để lại góc nhìn của bạn bên dưới. Mình ghi đủ 100 lệnh thật: thắng không giấu, thua không xóa.",
+          "spoken": "Để lại góc nhìn của bạn bên dưới. Mình ghi đủ một trăm lệnh thật: thắng không giấu, thua không xóa."
+        },
+        {
+          "display": "Theo dõi kênh và xem trực tiếp qua Copy Trade XM ở phần mô tả!",
+          "spoken": "Theo dõi kênh và xem trực tiếp qua Cóp pi Trây Ích Em ở phần mô tả!"
+        }
+      ]
+    }
+  ]
+}

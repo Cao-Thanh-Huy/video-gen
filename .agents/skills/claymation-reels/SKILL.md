@@ -46,8 +46,9 @@ Use the locked character bible and exact prompt templates in [references/style-a
 | **Character / Psychology** | Same Vietnamese clay trader (charcoal hoodie + dark navy overshirt), full-frame cozy study | **Zero** text, letters, or numbers (except pure icons like 6 red `X` + 1 gold `?`) |
 | **Candlestick Chart** | **Chart ONLY — NO human character**. Giant wooden-framed dark-slate clay chalkboard filling ~90% of `9:16`, identical frame scale across consecutive chart shots | Max **3–4 crisp clay labels**: Symbol+TF (`USDJPY H1`), Entry, SL/Exit, 1 key pip/PnL tag (`-20 PIP`, `+55 PIP`, `+$8.87`) |
 | **Equity Curve** | **Chart ONLY — NO human character**. Giant dark-slate clay chalkboard with red drawdown + valley flag + rising emerald arrow, clay cash & brass bull on desk ledge | **ONLY 2 crisp clay numbers**: starting capital (`$1,000`) + current balance (`$893.32`) |
-| **A/B Choice Poll** | Trader chest-up holding two chunky hand-molded 3D clay tablets | **ONLY** raised white clay `A` (green tablet) and `B` (red tablet) |
-| **Closing CTA** | Trader giving friendly thumbs-up next to miniature gold-and-navy clay bot & green monitor | **Zero** text |
+| **Ending / Debate Shot** | Sharp visual contrast prop grounded in real MT5 numbers (e.g. tiny green coin vs heavy cracked gold bar) — avoid generic textbook A/B quizzes | **Zero** text |
+| **Closing CTA** | Trader giving friendly thumbs-up next to miniature gold-and-navy clay bot & green monitor + signature line (`"thắng không giấu, thua không xóa"`) | **Zero** text |
+| **Minimal 9:16 Thumbnail** | Bespoke 3D clay poster art with clean moody dark top 30% + `scripts/build-clay-thumbnail.py` (`1080×1920`, ONLY 3 elements: art + tiny top pill + 2-line curiosity hook — zero tables/footers) | **Zero** text inside base art (overlay via Pillow `BeVietnamPro-Bold`) |
 
 ---
 
@@ -79,14 +80,32 @@ Register the episode in `remotion-studio/src/Root.tsx` using `<ClaymationReelPla
 ### Step 5: Render, Broadcast Master & Final Contact-Sheet QA
 ```bash
 cd remotion-studio
-npx remotion render src/index.ts <CompositionId> out/<slug>-9x16.mp4 --codec=h264 --crf=18 --concurrency=4
+# Windows Server chạy MT5 live (6–7 GB RAM): bắt buộc --concurrency=1 & --threads 1, chạy tuần tự tuyệt đối không song song với TTS/MT5!
+npx remotion render src/index.ts <CompositionId> out/<slug>-9x16.mp4 --codec=h264 --crf=18 --concurrency=1
 # macOS/Linux:
 ../.venv/bin/python scripts/master-and-qa.py out/<slug>-9x16.mp4 --cols 5 --rows 3
-# Windows PowerShell:
+# Windows PowerShell (tự dùng --threads 1 + BELOW_NORMAL_PRIORITY_CLASS):
 ..\.venv\Scripts\python.exe scripts\master-and-qa.py out\<slug>-9x16.mp4 --cols 5 --rows 3
 ```
-*(On 8 GB RAM laptops running MT5 live simultaneously, use `--concurrency=2`.)*
+*(Tuyệt đối KHÔNG chạy song song render/master với chụp MT5 `[VG_Shot]` hay TTS trên server 6–7 GB RAM đang chạy MT5 live; dọn sạch `*-raw.wav` và ảnh tạm ngay sau mỗi bước.)*
 - **Gate 2 Verification:** Inspect `out/<slug>-9x16-contact-sheet.jpg` via `read_file` across every single scene, and confirm `ffprobe` + `volumedetect` report: `1080×1920`, `30fps`, `yuv420p`, `bt709`, `tv` range, `aac 48000 Hz stereo`, `max_volume <= -1.0 dB`.
+
+### Step 6: Minimal 9:16 Clay Thumbnail, Real MT5 History Charts & Private Telegram Delivery
+Run strictly sequentially AFTER mastering completes and free RAM `>= 1.5 GB`:
+1. **Minimal 9:16 Claymation Thumbnail** (zero clutter — only 1 top episode pill + 2-line curiosity hook):
+   ```powershell
+   ..\.venv\Scripts\python.exe scripts\build-clay-thumbnail.py --bg public\images\<slug>\thumb_bg.jpg --out out\<slug>-thumbnail.png --tag 'TẬP <N> · <M>/100 LỆNH MT5' --line1 '<HOOK_1>' --line1-color '#34E58C' --line2 '<HOOK_2>' --line2-color '#FF4D62'
+   ```
+   Inspect the output PNG via `read_file` digit-by-digit (always use single quotes in PowerShell when passing `$` amounts!).
+2. **Real Indicator-Free MT5 History Charts** (strictly 1 trade at a time with `3500ms` cooldown via `TelegramNotifier.ex5`):
+   ```powershell
+   node scripts/capture_mt5_history_charts.mjs <project-slug> --delay 3500
+   ```
+   Inspect every captured `projects/<project-slug>/output/history-chart-*.png` via `read_file`.
+3. **Private 3-Part Telegram DM Delivery** (`videoPath` + `thumbPath` overrides via `src/pipeline/telegram-sender.mjs`, `chat.type === "private"` verified):
+   - `[1]` Mastered `9:16` Claymation MP4 + Mẫu A Title & max 5 hashtags (`#trending`)
+   - `[2]` Real MT5 History Chart photo or album (`sendMediaGroup`) + short XM Copy Trading pinned-comment caption
+   - `[3]` Minimal `9:16` Claymation Thumbnail PNG
 
 ---
 
@@ -96,7 +115,8 @@ Never delete these reusable project foundations (full map in [references/style-a
 - `GEMINI.md` & `.agents/skills/claymation-reels/` (rules, prompt bible, runbook)
 - `remotion-studio/public/images/anchors/` (4 reference clay visuals) & `remotion-studio/out/tap8-usdjpy-claymation-9x16.mp4` (golden reference episode)
 - `remotion-studio/src/components/ClaymationReelPlayer.tsx` (generic zero-slop 9:16 player)
-- `remotion-studio/scripts/build-clay-voice.py` & `scripts/master-and-qa.py` (100% cross-platform Windows + macOS)
+- `remotion-studio/scripts/build-clay-voice.py`, `scripts/master-and-qa.py` & `scripts/build-clay-thumbnail.py` (100% cross-platform Windows + macOS, `--threads 1` safe)
+- `scripts/capture_mt5_history_charts.mjs` & `src/pipeline/telegram-sender.mjs` (1-by-1 real MT5 history chart capture + private 3-part Telegram delivery)
 - `remotion-studio/public/fonts/` (`BeVietnamPro`), `public/audio/bgm/`, `public/audio/sfx/`
 - `src/pipeline/vieneu-tts.py` & `.venv/` (local CPU VieNeu-TTS engine — zero GPU required)
 

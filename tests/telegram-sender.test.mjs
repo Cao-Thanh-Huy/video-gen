@@ -311,3 +311,55 @@ test('sendProjectToTelegram: khi tập có nhiều lệnh (nhiều file history-
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('sendProjectToTelegram: hỗ trợ ghi đè videoPath và thumbPath (9:16 Claymation) với đúng kích thước thật từ probe', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'videogen-tg-clay-'));
+  try {
+    const outDir = path.join(tmpDir, 'output');
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'episode.json'), JSON.stringify({
+      title: 'Tập 7 Claymation',
+      publishTitle: 'Tập 7 | Hành Trình 100 Lệnh Thực Chiến MT5 Vốn $1,000: Test Clay (-$42.85)',
+      thumbnail: { episodeNo: 7 }
+    }));
+    // film-report.json cũ ở tỷ lệ 4:5 không được làm méo video 9:16 truyền qua videoPath
+    fs.writeFileSync(path.join(outDir, 'film-report.json'), JSON.stringify({ durationSec: 120.0, resolution: '1080x1350' }));
+    const customVideo = path.join(tmpDir, 'clay-9x16.mp4');
+    const customThumb = path.join(tmpDir, 'clay-thumb.png');
+    fs.writeFileSync(customVideo, Buffer.alloc(1024, 0x42));
+    fs.writeFileSync(customThumb, Buffer.alloc(512, 0x89));
+
+    const calls = [];
+    const mockFetch = async (url, init) => {
+      const method = url.split('/').pop();
+      const fields = {};
+      if (init?.body instanceof FormData) {
+        for (const k of ['width', 'height', 'duration']) {
+          if (init.body.get(k) != null) fields[k] = init.body.get(k);
+        }
+      }
+      calls.push({ method, fields });
+      if (method === 'getMe') return { ok: true, status: 200, json: async () => ({ ok: true, result: { id: 1, username: 'SpotBot' } }) };
+      if (method === 'getChat') return { ok: true, status: 200, json: async () => ({ ok: true, result: { id: 1663826938, type: 'private', username: 'huy' } }) };
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: calls.length * 10 } }) };
+    };
+    const mockProbe = () => ({
+      streams: [{ codec_type: 'video', width: 1080, height: 1920 }],
+      format: { duration: '92.8' }
+    });
+
+    const res = await sendProjectToTelegram(
+      tmpDir,
+      { token: '123:TEST', chatId: '1663826938', mode: 'video', sendThumb: true, sendPost: false, videoPath: customVideo, thumbPath: customThumb },
+      { fetchImpl: mockFetch, probeImpl: mockProbe }
+    );
+    const vCall = calls.find(c => c.method === 'sendVideo');
+    assert.equal(vCall.fields.width, '1080');
+    assert.equal(vCall.fields.height, '1920');
+    assert.equal(vCall.fields.duration, '93');
+    assert.equal(res.sent[0].file, customVideo);
+    assert.equal(res.sent[1].file, customThumb);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

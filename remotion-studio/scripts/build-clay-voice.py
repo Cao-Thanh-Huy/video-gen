@@ -151,7 +151,26 @@ def main():
     parser.add_argument("--script", required=True, help="Path to episode script JSON")
     parser.add_argument("--voice", default="Hải Đăng", help="VieNeu voice preset (default: Hải Đăng)")
     parser.add_argument("--tempo", type=float, default=1.12, help="Reels speech tempo multiplier (default: 1.12)")
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=1 if os.name == "nt" else 4,
+        help="CPU threads for VieNeu ONNX (default: 1 on Windows eco/MT5 server, 4 elsewhere)",
+    )
+    parser.add_argument(
+        "--keep-raw",
+        action="store_true",
+        help="Keep intermediate pre-tempo raw WAV (deleted automatically by default to save disk/RAM cache)",
+    )
     args = parser.parse_args()
+
+    if os.name == "nt":
+        try:
+            import ctypes
+            handle = ctypes.windll.kernel32.GetCurrentProcess()
+            ctypes.windll.kernel32.SetPriorityClass(handle, 0x00004000)  # BELOW_NORMAL_PRIORITY_CLASS
+        except Exception:
+            pass
 
     script_path = Path(args.script).resolve()
     spec_data = json.loads(script_path.read_text(encoding="utf-8"))
@@ -166,9 +185,9 @@ def main():
     raw_wav.parent.mkdir(parents=True, exist_ok=True)
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
-    tts = Vieneu(threads=4)
+    tts = Vieneu(threads=max(1, int(args.threads)))
     chosen_id, voice_profile = vieneu_adapter.resolve_voice(tts, args.voice)
-    print(f"[TTS] Voice={chosen_id} | Slug={slug} | Tempo={args.tempo}x", flush=True)
+    print(f"[TTS] Voice={chosen_id} | Slug={slug} | Tempo={args.tempo}x | Threads={max(1, int(args.threads))}", flush=True)
 
     wav_chunks = [np.zeros(int(0.15 * TARGET_SR), dtype=np.float32)]
     cursor = 0.15
@@ -239,14 +258,22 @@ def main():
         except Exception:
             pass
 
-    # Tempo polish & broadcast voice dynamics via FFmpeg
+    # Tempo polish & broadcast voice dynamics via FFmpeg (single-threaded & low priority on Windows)
     af = f"atempo={args.tempo:.3f},highpass=f=75,acompressor=threshold=-18dB:ratio=2.4:attack=8:release=110,alimiter=limit=0.93"
+    ff_threads = ["-threads", str(max(1, int(args.threads)))] if os.name == "nt" else []
+    ff_flags = 0x00004000 if os.name == "nt" else 0
     subprocess.run(
-        ["ffmpeg", "-y", "-i", str(raw_wav), "-af", af, "-ar", str(TARGET_SR), "-ac", "1", str(reels_wav)],
+        ["ffmpeg", "-y", *ff_threads, "-i", str(raw_wav), "-af", af, "-ar", str(TARGET_SR), "-ac", "1", *ff_threads, str(reels_wav)],
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=ff_flags,
     )
+    if not args.keep_raw and raw_wav.exists():
+        try:
+            raw_wav.unlink()
+        except OSError:
+            pass
 
     actual_dur = sf.info(str(reels_wav)).duration
     ratio = actual_dur / max(0.01, cursor)
